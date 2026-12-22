@@ -1,42 +1,46 @@
 /**
- * @file Stand-in until package H1: Pip alone in the canvas of the start screen.
- * Animals and the tide pool come later.
+ * @file Pip on the start screen and the tide pool, in one canvas of their own.
+ * What Pip's picture shows is in stageScene.js, the pool's in pool.js. It draws
+ * only when the picture changed.
  */
 
-import { OrthographicCamera, Scene, WebGLRenderer } from 'three';
+import { WebGLRenderer } from 'three';
 import { describeDevice } from '../engine/Engine.js';
-import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
-import { createPip } from '../pip/Pip.js';
-
-installToonShading();
-
-/** Pip's height in his own units, with room to jump. */
-const TALL = 3.2;
+import { createPoolScene } from './pool.js';
+import { createStageScene } from './stageScene.js';
 
 /** @param {HTMLCanvasElement} canvas @returns {import('../../contracts.js').StageView} */
 export function createStage(canvas) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // The same colours as the board.
   renderer.toneMapping = GRADE;
   const old = isOld(describeDevice(renderer));
-  const scene = new Scene();
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-  camera.position.set(0, TALL / 2 - 0.3, 20);
-  addLights(scene);
-  const pip = createPip({ preset: 'balanced' });
-  scene.add(pip.group);
-
+  const pip = createStageScene();
+  /** @type {import('./pool.js').PoolScene|null} made at the first visit */
+  let pool = null;
+  /** @type {typeof pip | import('./pool.js').PoolScene} the picture that is up */
+  let content = pip;
+  let calm = false;
   let lost = false;
-  let dirty = true;
-  let shown = false;
-  let jumping = 0;
+  /** How sharp the picture is: the quality that was chosen, or the middle one for 'auto'. */
+  let preset = /** @type {import('../../contracts.js').QualityPreset} */ ('balanced');
 
   function draw() {
-    if (!lost) renderer.render(scene, camera);
-    dirty = false;
-    shown = true;
+    if (!lost) renderer.render(content.scene, content.camera);
+  }
+
+  /** Only after the canvas has its place: the size of another screen may still be on it. */
+  function resize() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    renderer.setPixelRatio(pixelRatioFor(preset, window.devicePixelRatio, width, height, old));
+    renderer.setSize(width, height, false);
+    content.resize(width, height);
+    content.update(0);
+    draw();
   }
 
   canvas.addEventListener('webglcontextlost', (event) => {
@@ -49,44 +53,41 @@ export function createStage(canvas) {
   });
 
   return {
-    showPip() {
-      dirty = true;
+    showPip(place, animals) {
+      content = pip;
+      pip.showPip(place, animals);
     },
-    showPool() {
-      dirty = true;
+    showPool(shown) {
+      pool ??= createPoolScene?.() ?? null;
+      if (!pool) return;
+      content = pool;
+      pool.setCalm(calm);
+      pool.show(shown);
     },
-    at: () => null,
-    dance() {
-      jumping = 1.3;
-      pip.setPose('cheer');
+    at(x, y) {
+      const box = canvas.getBoundingClientRect();
+      return content.at(x - box.left, y - box.top);
     },
-    setCalm(calm) {
-      pip.setCalm(calm);
-      dirty = true;
+    dance: (key) => content.dance(key),
+    setQuality(choice) {
+      const next = choice === 'auto' ? 'balanced' : choice;
+      if (next === preset) return;
+      preset = next;
+      resize();
     },
+    setCalm(next) {
+      calm = next;
+      content.setCalm(next);
+    },
+    get lively() { return content.lively; },
+    get settled() { return content.settled; },
     update(dt) {
-      const was = jumping > 0;
-      jumping = Math.max(0, jumping - dt);
-      if (was && !jumping) pip.setPose(null);
-      pip.update(dt);
-      if (dirty || jumping > 0 || was) draw();
+      if (content.update(dt)) draw();
     },
-    resize() {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (!width || !height) return;
-      renderer.setPixelRatio(pixelRatioFor('balanced', window.devicePixelRatio, width, height, old));
-      renderer.setSize(width, height, false);
-      const half = TALL / 2;
-      const wide = (half * width) / height;
-      Object.assign(camera, { left: -wide, right: wide, top: half, bottom: -half });
-      camera.updateProjectionMatrix();
-      draw();
-    },
-    get lively() { return jumping > 0; },
-    get settled() { return shown; },
+    resize,
     dispose() {
       pip.dispose();
+      pool?.dispose();
       renderer.dispose();
     },
   };

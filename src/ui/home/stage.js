@@ -1,8 +1,8 @@
 /**
- * @file The one canvas for Pip and the tide pool. It is made once and moves between
- * the screens, and it is drawn only while one of them is up with nothing over it:
- * every frame while something is made, comes in, jumps or dances, 30 times a
- * second otherwise, and only when the picture changed.
+ * @file The one canvas for Pip and the tide pool. It is made once and moves
+ * between the screens, and it is drawn only while one of them is up with nothing
+ * over it: every frame while something is made, comes in, jumps or hops, 30 times
+ * a second otherwise, and only when the picture changed.
  */
 
 import { createPace } from '../../shared/pace.js';
@@ -74,9 +74,10 @@ export function createStageHost(createView, onSettled) {
      * Put the canvas in `parent` and draw it from now on.
      * @param {HTMLElement} parent already on the page
      * @param {(view: import('../../contracts.js').StageView) => void} setup says what to show
+     * @param {'auto'|import('../../contracts.js').QualityPreset} [quality] the chosen picture quality
      * @returns {HTMLCanvasElement | null}
      */
-    mount(parent, setup) {
+    mount(parent, setup, quality = 'auto') {
       stop();
       create();
       if (!view) {
@@ -85,6 +86,7 @@ export function createStageHost(createView, onSettled) {
       }
       parent.append(canvas);
       view.setCalm(isCalm());
+      view.setQuality?.(quality);
       setup(view);
       size = '';
       fit();
@@ -94,7 +96,9 @@ export function createStageHost(createView, onSettled) {
     },
     /** A screen without pictures is up: nothing will come in here. */
     none: settle,
-    /** @param {string} [key] an animal; without it, Pip */
+    /** The animal or treasure under a finger. @param {number} x @param {number} y in the viewport */
+    at: (x, y) => view?.at(x, y) ?? null,
+    /** @param {string} [key] an animal or a treasure; without it, Pip */
     dance: (key) => view?.dance(key),
     stop,
   };

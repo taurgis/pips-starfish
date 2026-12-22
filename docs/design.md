@@ -178,8 +178,8 @@ A level that was solved before never counts as the first time. If the idea of a 
 
 | Screen | Contents |
 | --- | --- |
-| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the sea map and the tide pool. Two columns on a device on its side |
-| Sea map | One winding way through seven places and twenty parts. Finished parts are lit. Only parts that can be played have a sign, and tapping it shows their levels |
+| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the sea map and the tide pool. Two columns on a device on its side. Pip sits on a rock in the water of the place of the next level, with up to three animals of the pool beside him; the button for the pool comes with the first of them |
+| Sea map | One winding way through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, a lighthouse, and tapping it shows their levels. A finished part is lit: its lighthouse shines and the way past it turns solid |
 | Game | Top: Home and the level. Bottom: the moon, large, with an arrow that shows where the water goes; Step back, and a small Again beside it. Pip stands at the edge of the board and is the button for help, with a sign that says so |
 | Solved | Low card at the edge. Pip and the animal stay in view |
 | End of a part | Calm. The animal swims to the pool, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On along the coast" |

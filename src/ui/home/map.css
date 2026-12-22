@@ -1,0 +1,82 @@
+/* The sea map: a winding way along the coast, the first part at the bottom. */
+.home.home--map, .home.home--pool { overflow: hidden; gap: var(--space-2); }
+.home > .home-sea { flex: 1 1 0; width: 100%; max-width: 640px; min-height: 0; overflow-x: hidden; overflow-y: auto; border: var(--edge); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
+/* Upward: from the reef to the harbour. With little to show it stands on the floor. */
+.home-coast { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 100%; }
+/* The moon over where the way ends. */
+.home-coast::before { content: ''; position: absolute; z-index: 1; top: 22px; right: 12%; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset -13px 9px 0 #ffe9a8; pointer-events: none; }
+.home-stretch {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+  /* Small waves over the colour of the place. */
+  background:
+    radial-gradient(12px 7px at 50% 0, transparent 70%, rgba(255, 251, 241, 0.2) 75%, transparent 96%) 0 0 / 76px 58px,
+    radial-gradient(12px 7px at 50% 0, transparent 70%, rgba(255, 251, 241, 0.14) 75%, transparent 96%) 38px 29px / 76px 58px,
+    linear-gradient(var(--high), var(--low));
+}
+/* The last stretch reaches the top, the first stands on the bottom. */
+.home-stretch:last-child { flex-grow: 1; }
+/* Each place lies as a bank over the one before it. */
+.home-stretch::before, .home-stretch::after { content: ''; position: absolute; bottom: -14px; height: 28px; border-radius: 50%; background: var(--low); }
+.home-stretch::before { left: -12%; width: 70%; }
+.home-stretch::after { right: -16%; width: 60%; }
+.home-stretch:first-child::before, .home-stretch:first-child::after { display: none; }
+.home-row { position: relative; z-index: 1; flex: none; height: 116px; }
+.home-path { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + 1px); }
+/* Flat ends: a see-through stroke that overlaps itself would show a disc at every join. */
+.home-path-foam { stroke: rgba(255, 251, 241, 0.55); stroke-width: 34px; stroke-linecap: butt; }
+.home-path-sand { stroke: #d9c48f; stroke-width: 24px; }
+.home-path-middle { stroke: #7d6a45; stroke-width: 5px; stroke-linecap: round; stroke-dasharray: 1 14; }
+.home-path.is-lit .home-path-sand { stroke: #ffe2a8; }
+.home-path.is-lit .home-path-middle { stroke: #ff6f61; stroke-width: 8px; stroke-linecap: butt; stroke-dasharray: none; }
+
+/* A lighthouse on the way, its range below it. */
+.home-spot { position: absolute; top: 50%; width: 88px; height: 100px; margin: -50px 0 0 -44px; }
+.home-spot .btn { flex-direction: column; gap: 0; width: 88px; min-width: 88px; height: 100px; padding: var(--space-1) 0 0; font-family: var(--display); font-size: 16px; }
+.home-lighthouse { flex: none; width: 58px; height: 62px; }
+/* Unlit: a grey lamp without beams. Lit: beams, a yellow lamp and a yellow sign. */
+.home-lighthouse > path:first-child { display: none; }
+.home-stop.is-lit .home-lighthouse > path:first-child { display: inline; }
+.home-stop.btn.is-lit { background: var(--sun); box-shadow: 0 4px 0 var(--ink), 0 0 26px 8px rgba(255, 197, 61, 0.55); }
+.home-stop.is-lit .home-lamp { fill: #fff4bf; }
+.home-stop.is-lit .home-lighthouse > path:first-child { stroke: var(--ink); }
+.home-stop.btn.is-here { border-width: 5px; }
+.home-stop.is-new { animation: home-glow 0.9s ease-in-out infinite alternate; }
+@keyframes home-glow { to { transform: scale(1.07); } }
+/* Pip waits beside the lighthouse he is at. */
+.home-pip { position: absolute; top: 50%; width: 70px; height: 81px; margin-top: -40px; pointer-events: none; }
+.home-pip--right { margin-left: 46px; }
+.home-pip--left { margin-left: -116px; }
+.home-pip .brand-emblem { width: 70px; height: 81px; }
+
+/* What stands along the way. */
+.home-grows--left, .home-grows--right { position: absolute; top: 34px; }
+.home-grows--left { left: 4%; }
+.home-grows--right { right: 4%; }
+
+/* The levels of one part. */
+.home-inside { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-3); background: linear-gradient(var(--high), var(--low)); }
+/* In the middle when it fits, from the top when it does not. */
+.home-inside > :first-child { margin-top: auto; }
+.home-inside > :last-child { margin-bottom: auto; }
+.home-inside > * { flex: none; }
+.home-grows--top { width: 72px; height: 72px; }
+.home-inside .home-range { font-family: var(--display); font-size: 24px; font-weight: 800; }
+.home-levels { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-2); max-width: 480px; }
+.home-levels .btn { flex-direction: column; gap: 0; width: 80px; min-width: 80px; height: 88px; padding: 0; font-family: var(--display); font-size: 28px; }
+.home-star { flex: none; width: 36px; height: 36px; }
+.home-levels .btn.is-done { background: var(--mint); }
+.home-levels .btn.is-open { background: var(--sun); font-size: 36px; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .home > .home-sea { max-width: 760px; }
+  .home-row { height: 140px; }
+  .home-grows--left, .home-grows--right { width: 72px; height: 72px; }
+  .home-grows--top { width: 110px; height: 110px; }
+  .home-levels { max-width: 640px; gap: var(--space-4); }
+  .home-levels .btn { width: 104px; min-width: 104px; height: 112px; font-size: 38px; }
+  .home-levels .btn.is-open { font-size: 48px; }
+  .home-star { width: 46px; height: 46px; }
+}

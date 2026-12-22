@@ -1,53 +1,93 @@
 /**
- * @file Stand-in until package H1: the screens before a level. Only the start
- * screen is there; opening the sea map or the tide pool shows it too.
+ * @file The screens before a level: start, sea map and, from package R1 on, the
+ * tide pool. The map and the pool lie on the device's back button, which leads to
+ * the start screen.
  */
 
 import './home.css';
-import { registerMessages } from '../../i18n/index.js';
+import { registerMessages, t } from '../../i18n/index.js';
 import { isDialogOpen } from '../base/dialog.js';
+import { el } from '../base/dom.js';
+import { icon } from '../base/icons.js';
+import { createMap } from './map.js';
 import messages from './messages.js';
+import { createPoolScreen } from './pool.js';
 import { createStageHost } from './stage.js';
 import { createStart } from './start.js';
 
 registerMessages('home', messages);
 
+/** @typedef {'start'|'map'|'pool'} ScreenName */
+
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').HomeCallbacks} callbacks
+ * @param {{ pool?: import('./pool.js').PoolScreen|null }} [screens] a test passes its own pool
  */
-export function createHome(root, callbacks) {
+export function createHome(root, callbacks, { pool = createPoolScreen } = {}) {
   const stage = createStageHost(callbacks.createStage, callbacks.onSettled);
   let screen = null;
+  /** @type {ScreenName|null} */
+  let showing = null;
+  let leaveLayer = null;
 
   function clear() {
+    screen?.close?.();
     stage.stop();
     screen?.node.remove();
     screen = null;
+    showing = null;
   }
 
-  /** @param {'start'|'map'|'pool'} [_name] H1 shows the other two */
-  function open(_name = 'start') {
+  function leave() {
+    leaveLayer?.();
+    leaveLayer = null;
+  }
+
+  function backButton(from) {
+    return el('button', {
+      class: 'btn home-back', 'data-key': 'back', 'aria-label': t('home.back'),
+      // A screen with a page of its own goes back to itself first.
+      onClick: () => {
+        if (!screen.back?.()) open('start', from);
+      },
+    }, [icon('back', 'home')]);
+  }
+
+  /** @param {ScreenName} [name] @param {ScreenName|null} [from] the screen that was left */
+  function open(name = 'start', from = null) {
+    // Without a screen for the pool there is only the start screen to show.
+    if (name === 'pool' && !pool) name = 'start';
     clear();
-    screen = createStart({ callbacks });
-    root.append(screen.node);
-    const canvas = stage.mount(screen.stage, (view) => view.showPip(screen.place));
-    if (canvas) {
-      canvas.onclick = () => {
-        stage.dance();
-        callbacks.onSfx('button');
-      };
+    if (name === 'start') leave();
+    else if (!leaveLayer) {
+      leaveLayer = callbacks.onLayer(name, () => {
+        leaveLayer = null;
+        open('start', name);
+      });
     }
+
+    if (name === 'map') screen = createMap({ callbacks, back: backButton(name) });
+    else if (name === 'pool') screen = pool({ callbacks, back: backButton(name), stage });
+    else screen = createStart({ callbacks, go: open, hasPool: Boolean(pool), stage, from });
+    root.append(screen.node);
+    showing = name;
+    const focus = screen.draw();
+    // The map has no pictures of its own: nothing to wait for.
+    if (name === 'map') stage.none();
     // Behind a dialog the focus stays where it is.
-    if (!isDialogOpen()) screen.play.focus({ preventScroll: true });
+    if (!isDialogOpen()) focus.focus({ preventScroll: true });
   }
 
   return {
     open,
-    /** Draw again, after a choice or a new save. */
+    /** Draw again, after a choice or a new save. Where the child is on the other screens stays. */
     refresh() {
-      if (screen) open();
+      if (showing === 'start') open('start');
     },
-    close: clear,
+    close() {
+      leave();
+      clear();
+    },
   };
 }

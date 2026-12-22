@@ -1,8 +1,8 @@
 /**
- * @file The start screen: Pip, the name, one large Play button and the small
- * ones. The top row is the same as in the other Pip games: the language, then
- * sound and settings. Until it is answered, the sound button asks about sound.
- * H1 makes it the screen of docs/design.md section 9.
+ * @file The start screen: Pip in the place the child is in, with animals of the
+ * pool beside him, the name, one large Play button and the small ones. The top
+ * row is the same as in the other Pip games: the language, then sound and
+ * settings. Until it is answered, the sound button asks about sound.
  */
 
 import { getLocale, t } from '../../i18n/index.js';
@@ -10,16 +10,23 @@ import { LOCALES } from '../../i18n/locale-list.js';
 import { nextLevel } from '../../shared/campaign.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { mapSign, placeSign, poolSign } from './art.js';
+import { animalsBeside, partsOf } from './progress.js';
 
 /**
  * @param {Object} deps
  * @param {import('../../contracts.js').HomeCallbacks} deps.callbacks
+ * @param {(name: 'map'|'pool') => void} deps.go
+ * @param {boolean} deps.hasPool there is a screen for the tide pool
+ * @param {ReturnType<typeof import('./stage.js').createStageHost>} deps.stage
+ * @param {'start'|'map'|'pool'|null} deps.from the screen that was left, whose button gets the focus
  */
-export function createStart({ callbacks }) {
-  const { levels, solved, updateReady } = callbacks.getState();
+export function createStart({ callbacks, go, hasPool, stage: host, from }) {
+  const { levels, solved, newest, updateReady, quality } = callbacks.getState();
   // With every level solved, the journey starts again at level 1.
   const next = nextLevel(solved, levels.length);
   const { place } = levels.find((level) => level.id === next);
+  const animals = animalsBeside(partsOf(levels, solved), newest);
 
   const play = el('button', {
     class: 'btn btn--primary home-play', 'data-key': 'play',
@@ -28,16 +35,23 @@ export function createStart({ callbacks }) {
     icon('play', 'home'),
     el('span', { class: 'home-play-text' }, [
       el('span', { text: t('home.play') }),
-      el('span', { class: 'home-play-level', text: t('home.level', { number: next }) }),
+      el('span', { class: 'home-play-level' }, [placeSign(place), el('span', { text: t('home.level', { number: next }) })]),
     ]),
   ]);
+
+  const small = (name, sign) => el('button', {
+    class: `btn home-place home-place--${name}`, 'data-key': name, onClick: () => go(name),
+  }, [sign, el('span', { text: t(`home.${name}`) })]);
+  const places = { map: small('map', mapSign()) };
+  // The pool is there once the first animal lives in it.
+  if (hasPool && animals.length) places.pool = small('pool', poolSign());
 
   // The language in its own name, so that it is found by someone who reads no other.
   const language = LOCALES.find((locale) => locale.id === getLocale())?.name ?? '';
   const globe = el('button', {
     class: 'btn home-lang', 'data-key': 'language',
     'aria-label': `${t('home.language')}: ${language}`, onClick: () => callbacks.onLanguage(),
-  }, [icon('globe', 'home')]);
+  }, [icon('globe', 'home'), el('span', { class: 'home-lang-name', text: language })]);
 
   const sound = el('button', { class: 'btn home-sound', 'data-key': 'sound' });
   function syncSound() {
@@ -70,7 +84,7 @@ export function createStart({ callbacks }) {
     class: 'btn home-settings', 'data-key': 'settings', 'aria-label': t('home.settings'), onClick: () => callbacks.onSettings(),
   }, [icon('settings', 'home')]);
 
-  const actions = [play];
+  const actions = [play, el('div', { class: 'home-places' }, Object.values(places))];
   if (updateReady) {
     actions.push(el('button', { class: 'btn btn--small home-update', 'data-key': 'update', onClick: () => callbacks.onUpdate() }, [
       icon('restart', 'home'), el('span', { text: t('home.update') }),
@@ -78,11 +92,33 @@ export function createStart({ callbacks }) {
   }
 
   const stage = el('div', { class: 'home-stage' });
-  const node = el('main', { class: 'home' }, [
+  const node = el('main', { class: `home home--start home-at--${place}` }, [
+    el('div', { class: 'home-water', 'aria-hidden': 'true' }),
+    placeSign(place, 'home-floor home-floor--left'),
+    placeSign(place, 'home-floor home-floor--right'),
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
-    el('h1', { text: t('home.name') }),
+    el('h1', { class: 'home-title', text: t('home.name') }),
     stage,
     el('div', { class: 'home-actions' }, actions),
   ]);
-  return { node, stage, play, place };
+  /** Pip in the canvas of the start screen: a tap on him or on an animal is answered. */
+  function showPip() {
+    const canvas = host.mount(stage, (view) => view.showPip(place, animals), quality);
+    if (!canvas) return;
+    canvas.onclick = (event) => {
+      const key = host.at(event.clientX, event.clientY);
+      host.dance(key ?? undefined);
+      // A sound, so that with calm motion there is still an answer.
+      callbacks.onSfx(key ? 'animal-splash' : 'button');
+    };
+  }
+
+  return {
+    node,
+    /** Call once the node is on the page. @returns {HTMLElement} what to focus */
+    draw() {
+      showPip();
+      return places[from] ?? play;
+    },
+  };
 }
