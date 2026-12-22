@@ -1,51 +1,80 @@
-/** @file Stand-in until package U1: the card after a level, and the tired card. */
+/**
+ * @file The card after a solved level: low and quick, with one large Next, a small
+ * Again and, when there is one, the other open level. A break or a used-up day
+ * adds its words (`rest.js`).
+ */
 
+import './card.css';
 import { t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
+import { createAdded, createMoreTime, createRest, createText } from './rest.js';
 
 /** @typedef {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} Result */
+/** `title` is the heading, `line` what Pip says about this level, both already translated. */
+/** @typedef {{ title: string, line: string|null }} Words */
 
 /**
  * @param {Result} result
- * @param {{ title?: string }} words
+ * @param {Words} words
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
+ * @param {() => void} [onChange] the card holds other things now: a grown-up added time
  * @returns {{ node: HTMLElement, primary: HTMLElement }} `primary` takes the focus
  */
-export function createCard(result, words, callbacks) {
-  const button = (key, art, text, onClick, extra = '') => el('button', {
-    class: `btn ${extra}`.trim(), 'data-key': key, onClick,
+export function createCard(result, words, callbacks, onChange = () => {}) {
+  const button = (key, art, text, onClick, extra) => el('button', {
+    class: `btn ${extra}`, 'data-key': key, onClick,
   }, [icon(art, 'play'), el('span', { text })]);
-  const card = el('div', { class: 'card play-card', role: 'dialog' });
 
-  /** @param {import('../../contracts.js').Rest} rest */
-  function fill(rest) {
+  /** What the card holds. It changes when a grown-up adds time. */
+  function content(rest, added) {
     const tired = rest === 'limit';
-    const title = tired ? t('play.tired') : t(words.title ?? 'play.hooray');
+    // A used-up day needs no cheer: "Pip is tired" says it, so that the card stays low.
+    const nodes = tired ? [] : [el('h2', { text: words.title })];
+    if (words.line && !tired) nodes.push(createText(words.line, callbacks));
+    if (rest) nodes.push(createRest(rest, callbacks));
+    else if (added) nodes.push(createAdded());
+    else if (result.last) nodes.push(createText(t(result.more ? 'play.more' : 'play.allDone'), callbacks));
+
+    // When the day is used up there is only the way home. `next` is the way on,
+    // which after the last level leads to the sea map.
     let primary;
-    if (tired) primary = button('home', 'home', t('play.home'), () => callbacks.onHome(), 'btn--primary');
-    else if (result.last) primary = button('next', 'globe', t('play.map'), () => callbacks.onMap(), 'btn--primary');
-    else primary = button('next', 'next', t('play.next'), () => callbacks.onNext(), 'btn--primary');
+    if (tired) primary = button('home', 'home', t('play.home'), () => callbacks.onHome(), 'btn--primary play-main');
+    else if (result.last) primary = button('next', 'globe', t('play.map'), () => callbacks.onMap(), 'btn--primary play-main');
+    else primary = button('next', 'next', t('play.next'), () => callbacks.onNext(), 'btn--primary play-main');
     const choices = [primary];
     if (!tired) {
-      choices.unshift(button('again', 'restart', t('play.again'), () => callbacks.onAgain(), 'btn--small'));
+      choices.unshift(button('again', 'restart', t('play.again'), () => callbacks.onAgain(), 'play-small'));
+      // The other level that is open: one that does not appeal never closes the game.
       if (!result.last && result.other !== null) {
-        choices.push(button('other', 'chevronNext', t('play.level', { n: result.other }), () => callbacks.onOther(), 'btn--small'));
+        choices.push(button('other', 'chevronNext', t('play.level', { n: result.other }), () => callbacks.onOther(), 'play-small'));
       }
     }
-    let note = null;
-    if (rest === 'break') note = 'play.restBreak';
-    else if (result.last) note = result.more ? 'play.more' : 'play.allDone';
-    card.replaceChildren(...[
-      el('h2', { text: title }),
-      ...(note ? [el('p', { text: t(note) })] : []),
-      el('div', { class: 'play-choices' }, choices),
-      // The sum for grown-ups comes first; then the card goes on.
-      ...(tired ? [button('more-time', 'clock', t('play.moreTime'), () => callbacks.onMoreTime(() => fill(null).focus()), 'btn--small')] : []),
-    ]);
-    card.setAttribute('aria-label', title);
-    return primary;
+    nodes.push(el('div', { class: 'play-choices' }, choices));
+    // The sum for grown-ups comes first; then the card goes on.
+    if (tired) nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
+    return { nodes, primary };
   }
 
-  return { node: card, primary: fill(result.rest) };
+  let shown = content(result.rest, false);
+  const node = el('div', {
+    class: `card play-card${result.rest ? ' play-card--rest' : ''}`,
+    role: 'dialog',
+    'aria-label': result.rest === 'limit' ? t('play.tired') : words.title,
+  }, shown.nodes);
+  const made = { node, primary: shown.primary };
+
+  /** The same card with Next back. */
+  function goOn() {
+    for (const old of shown.nodes) old.remove();
+    shown = content(null, true);
+    node.append(...shown.nodes);
+    node.classList.remove('play-card--rest');
+    node.setAttribute('aria-label', words.title);
+    made.primary = shown.primary;
+    shown.primary.focus();
+    onChange();
+  }
+
+  return made;
 }

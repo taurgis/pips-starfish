@@ -1,6 +1,7 @@
 /**
  * The play screen: buttons and cards. Dutch and English; the other languages come
- * with package TR. Pip's own lines belong to the coach (package ON).
+ * with package TR. Pip's own lines belong to the coach (package ON); those below
+ * `lastOne` serve the stand-in coach until then.
  */
 export default {
   nl: {
@@ -21,7 +22,6 @@ export default {
     more: 'Er komt nog meer.',
     tired: 'Pip is moe. Even rusten.',
     restBreak: 'Even rekken en wat water drinken!',
-    moreTime: 'Extra tijd',
     lastOne: 'Nog deze, dan rusten we.',
     hopeless: 'Zo lukt het niet meer. Stapje terug!',
     refused: {
@@ -50,7 +50,6 @@ export default {
     more: 'More is coming.',
     tired: 'Pip is tired. Rest now.',
     restBreak: 'Stretch and drink some water!',
-    moreTime: 'More time',
     lastOne: 'This one, then we rest.',
     hopeless: 'This won’t work any more. One step back!',
     refused: {
