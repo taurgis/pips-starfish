@@ -142,10 +142,10 @@ At ebb each place shows its other face: wet sand, pools, the moon in a pale sky.
 | Kelp forest | Otter, cuttlefish | Swims up to breathe, rolls on to its back and paddles; hovers on a rippling fin, then shoots backwards |
 | Cave | Moray eel, lobster | Waves with its whole body; walks forward, flees backwards with flicks of the tail |
 | Deep sea | Jellyfish, anglerfish | Closes and opens its bell; drifts slowly and wags its little light |
-| Icy sea | Penguin, seal | Flies under water with its wings; swims with its hind flippers |
-| Harbour | Dolphin, flounder | Beats its tail up and down; ripples along the sand and throws sand over itself |
+| Icy sea | Penguin, seal | Waddles, toboggans over the rim on its belly, flies under water with its wings; heaves itself through like an inchworm, swims with its hind flippers |
+| Harbour | Dolphin, flounder | Goes up to breathe first, beats its tail up and down; walks on its fins, ripples along the sand and throws sand over itself |
 
-The first four are made and approved in movement. Seahorse, ray, otter and cuttlefish are made and not judged yet. The others are our proposal. Levels of a place show its own animals, and now and then one from before.
+The first four are made and approved in movement. All the others are made and have not been judged. Levels of a place show its own animals, and now and then one from before.
 
 Made, and not yet judged by the owner: moray eel, lobster, jellyfish and anglerfish. The moray and the anglerfish are friendly ones, with big eyes, a smile and no teeth.
 

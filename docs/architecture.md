@@ -109,7 +109,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 
 ### An animal
 
-A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). `seahorse.js`, `ray.js`, `otter.js` and `cuttlefish.js` bend a body, wings or fins along bones with `lay-spine.js`. A kind is `{ long, sounds, back, shape(detail), moves(at, floor) }`:
+A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). `seahorse.js`, `ray.js`, `otter.js` and `cuttlefish.js` bend a body, wings or fins along bones with `lay-spine.js`. `seal.js` and `dolphin.js` are one long body whose tail goes where its head went (`long-body.js`), which also leads it out of the porthole head first. A kind is `{ long, sounds, back, shape(detail), moves(at, floor) }`:
 
 | | |
 | --- | --- |

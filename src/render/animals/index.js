@@ -7,15 +7,19 @@
 import { anglerfish } from './anglerfish.js';
 import { crab } from './crab.js';
 import { cuttlefish } from './cuttlefish.js';
+import { dolphin } from './dolphin.js';
+import { flounder } from './flounder.js';
 import { jellyfish } from './jellyfish.js';
 import { lobster } from './lobster.js';
 import { moray } from './moray.js';
 import { octopus } from './octopus.js';
 import { otter } from './otter.js';
+import { penguin } from './penguin.js';
 import { puffer } from './puffer.js';
 import { ray } from './ray.js';
 import { buildShape, createRigged, shaping, wetAnimalMaterial } from './rig.js';
 import { seahorse } from './seahorse.js';
+import { seal } from './seal.js';
 import { turtle } from './turtle.js';
 
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
@@ -33,6 +37,10 @@ export const KINDS = {
   lobster,
   jellyfish,
   anglerfish,
+  penguin,
+  seal,
+  dolphin,
+  flounder,
 };
 
 /** Shapes made ahead and not yet asked for: at most one of each. */
