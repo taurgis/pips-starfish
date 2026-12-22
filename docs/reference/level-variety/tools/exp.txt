@@ -1,0 +1,23 @@
+sleeper          3 1 made 7921 solv% 5 needed% 20 ( 88 ) len 5 6 7 thumb wins 43% thumb<50%: 56% sly 40% dead ends 95% child 9.5 12.4 18.2 stuck 0.8 3
+plain            3 1 made 3518 solv% 28 needed% 32 ( 320 ) len 5 5 5 thumb wins 100% thumb<50%: 15% sly 0% dead ends 60% child 6.8 8.9 11.3 stuck 0 1.4
+tide             3 1 made 845 solv% 44 needed% 31 ( 116 ) len 6 6 7 thumb wins 100% thumb<50%: 3% sly 0% dead ends 45% child 9.8 15.4 22.4 stuck 0 0.4
+bell             3 1 made 4486 solv% 8 needed% 7 ( 26 ) len 6 6 6 thumb wins 0% thumb<50%: 100% sly 100% dead ends 100% child 12.7 14.6 17.1 stuck 3.1 4.4
+flow             3 1 made 3134 solv% 30 needed% 26 ( 249 ) len 5 5 5 thumb wins 100% thumb<50%: 17% sly 1% dead ends 70% child 6.7 9 10.8 stuck 0.1 1.5
+keep             3 1 made 4066 solv% 43 needed% 100 ( 1734 ) len 3 4 4 thumb wins 35% thumb<50%: 69% sly 1% dead ends 90% child 4.7 7.4 9.5 stuck 0.7 1.8
+hook             3 1 made 4287 solv% 22 needed% 100 ( 929 ) len 5 5 5 thumb wins 60% thumb<50%: 36% sly 1% dead ends 84% child 6.4 8.6 11.4 stuck 0.5 1.8
+wheel            3 1 made 3702 solv% 16 needed% 100 ( 583 ) len 5 5 5 thumb wins 100% thumb<50%: 16% sly 1% dead ends 65% child 6.6 9.2 11.5 stuck 0 1.3
+block            3 1 made 355 solv% 85 needed% 12 ( 35 ) len 6 6 7 thumb wins 22% thumb<50%: 77% sly 14% dead ends 97% child 12.6 21.2 30.8 stuck 2.5 8.8
+bubble           3 1 made 1923 solv% 36 needed% 19 ( 130 ) len 6 6 7 thumb wins 100% thumb<50%: 16% sly 0% dead ends 59% child 8.2 11.4 14.8 stuck 0 1.4
+buoy             3 1 made 2633 solv% 29 needed% 2 ( 14 ) len 5 5 6 thumb wins 43% thumb<50%: 71% sly 0% dead ends 100% child 8.4 10.2 12.7 stuck 0.8 1.7
+crab             3 1 made 365 solv% 25 needed% 100 ( 93 ) len 6 6 6 thumb wins 70% thumb<50%: 37% sly 0% dead ends 67% child 13.1 15.5 18.4 stuck 0.5 1.5
+mussel           3 1 made 1087 solv% 45 needed% 35 ( 171 ) len 5 5 6 thumb wins 52% thumb<50%: 47% sly 12% dead ends 75% child 7.7 11.4 29.8 stuck 0.8 2.4
+urchin           3 1 made 3733 solv% 22 needed% 0 ( 0 ) len    thumb wins NaN% thumb<50%: NaN% sly NaN% dead ends NaN% child - - - stuck - -
+baby             3 1 made 1878 solv% 31 needed% 4 ( 24 ) len 6 6 6 thumb wins 100% thumb<50%: 8% sly 0% dead ends 50% child 12.7 19.1 21.4 stuck 0 0.7
+pair             3 1 made 2168 solv% 28 needed% 13 ( 80 ) len 6 6 6 thumb wins 97% thumb<50%: 23% sly 1% dead ends 44% child 12.1 17.1 34.6 stuck 0 2
+tide+anemone     3 1 made 816 solv% 43 needed% 19 ( 67 ) len 6 6 8 thumb wins 98% thumb<50%: 21% sly 0% dead ends 49% child 10.4 16.3 31.1 stuck 0 1.3
+small            3 1 made 1958 solv% 28 needed% 17 ( 95 ) len 6 6 6 thumb wins 100% thumb<50%: 16% sly 1% dead ends 61% child 9.5 11.2 13.2 stuck 0 1.4
+tide+sleeper     3 1 made 969 solv% 20 needed% 58 ( 113 ) len 6 7 8 thumb wins 0% thumb<50%: 80% sly 55% dead ends 99% child 15.3 23.7 43.8 stuck 4.2 10.2
+tide+bell        3 1 made 602 solv% 24 needed% 51 ( 74 ) len 6 6 8 thumb wins 17% thumb<50%: 74% sly 46% dead ends 100% child 14.8 24.2 48.3 stuck 5.2 12.1
+tide+keep        3 1 made 1535 solv% 56 needed% 26 ( 221 ) len 4 5 5 thumb wins 33% thumb<50%: 70% sly 2% dead ends 86% child 7.7 12.6 20.7 stuck 1 2.8
+tide+hook        3 1 made 1048 solv% 34 needed% 34 ( 121 ) len 6 6 7 thumb wins 83% thumb<50%: 29% sly 2% dead ends 72% child 8.6 13.1 19.9 stuck 0.4 1.7
+tide+block       3 1 made 184 solv% 96 needed% 7 ( 12 ) len 6 7 8 thumb wins 68% thumb<50%: 33% sly 8% dead ends 100% child 9.1 21.3 34.8 stuck 0.5 2.6

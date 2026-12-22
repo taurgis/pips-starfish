@@ -1,0 +1,12 @@
+bell 2 1 0 15
+bell 3 1 1 50
+tide+bell 2 1 1 20
+tide+bell 3 1 1 50
+bell 3 2 0 40
+bell+hook 3 1 1 45
+flow+bell 3 1 1 45
+bell+keep 3 1 1 40
+bell 4 1 0 45
+tide+hook 2 1 1 20
+flow+keep 4 1 0 40
+bubble+keep 4 1 0 40

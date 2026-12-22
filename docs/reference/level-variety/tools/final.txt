@@ -1,0 +1,4 @@
+levels 200 faults 0 | rule of thumb under half 91 | one child in ten needs over 40 moves in 9:49 69:50 79:44 103:50! 119:42 159:51 169:44 189:45
+smallest distance between two holes 1
+moon tapped in shortest way 63 moon present 90
+thinking places 100 of those rule of thumb wins half or more: 3,5,6,8,9,16,19,23,28,34,56,69,89,96,134,159,183,185,194

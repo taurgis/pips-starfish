@@ -1,0 +1,236 @@
+# Architecture
+
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-starfish/`, built from the `develop` branch until the game is finished. It starts as a copy of [Pip's Fireflies](https://github.com/taurgis/pips-fireflies) (section 6).
+
+## 1. How the parts fit
+
+```mermaid
+flowchart LR
+  Finger["input/"] --> Game["app/game.js"]
+  Levels["levels/ (data)"] --> Session["core/session"]
+  Game -- Move --> Session
+  Session -- Turn --> Game
+  Game --> Board["render/scene (plays the Turn)"]
+  Game --> Play["ui/play (buttons, coach, card)"]
+  Game --> Audio["audio/"]
+  Game --> State["app/state (the save)"]
+```
+
+A move goes into `core/`, and out comes a **Turn**: everything that this move does, as data. Which pieces swing, how far and against whom, what leaves, who wakes. The board plays that Turn, the help, the coach, the clever moments and the level tools read it. The picture never decides a rule, and the rules never wait for an animation.
+
+Because the rules are ahead of the picture, a finger is always answered at once: `board.finish()` puts everything where the state already says it is.
+
+## 2. Contracts
+
+[`src/contracts.js`](../src/contracts.js) holds the types and what each call means. It was there before any code, and the ten levels in `reference/rules/levels.mjs` already have its form. `npm run typecheck` checks it and every file in `src/` that names it. Changing it is a small commit of its own by the package that owns it at that moment ([plan.md](plan.md), "Shared files"), and the message names the packages it affects.
+
+| Module | Interface |
+| --- | --- |
+| `core/shape.js` | `HALF` (0.34), `FOOT` (0.2), `where(piece, pose, point)`, `outline(piece)`, `distance(point, piece, pose)` |
+| `core/rules.js` | `start(level)` → `State`, `moves(level, state)`, `act(level, state, move)` → `Turn`, `isOpen`, `coveredBy`, `isWon`, `isLost`, `keyOf`. All take an optional `foot`, so that a level can be tested with a thicker one |
+| `core/ideas/index.js` | `IDEAS: RuleIdea[]`, `ideasOf(level)` |
+| `core/solver.js` | `createStudy(level, options?)` → `{ run(ms): boolean, plan(state), hopeless(state), size, … }`. It goes on where it stopped. `options.ban` leaves out a kind of move, `options.foot` changes the thickness |
+| `core/session.js` | `createSession(level)` → `Session` |
+| `core/help.js` | `nextHelp(level, state, study, step)` → `Help` |
+| `core/feats.js` | `FEATS`, `createVisit(level)`, `earn({ part, moments, feats })` → `Earned \| null` |
+| `levels/index.js` | `LEVELS`, in order and without a gap |
+| `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
+| `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
+| `shared/{play-time,pace,settings}.js` | As in Fireflies |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/figures/` | Starfish, pieces, holes and rings, bubble. Each `createX(max, { preset })` with values per item, no board logic |
+| `render/sea/index.js` | `createSea(preset)` → `Sea` |
+| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
+| `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
+| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure` |
+| `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
+| `input/TapInput.js` | `createTapInput(canvas, handlers)` → `TapInput` |
+| `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
+| `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `platform/`, `app/state.js`, `i18n/index.js` | As in Fireflies |
+
+### Moves name holes, not starfish
+Two starfish that change places give the same position, and the solver counts it as one. So a stored answer cannot say which starfish. The sketch did name them, and could point at the wrong one.
+
+### Thinking in small pieces
+To know whether a level can still be won, all positions it can reach have to be looked at: up to about 4,000, a sixth of a second on the build machine and many times that on an old iPad. So:
+- `Session.think(ms)` works for at most that long and goes on where it stopped. `app/game.js` calls it with 4 ms per frame, and with 12 when nothing moves and no finger is down.
+- One study per level is enough. It holds the answer for every position, also after a step back.
+- `hopeless` is null until it is known. The game waits for the picture of the move before it says anything, so in nearly all cases the answer is there in time. It says it later when it is not. It never guesses.
+- Help uses the same study and may finish a short search of its own.
+
+### The board
+`render/scene/BoardScene.js` only connects. Each of these is a part of its own:
+
+| File | |
+| --- | --- |
+| `picture.js` | One picture of a state: where every piece, starfish, hole and sign is. No memory of its own |
+| `turning.js` | Plays a Turn: swinging, resting, leaving, with its cues. Water slow and springy, air faster |
+| `tide.js` | Moves the waterline, and lets wood start when the line passes its starfish |
+| `fingers.js` | Lifting, carrying, snapping to a hole, refusing, what is nearest |
+| `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
+| `scenery.js`, `host.js` | The place, and Pip beside the board |
+| `friend.js` | The animal in the porthole and its way out |
+| `help.js`, `teach.js` | The three steps of help; the hand that shows where to tap |
+| `timeline.js`, `effects.js`, `prepare.js` | What takes time; splashes, bubbles, sand; work done ahead |
+| `ideas/` | One file for each idea, see below |
+
+The picture is built once a frame, in `update`. A part that throws is left out and reported, and the turn still ends where the state says.
+
+### The save
+Key `pip-starfish.v1`, with `pip-starfish.v1.backup`.
+
+| Field | |
+| --- | --- |
+| `solved: number[]` | Level numbers. The map, the next level and the animals in the pool follow from it and are not stored |
+| `feats: string[]` | Clever moments, in the order they were earned |
+| `newest: Earned \| null` | What was earned last |
+| `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 4) |
+| `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
+
+- **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
+- **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
+- **Only its own copy.** The text that is stored or copied names the game, and the name is part of its checksum.
+- **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version.
+- A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
+
+### Only what moves is drawn
+While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`). Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second.
+
+## 3. An idea
+
+**Everything of one idea is in files with its name, and one line in each `index.js`.** Taking an idea out again is deleting those, and its levels. Nothing outside these files may know an idea by name.
+
+| Folder | What goes there |
+| --- | --- |
+| `src/core/ideas/<idea>.js` | The rule: a `RuleIdea` with only the hooks it needs |
+| `src/render/scene/ideas/<idea>.js` | What the board shows for it: a `BoardIdea` with `name`, `uses(level)`, and as far as needed `props(level, preset)` for things of its own, `dress(picture, state)` to change figures, `turn(turn, timeline)` for its own moments. B1 writes the exact form here |
+| `src/render/figures/<idea>.js` | A new figure, when it has one |
+| `src/ui/play/ideas/<idea>.js` | Pip's words and help: a `CoachIdea`, the form of Fireflies |
+| `src/audio/ideas/<idea>.js` | Its sounds |
+| `tools/levels/ideas/<idea>.js` | How the finder puts it on a board, and how the check plays without it |
+
+The hooks were laid beside the tested sketch rules of all nine ideas. This is how each fits:
+
+| Idea | Hooks |
+| --- | --- |
+| Sleeper | `start`, `holds`, `after` (a swing that `hits` her wakes her) |
+| Current | `wants`, `after` (which way loose wood leaves) |
+| Bubble | `start`, `wants`, `moves`, `act`, `after` |
+| Bell | `start`, `pegs`, `after` (a swing `against` it), `won`, `key` |
+| Lamp | `won`, `lost` |
+| Hermit crab | `start`, `shuts`, `after` (walks when nothing lies over the hole), `key` |
+| Float | `wants` |
+| Hook, wheel | None. `Piece.body` gives them another outline |
+| Anemone | `shuts`, `holds` |
+
+The moon is part of the rules themselves: it is the heart of the game.
+
+## 4. Folders and import rules
+
+Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<same folder>/` and belong to the same owner.
+
+```text
+src/contracts.js        the types
+src/main.js             under 200 lines: makes the parts and connects them
+src/app/                game, visit, pip-shows, place-ahead, guard, state, menus, loop, warm-up
+src/core/               shape, rules, ideas/, solver, session, help, feats
+src/levels/             part-01.js to part-20.js, ten levels each, and index.js
+src/shared/             facts that more than one part needs
+src/render/{engine,pip,figures,animals,sea,places,scene,stage}/
+src/input/  src/audio/  src/platform/  src/i18n/
+src/ui/{base,play,home,settings,prompts}/
+tools/                  levels, brand, licences, lint rules, meters
+docs/reference/         tested rules, the tunes, the first sketch, level drafts
+```
+
+Checked by a test from A0:
+- `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
+- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
+- Only `main.js` and `app/` import everything.
+- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- No file in `src/` is longer than 400 lines.
+
+**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+
+**Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
+
+**Browser tests** find buttons through `data-key`, never through text or class names.
+
+## 5. Budgets
+
+The floor is Safari/iOS 15 on an iPad Air 2.
+
+| Quality | Draw calls | Triangles per frame | Pixel ratio | Shadows, ink lines |
+| --- | --- | --- | --- | --- |
+| High | 80 | 200,000 | up to 2 | both |
+| Balanced | 60 | 100,000 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on figures and Pip only |
+| Battery saver | 40 | 40,000 | up to 1, at most 0.8 million pixels | neither |
+
+The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 9 starfish, 11 holes, two ideas, Pip, and the largest animal on its way out. How to share them:
+
+| Part | Calls at most (High) | Triangles at most (High) |
+| --- | --- | --- |
+| Place, with the wall, holes and porthole | 8 | 60,000 |
+| Sea: surface, rays, bubbles | 4 | 6,000 |
+| Pieces: one mesh for wood, one for iron | 6 | 24,000 |
+| Starfish, with their faces | 6 | 27,000 |
+| Rings, hand, help, effects | 6 | 6,000 |
+| Ideas | 12 | 20,000 |
+| The animal | 16 | 24,000 |
+| Pip | 8 | 20,000 |
+
+Half of the triangles on Balanced, a fifth on Battery saver.
+
+- **Few layers that you can see through.** An old iPad is limited by pixels, not by triangles. The sketch laid two see-through sheets as large as the screen over everything. Here the **water colours what lies below its line in the shared material**, with the height of the sea as one number for all of them. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
+- **One animal moves at a time**, and only the places of its parts change. No new geometry while it moves.
+- **Pieces are made once for a level.** Swinging changes a few numbers.
+
+**Quality "Auto"** as in Fireflies: starts at Balanced on phones and tablets, steps down when two windows of 3 seconds stay under 26 frames a second, climbs only at a level load.
+
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame. The next level, its animal and the scenery of the next place are made ahead, while the solved card is on the screen (`Board.ahead`). A tap on Next then builds nothing.
+
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
+
+**Fingers.** The nearest starfish, open hole or bubble within 30 CSS pixels counts, and never less than half a step between two holes. The moon is at least 64 px high, Home 52, nothing under 44.
+
+**Board on the screen.** One step between holes is at least 58 px on 390x844, 42 on 320x568 and 37 on its side at 375 high. On its side the buttons are at the sides, so that the board gets the height.
+
+## 6. Where code comes from
+
+**A0 copies Fireflies** at the newest commit of its branch `develop`, with everything in it, and then takes out what belongs to that game. The list below was made at `5b7bc3c` (2026-12-22). Fireflies is still being built: **write the commit in the report.** `npm run deadcode` finds what is left over.
+
+| From Fireflies | Use |
+| --- | --- |
+| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The workflow already shares the browser tests out over three runners |
+| `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
+| `src/app/` | All of it. `game.js` follows this game's rules |
+| `src/audio/` | The engine as it is; other tunes, themes and effects |
+| `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas |
+| `src/render/scene/{timeline,effects,fit,scenery,host}.js`, `src/render/figures/` (`createParts`), `src/render/places/{kit,shapes,anchors}.js` | The method |
+| `src/render/pip/` | As it is, until package PM |
+| `tools/levels*`, `tools/{gallery,places,sounds}.html`, `tools/sound-levels.mjs`, `tools/brand/`, `tests/e2e/` | The method |
+| `src/core/`, `src/levels/`, `src/render/lines/`, `src/input/` | Not. `src/core/feats.js` shows the form of the clever moments |
+
+`reference/prototype/` is the first sketch of this game's own look. It is not something to merge, and its Pip must not be taken over.
+
+## 7. Traps already found
+
+- **Shared origin.** All Pip games run on `taurgis.github.io` and share `localStorage`. Never call `clear()`. Clearing the site's data erases all of them; the privacy text has to say so.
+- **Manifest.** `id: '/pips-starfish/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
+- **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
+- **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used.
+- **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.
+- **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
+- **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
+- **Depth.** The board stands upright here. Pieces lie in layers of at least 0.06 apart, or they flicker on old devices. Rings lie in front of all of them.
+- **Water colour and added light.** `AdditiveBlending` disappears against a light sky at ebb. Paint light there.
+- **Straight up.** A piece that hangs exactly upside down could turn either way because of a rounding error. The rule says: against the clock. Within 0.001 radians it counts as exact.
+- **A starfish by number** (section 2).
+- **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu.
+- **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
+- **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
+- **The browser test takes long.** Run it in parts: `PIP_PART=1 PIP_PARTS=4 npm run e2e`.

@@ -1,0 +1,9 @@
+boards to choose from 15285
+filled 188 missing 177,179,183,185,186,188,189,193,194,196,197,199 | twins or neighbours too alike 129,133,134,137,139,143,145,146,148,149,153,154,156,157,159,163,165,166,168,169,173,174,176
+levels per idea {"tide":76,"plain":112}
+most points shared {"0":2,"2":2,"3":5,"4":3,"5":11,"6":25,"7":39,"8":37,"9":48,"10":16} average 7.4 | 8 or more: 101
+rule of thumb wins under half 78 sly 0 | causes {"none":63,"covered":47,"covered+knot":60,"knot":18} | sets of ideas 2 {"tide":76,"plain":112}
+dead share 17.4 max stuck 2.3 max p90 67 moon in 23 1-50 extra moves easy/think/peak 10.6 8.1 3.4 | stuck 0.1 1.2 0.9 | p90 moves peak 12.2
+dead share 16.9 max stuck 2.4 max p90 72 moon in 20 51-100 extra moves easy/think/peak 6.8 6.4 6.4 | stuck 0.1 1.2 0.8 | p90 moves peak 19.6
+dead share 16.4 max stuck 1.9 max p90 96 moon in 20 101-150 extra moves easy/think/peak 8.2 4.8 7.4 | stuck 0.0 1.2 1.5 | p90 moves peak 19.8
+dead share 15.1 max stuck 2.0 max p90 59 moon in 13 151-200 extra moves easy/think/peak 8.7 5.1 5.4 | stuck 0.1 1.5 1.5 | p90 moves peak 15.5

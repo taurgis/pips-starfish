@@ -1,0 +1,12 @@
+tide+block+keep 3 1 0 45
+tide+buoy+keep 3 1 0 35
+tide+buoy+sleeper 3 1 0 35
+tide+buoy+bell 3 1 0 35
+block+buoy 3 1 0 45
+block+hook 3 1 0 45
+block+wheel 3 1 0 45
+block+bell 3 1 0 45
+block+keep 3 1 0 45
+block+sleeper 3 1 0 45
+flow+block 3 1 0 40
+bubble+block 3 1 0 40
