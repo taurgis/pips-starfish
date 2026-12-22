@@ -1,145 +1,152 @@
 /**
- * @file Pip in the scene: the skinned fox, his poses and the ear flick that
- * follows a chain. Place and turn `group`; its origin is the floor under him.
+ * @file Pip as this game uses him: the fox of Fox.js with the moods of the
+ * contract, his diving helmet, and floating while he is under water. Fox.js and
+ * what it imports are the same in every Pip game; change those there first.
  */
 
-import {
-  Bone, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, Skeleton, SkinnedMesh, SphereGeometry, TorusGeometry,
-} from 'three';
+import { Group, Vector3 } from 'three';
 import { PIP_DETAIL } from '../engine/geo.js';
-import { actorInk, plainMaterial } from '../engine/materials.js';
-import { BONES, pipGeometry, SIZE } from './pipModel.js';
-import { POSES } from './poses.js';
+import { createPip as createFox } from './Fox.js';
+import { createHelmet } from './helmet.js';
+import { pipShapes } from './pipModel.js';
 
-/** How far he floats up under water. */
-const FLOAT = 0.18;
+/** The camera looks straight at him, so his chin stays nearly level. */
+const CHIN = -0.03;
 /** The moods of the contract that have no pose of their own name. */
 const POSE_OF = { talk: 'idle', cheer: 'jump' };
-/** Seconds it takes to move from one pose into the next. */
-const BLEND = 0.18;
-/** Chin up, so his face shows to a camera that looks down. */
-const CHIN = -0.2;
+/** Seconds after which a short mood ends by itself, so that he goes on living. */
+const LASTS = { oops: 3, point: 4, wave: 2.9, shake: 1.25 };
+/** Seconds his mouth moves for one line. */
+const TALK_S = 2.4;
+/** How many leaps a cheer makes before it can be ended. */
+const LEAPS = 2;
+/** From this far under water the helmet is on. */
+const HELMET_ON = 0.6;
+/** How far his paws stay from the middle of his head, with the helmet on. */
+const GUARD = 0.78;
+/** How far he floats up, wholly under water. */
+const FLOAT = 0.18;
+/** Seconds to go from dry to wholly under water. */
+const SOAK_S = 0.5;
 
-function buildBones() {
-  const bones = {};
-  for (const { name, parent, at } of BONES) {
-    const bone = new Bone();
-    bone.name = name;
-    const from = parent ? BONES.find((entry) => entry.name === parent).at : [0, 0, 0];
-    bone.position.set((at[0] - from[0]) * SIZE, (at[1] - from[1]) * SIZE, (at[2] - from[2]) * SIZE);
-    bone.userData.home = bone.position.clone();
-    if (parent) bones[parent].add(bone);
-    bones[name] = bone;
-  }
-  return bones;
+/** Shapes made ahead, waiting for their Pip. */
+const ahead = new Map();
+
+/**
+ * The longest part of making Pip, in steps of one picture each. Run them all,
+ * then `createPip` of the same quality takes what they made.
+ * @param {import('../../contracts.js').QualityPreset} [preset]
+ * @returns {(() => void)[]}
+ */
+export function pipSteps(preset = 'balanced') {
+  const { steps, join } = pipShapes(PIP_DETAIL[preset]);
+  return [...steps, () => { ahead.set(preset, join()); }];
 }
 
-/** A glass ball round his head, with a brass collar. Stands in until package PM. */
-function createHelmet() {
-  const helmet = new Group();
-  const glass = new Mesh(new SphereGeometry(0.34 * SIZE, 24, 18), new MeshBasicMaterial({
-    color: 0xdffaff, transparent: true, opacity: 0.22, depthWrite: false,
-  }));
-  glass.position.y = 0.2 * SIZE;
-  const collar = new Mesh(new TorusGeometry(0.17 * SIZE, 0.035 * SIZE, 10, 28), new MeshLambertMaterial({ color: 0xf0c078 }));
-  collar.rotation.x = Math.PI / 2;
-  collar.position.y = -0.02 * SIZE;
-  helmet.add(glass, collar);
-  return helmet;
-}
-
-/** @param {{ preset?: import('../../contracts.js').QualityPreset }} [options] */
-export function createPip({ preset = 'balanced' } = {}) {
-  const geometry = pipGeometry(PIP_DETAIL[preset]);
-  const bones = buildBones();
-  const list = BONES.map(({ name }) => bones[name]);
-
-  const fox = new SkinnedMesh(geometry, plainMaterial);
-  fox.name = 'pip';
-  fox.castShadow = true;
-  fox.add(bones.body);
-  fox.updateMatrixWorld(true);
-  const skeleton = new Skeleton(list);
-  fox.bind(skeleton);
-
-  const ink = new SkinnedMesh(geometry, actorInk);
-  ink.name = 'pip ink';
-  ink.userData.ink = true;
-  ink.bind(skeleton, fox.bindMatrix);
-  // A pose reaches outside the resting bounds, and Pip is always in view anyway.
-  fox.frustumCulled = false;
-  ink.frustumCulled = false;
-
-  const helmet = createHelmet();
-  helmet.visible = false;
-  bones.head.add(helmet);
-
+/** @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number }} [options] */
+export function createPip({ preset = 'balanced', seed } = {}) {
+  const fox = createFox({ preset, seed, chin: CHIN, geometry: ahead.get(preset) });
+  ahead.delete(preset);
+  const helmet = createHelmet(preset);
+  helmet.object.visible = false;
+  fox.bones.chest.add(helmet.object);
+  // The caller places `group`; inside it he floats.
   const group = new Group();
-  group.add(fox, ink);
+  group.add(fox.group);
+  const spot = new Vector3();
 
-  let pose = 'idle';
-  let time = 0;
-  let flick = 0;
   let calm = false;
+  let ran = false;
+  /** How far under water he is, and how far he should be. */
+  let wet = 0;
+  let wanted = 0;
+  /** Seconds the present pose has been held. */
+  let held = 0;
+  /** A cheer that was ended before its leaps were made. */
+  let owed = 0;
+  let ending = false;
 
-  /** Ease every joint towards what the pose wants; `part` 1 jumps straight there. */
-  function apply(part) {
-    // Calm: the pose is held still at a settled moment, without hops or sway.
-    const joints = POSES[pose](calm ? 0.5 : time);
-    for (const { name } of BONES) {
-      const bone = bones[name];
-      const { rot = [0, 0, 0], scale = [1, 1, 1], lift = 0 } = joints[name] ?? {};
-      const flicked = flick > 0 && (name === 'earL' || name === 'earR') ? Math.sin(flick * Math.PI * 4) * 0.3 : 0;
-      const k = name === 'eyes' || name === 'lids' ? 1 : part;
-      bone.rotation.x += (rot[0] + flicked + (name === 'head' ? CHIN : 0) - bone.rotation.x) * k;
-      bone.rotation.y += (rot[1] - bone.rotation.y) * k;
-      bone.rotation.z += (rot[2] - bone.rotation.z) * k;
-      bone.scale.set(
-        bone.scale.x + (scale[0] - bone.scale.x) * k,
-        bone.scale.y + (scale[1] - bone.scale.y) * k,
-        bone.scale.z + (scale[2] - bone.scale.z) * k,
-      );
-      bone.position.y = bone.userData.home.y + (calm ? 0 : lift * SIZE);
-    }
+  function dress() {
+    helmet.object.visible = wet >= HELMET_ON;
+    // The room for the glass grows before it shows, so that no paw snaps outwards.
+    
+    fox.setGuard(GUARD * Math.min(1, wet / HELMET_ON));
+    fox.setWet(wet);
+    fox.group.position.y = FLOAT * wet;
   }
-  apply(1);
+
+  /** @param {any} next a pose of gestures.js */
+  function take(next) {
+    fox.setPose(next);
+    held = 0;
+    ending = false;
+  }
 
   return {
     group,
-    get pose() { return pose; },
-    /** @param {keyof typeof POSES|import('../../contracts.js').PipMood|null} next null is sitting as usual */
-    setPose(next) {
-      const wanted = next === null ? 'idle' : POSE_OF[next] ?? next;
-      if (!POSES[wanted] || wanted === pose) return;
-      pose = wanted;
-      time = 0;
+    bones: fox.bones,
+    get pose() { return fox.pose; },
+    /** He needs every frame now: a leap, the start of a pose, or water passing. */
+    get busy() { return fox.busy || wet !== wanted; },
+    get landed() { return fox.landed; },
+    /** @param {import('../../contracts.js').PipMood|null} mood null is sitting as usual */
+    setPose(mood) {
+      const next = mood === null ? 'idle' : POSE_OF[mood] ?? mood;
+      // Ending a cheer early would leave out a leap.
+      if (mood === null && fox.pose === 'jump' && !calm && fox.landed < owed) {
+        ending = true;
+        return;
+      }
+      if (mood === 'talk') fox.say(TALK_S);
+      if (next === 'jump' && fox.pose === 'jump') {
+        ending = false;
+        return;
+      }
+      if (next === 'jump') owed = fox.landed + LEAPS;
+      // The same short mood again starts it again.
+      if (next in LASTS && fox.pose === next) take('idle');
+      take(next);
     },
-    /** Under water he wears his helmet and floats a little. */
+    perk() { fox.perk(); },
+    /** One hop on the spot. @param {number} [height] */
+    hop(height) { fox.hop(height); },
+    /** Move his mouth for so many seconds. @param {number} seconds */
+    say(seconds) { fox.say(seconds); },
+    /** Look at a point of the world, and point there. @param {[number, number, number]|null} at */
+    look(at) { fox.look(at && spot.set(...at)); },
+    /** @param {number} under how far under water, 0 to 1 */
     wet(under) {
-      helmet.visible = under > 0.5;
-      fox.position.y = under * FLOAT;
-      ink.position.y = fox.position.y;
-    },
-    // Turning the head to a point comes with package PM.
-    look() {},
-    /** Flick both ears, once for each piece that comes loose. */
-    perk() {
-      if (!calm) flick = 0.4;
+      wanted = Math.min(1, Math.max(0, under));
+      // Before the first picture, and in calm motion, at once: nobody may be updating him.
+      if (ran && !calm) return;
+      wet = wanted;
+      dress();
+      fox.update(0);
     },
     setCalm(next) {
       calm = Boolean(next);
-      flick = 0;
-      apply(1);
+      if (calm) {
+        wet = wanted;
+        ending = false;
+        dress();
+      }
+      fox.setCalm(calm);
     },
+    /** @param {number} dt in seconds */
     update(dt) {
-      time += dt;
-      flick = Math.max(0, flick - dt);
-      apply(calm ? 1 : Math.min(1, dt / BLEND));
+      if (dt > 0) ran = true;
+      if (wet !== wanted) {
+        const step = calm ? 1 : dt / SOAK_S;
+        wet = wanted > wet ? Math.min(wanted, wet + step) : Math.max(wanted, wet - step);
+        dress();
+      }
+      held += dt;
+      if ((ending && fox.landed >= owed) || held >= (LASTS[fox.pose] ?? Infinity)) take('idle');
+      fox.update(dt);
     },
     dispose() {
-      geometry.dispose();
-      skeleton.dispose();
-      helmet.traverse((node) => node.geometry?.dispose());
+      fox.dispose();
+      helmet.dispose();
     },
   };
 }

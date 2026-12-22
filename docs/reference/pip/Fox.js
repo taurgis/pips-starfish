@@ -78,9 +78,12 @@ function createArm(bones, side) {
   };
 }
 
-/** @param {{ preset?: import('../../contracts.js').QualityPreset, chin?: number, seed?: number }} [options] */
-export function createPip({ preset = 'balanced', chin = CHIN, seed = 7 } = {}) {
-  const geometry = pipGeometry(PIP_DETAIL[preset]);
+/**
+ * `geometry`: his shape, if it was made ahead (`pipShapes`). He disposes of it.
+ * @param {{ preset?: import('../../contracts.js').QualityPreset, chin?: number, seed?: number,
+ *           geometry?: BufferGeometry }} [options]
+ */
+export function createPip({ preset = 'balanced', chin = CHIN, seed = 7, geometry = pipGeometry(PIP_DETAIL[preset]) } = {}) {
   const bones = buildBones();
   const list = BONES.map(({ name }) => bones[name]);
   const motion = createMotion({ seed });

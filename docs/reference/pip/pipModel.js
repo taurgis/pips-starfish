@@ -9,6 +9,7 @@
  */
 
 import { BufferAttribute, Color } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { blob, merge, ramp, ring, surfaceZ, tube } from '../engine/geo.js';
 import { INK } from '../../shared/colors.js';
 import { extraBones, extraParts } from './extras.js';
@@ -259,38 +260,69 @@ function alongTail(x, y, z) {
 }
 
 /**
+ * The making of him in parts, for a screen that may not stand still for all of it
+ * at once: run every one of `steps`, then `join` gives the geometry.
+ * @param {typeof import('../engine/geo.js').DETAIL['high']} detail
+ */
+export function pipShapes(detail) {
+  const d = { arm: [Math.max(5, detail.tube[0] - 2), Math.max(6, detail.sides - 4)], ...detail };
+  const rigid = (bone, list) => list.map((g) => tie(g, bone));
+  const side = (name) => {
+    const s = name === 'L' ? 1 : -1;
+    const [elbow, wrist] = [at(`fore${name}`)[1], at(`paw${name}`)[1]];
+    return [
+      tie(arm(d, name), ['chest', `arm${name}`, `fore${name}`, `paw${name}`], (x, y) => ramp(0.4, 0.33, y) + ramp(elbow + 0.05, elbow - 0.05, y) + ramp(wrist + 0.03, wrist - 0.02, y)),
+      tie(paw(d, name), `paw${name}`),
+      tie(blob({ c: [s * 0.125, 0.12, -0.02], r: [0.085, 0.11, 0.12], seg: d.mid }, fur), 'hips'),
+      tie(shin(d, name), ['hips', `foot${name}`], (x, y) => ramp(0.11, 0.045, y)),
+      tie(blob({ c: [s * 0.15, 0.03, 0.1], r: [0.048, 0.032, 0.09], seg: d.small }, SOCK), `foot${name}`),
+      ...rigid(`ear${name}`, ear(d, s)),
+    ];
+  };
+  const inked = [
+    () => [
+      tie(trunk(d), ['hips', 'chest'], (x, y) => ramp(0.15, 0.37, y)),
+    ],
+    () => [
+      tie(ring({ c: [0, 0.45, 0.01], radius: 0.112, tube: 0.031, rot: [Math.PI / 2 + 0.2, 0, 0], seg: d.ring }, SCARF), ['chest', 'head'], () => 0.4),
+      tie(blob({ c: [0.06, 0.4, 0.14], r: [0.036, 0.075, 0.015], seg: d.small, rot: [-0.35, 0, 0.35] }, SCARF), 'scarf'),
+    ],
+    () => side('L'),
+    () => side('R'),
+    () => rigid('head', headParts(d)),
+    () => [
+      ...rigid('gaze', pupils(d)),
+      tie(tail(d), ['tail1', 'tail2', 'tail3', 'tail4'], alongTail),
+      ...extraParts(d).flatMap(([bone, list]) => rigid(bone, list)),
+    ],
+  ];
+  const plain = () => [...rigid('head', blush(d)), ...rigid('lids', lids(d)), ...rigid('mouth', mouth(d))];
+  const made = [];
+  return {
+    // The scarf is made first: it is small, and whatever runs first is slow.
+    steps: [1, 0, ...[...inked.keys()].slice(2), inked.length].flatMap((i) => {
+      let parts;
+      return [() => { parts = (inked[i] ?? plain)(); }, () => { made[i] = merge(parts); }];
+    }),
+    join() {
+      const line = made.slice(0, inked.length).reduce((sum, { index }) => sum + index.count, 0);
+      // Already welded and given their ink directions, part by part.
+      const geometry = mergeGeometries(made, false);
+      for (const part of made) part.dispose();
+      geometry.scale(SIZE, SIZE, SIZE);
+      geometry.userData.line = line;
+      return geometry;
+    },
+  };
+}
+
+/**
  * All of him in one geometry; `userData.line` tells how much of its index gets
  * an ink line.
  * @param {typeof import('../engine/geo.js').DETAIL['high']} detail
  */
 export function pipGeometry(detail) {
-  const d = { arm: [Math.max(5, detail.tube[0] - 2), Math.max(6, detail.sides - 4)], ...detail };
-  const rigid = (bone, list) => list.map((g) => tie(g, bone));
-  const sides = ['L', 'R'].flatMap((side) => {
-    const s = side === 'L' ? 1 : -1;
-    const [elbow, wrist] = [at(`fore${side}`)[1], at(`paw${side}`)[1]];
-    return [
-      tie(arm(d, side), ['chest', `arm${side}`, `fore${side}`, `paw${side}`], (x, y) => ramp(0.4, 0.33, y) + ramp(elbow + 0.05, elbow - 0.05, y) + ramp(wrist + 0.03, wrist - 0.02, y)),
-      tie(paw(d, side), `paw${side}`),
-      tie(blob({ c: [s * 0.125, 0.12, -0.02], r: [0.085, 0.11, 0.12], seg: d.mid }, fur), 'hips'),
-      tie(shin(d, side), ['hips', `foot${side}`], (x, y) => ramp(0.11, 0.045, y)),
-      tie(blob({ c: [s * 0.15, 0.03, 0.1], r: [0.048, 0.032, 0.09], seg: d.small }, SOCK), `foot${side}`),
-      ...rigid(`ear${side}`, ear(d, s)),
-    ];
-  });
-  const inked = [
-    tie(trunk(d), ['hips', 'chest'], (x, y) => ramp(0.15, 0.37, y)),
-    tie(ring({ c: [0, 0.45, 0.01], radius: 0.112, tube: 0.031, rot: [Math.PI / 2 + 0.2, 0, 0], seg: d.ring }, SCARF), ['chest', 'head'], () => 0.4),
-    tie(blob({ c: [0.06, 0.4, 0.14], r: [0.036, 0.075, 0.015], seg: d.small, rot: [-0.35, 0, 0.35] }, SCARF), 'scarf'),
-    ...sides,
-    ...rigid('head', headParts(d)),
-    ...rigid('gaze', pupils(d)),
-    tie(tail(d), ['tail1', 'tail2', 'tail3', 'tail4'], alongTail),
-    ...extraParts(d).flatMap(([bone, list]) => rigid(bone, list)),
-  ];
-  const line = inked.reduce((sum, { index, attributes }) => sum + (index ?? attributes.position).count, 0);
-  const geometry = merge([...inked, ...rigid('head', blush(d)), ...rigid('lids', lids(d)), ...rigid('mouth', mouth(d))]);
-  geometry.scale(SIZE, SIZE, SIZE);
-  geometry.userData.line = line;
-  return geometry;
+  const { steps, join } = pipShapes(detail);
+  for (const step of steps) step();
+  return join();
 }

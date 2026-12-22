@@ -15,7 +15,7 @@ import { INK } from '../../shared/colors.js';
 import { animalSteps, createAnimal } from '../animals/index.js';
 import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
-import { createPip } from '../pip/Pip.js';
+import { createPip, pipSteps } from '../pip/Pip.js';
 import { framing, ROCK, slotAt, SLOTS, TILT } from './layout.js';
 
 installToonShading();
@@ -158,7 +158,7 @@ export function createStageScene() {
     if (figures.has(name)) return;
     const figure = { ...holderFor(name === 'pip' ? 1.3 : 0.9), name, ready: false, since: null };
     figures.set(name, figure);
-    if (name === 'pip') queue.push(() => makePip(figure));
+    if (name === 'pip') queue.push(...pipSteps('high'), () => makePip(figure));
     else queue.push(...animalSteps(name, 'balanced'), () => makeAnimal(name, figure));
   }
 

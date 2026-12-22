@@ -43,7 +43,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
-| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure` |
+| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)` to make his shape ahead, a part a frame |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
 | `render/stage/pool.js`, `ui/home/pool.js` | The tide pool: `createPoolScene` → `PoolScene` and `createPoolScreen`, both null until package R1. The start screen and the canvas use them as soon as they are there |
@@ -216,6 +216,7 @@ The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 
 Half of the triangles on Balanced, a fifth on Battery saver.
 
 - **Few layers that you can see through.** An old iPad is limited by pixels, not by triangles. The sketch laid two see-through sheets as large as the screen over everything. Here the **water colours what lies below its line in the shared material**, with the height of the sea as one number for all of them. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
+- **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) with a helmet of which only the far side of the glass is drawn, so a raised paw is seen in front of it. With shadow, ink line and helmet: 5 calls and about 13,500 triangles on High, 5 and 9,800 on Balanced, 3 and 1,500 on Battery saver. Making him takes about 0.3 s on a processor six times slower, so a screen runs `pipSteps` first.
 - **One animal moves at a time**, and only the places of its parts change. No new geometry while it moves.
 - **Pieces are made once for a level.** Swinging changes a few numbers.
 
@@ -241,7 +242,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 | `src/audio/` | The engine as it is; other tunes, themes and effects |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas |
 | `src/render/scene/{timeline,effects,fit,scenery,host}.js`, `src/render/figures/` (`createParts`), `src/render/places/{kit,shapes,anchors}.js` | The method |
-| `src/render/pip/` | As it is, until package PM |
+| `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place |
 | `tools/levels*`, `tools/{gallery,places,sounds}.html`, `tools/sound-levels.mjs`, `tools/brand/`, `tests/e2e/` | The method |
 | `src/core/`, `src/levels/`, `src/render/lines/`, `src/input/` | Not. `src/core/feats.js` shows the form of the clever moments |
 

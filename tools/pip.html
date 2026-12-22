@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1d6f91; font: 14px system-ui, sans-serif; color: #173f45; }
+  canvas { display: block; width: 100%; height: 100%; }
+  nav { position: fixed; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  #moods { bottom: 8px; }
+  #ways { top: 8px; }
+  button { min-width: 44px; min-height: 44px; padding: 4px 10px; border: 2px solid #173f45; border-radius: 10px; background: #fffbf1; color: inherit; font: inherit; }
+  button[aria-pressed="true"] { background: #ffd34d; }
+  output { position: fixed; top: 62px; left: 8px; padding: 2px 6px; border-radius: 6px; background: #fffbf1; font-variant-numeric: tabular-nums; }
+  body.bare nav, body.bare output { display: none; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<nav id="ways"></nav>
+<output id="speed"></output>
+<nav id="moods"></nav>
+<script type="module">
+// Run with `npm run dev` and open /tools/pip.html. Every mood of Pip, at flood and at ebb, with
+// something that moves for him to look at, and calm.
+// ?mood=cheer  &ebb  &look  &calm  &side (the start screen's view)  &q=high|balanced|saver
+// &t=seconds (stands still there)  &bare (no buttons)
+import { Mesh, MeshBasicMaterial, SphereGeometry, CircleGeometry } from 'three';
+import { createEngine } from '../src/render/engine/Engine.js';
+import { createPip } from '../src/render/pip/Pip.js';
+import { TILT } from '../src/render/stage/layout.js';
+
+const query = new URLSearchParams(location.search);
+const still = query.has('t') ? Number(query.get('t')) : null;
+const now = {
+  mood: query.get('mood'), ebb: query.has('ebb'), look: query.has('look'),
+  calm: query.has('calm'), side: query.has('side'), quality: query.get('q') ?? 'high',
+};
+document.body.classList.toggle('bare', query.has('bare'));
+
+const engine = createEngine(document.getElementById('scene'), { quality: now.quality });
+const floor = new Mesh(new CircleGeometry(1.5, 40).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#f0d79a', toneMapped: false }));
+floor.position.y = -0.04;
+const fish = new Mesh(new SphereGeometry(0.11, 16, 12), new MeshBasicMaterial({ color: '#ff5d8f', toneMapped: false }));
+engine.scene.add(floor, fish);
+
+const pip = createPip({ preset: engine.preset });
+engine.scene.add(pip.group);
+
+function aim() {
+  const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
+  const distance = Math.max((3.4 * engine.height) / engine.width, 3.6) / (2 * tan);
+  const tilt = now.side ? TILT : 0;
+  engine.camera.position.set(0, 0.95 + Math.sin(tilt) * distance, Math.cos(tilt) * distance);
+  engine.camera.lookAt(0, 0.95, 0);
+}
+
+function set() {
+  engine.setBackground(now.ebb ? 0xf7e4c4 : 0x1d6f91);
+  pip.setCalm(now.calm);
+  pip.wet(now.ebb ? 0 : 1);
+  fish.visible = now.look;
+  if (!now.look) pip.look(null);
+}
+
+let clock = 0;
+function step(dt) {
+  clock += dt;
+  if (now.look) {
+    fish.position.set(Math.sin(clock * 0.7) * 1.4, 1.1 + Math.sin(clock * 1.1) * 0.7, 0.8);
+    pip.look([fish.position.x, fish.position.y, fish.position.z]);
+  }
+  pip.update(dt);
+}
+
+function button(row, label, pressed, onClick) {
+  const node = document.createElement('button');
+  node.textContent = label;
+  if (pressed !== null) node.setAttribute('aria-pressed', String(pressed()));
+  node.onclick = () => {
+    onClick();
+    for (const each of document.querySelectorAll('button')) each.refresh?.();
+  };
+  node.refresh = () => pressed !== null && node.setAttribute('aria-pressed', String(pressed()));
+  document.getElementById(row).append(node);
+}
+
+for (const mood of [null, 'talk', 'cheer', 'point', 'oops', 'tired', 'wave', 'shake']) {
+  button('moods', mood ?? 'sit', () => now.mood === mood, () => {
+    now.mood = mood;
+    // Straight from one mood into the next, also out of a cheer.
+    pip.setPose(mood);
+  });
+}
+button('moods', 'hop', null, () => pip.hop());
+button('moods', 'ears', null, () => pip.perk());
+for (const [key, label] of [['ebb', 'ebb'], ['look', 'look'], ['calm', 'calm'], ['side', 'start view']]) {
+  button('ways', label, () => now[key], () => {
+    now[key] = !now[key];
+    set();
+    aim();
+  });
+}
+// The quality is built into him, so another one loads the page again.
+for (const quality of ['high', 'balanced', 'saver']) {
+  button('ways', quality, () => now.quality === quality, () => {
+    query.set('q', quality);
+    location.search = query.toString();
+  });
+}
+
+set();
+aim();
+pip.setPose(now.mood);
+window.addEventListener('resize', () => {
+  engine.resize();
+  aim();
+});
+
+const speed = document.getElementById('speed');
+let last = performance.now();
+let frames = 0;
+let worst = 0;
+let since = last;
+function frame(time) {
+  const took = time - last;
+  last = time;
+  if (still === null) step(Math.min(0.1, took / 1000));
+  engine.render(true);
+  frames += 1;
+  worst = Math.max(worst, took);
+  if (time - since > 1000) {
+    speed.textContent = `${Math.round((frames * 1000) / (time - since))} fps, slowest ${Math.round(worst)} ms`;
+    frames = 0;
+    worst = 0;
+    since = time;
+  }
+  requestAnimationFrame(frame);
+}
+if (still !== null) for (let t = 0; t < still; t += 1 / 60) step(1 / 60);
+else step(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -150,7 +150,8 @@ test('a tap names the animal, and an animal hops and comes down again', () => {
   assert.equal(content.lively, false);
   content.dance();
   assert.equal(content.lively, true);
-  for (let i = 0; i < 60; i++) content.update(DT);
+  // Pip leaps twice, and slowly: he is under water.
+  for (let i = 0; i < 150; i++) content.update(DT);
   assert.equal(content.lively, false);
 });
 
