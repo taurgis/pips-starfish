@@ -112,7 +112,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 | `src/render/figures/<idea>.js` | A new figure, when it has one |
 | `src/ui/play/ideas/<idea>.js` | Pip's words and help: a `CoachIdea`, the form of Fireflies |
 | `src/audio/ideas/<idea>.js` | Its sounds: an object with each sound by name, in the form written at the top of `audio/sounds/board.js` (recipe, loudness target, limits). `audio/ideas/index.js` lists it |
-| `tools/levels/ideas/<idea>.js` | How the finder puts it on a board, and how the check plays without it |
+| `tools/levels/ideas/<idea>.js` | How the finder puts it on a board, how the check plays without it and how a picture draws it: a `ToolIdea`, whose form is in `tools/levels/ideas/index.js`. A level with a field or a kind of piece that no file there claims is refused |
 
 The hooks were laid beside the tested sketch rules of all nine ideas. This is how each fits:
 

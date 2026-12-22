@@ -85,6 +85,15 @@ Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](
 11. **It can be looked at.** At most 6,000 positions.
 12. Bell and crab never lie in a hole of a piece. The lamp hangs between two holes, never behind a starfish.
 
+**How the check reads them** (`tools/levels/`):
+- A *show* level may also pass rule 3 when the child meets the idea on the way: it takes a move away, or a move does something else.
+- In rule 10, "on the way" is every position that the plan passes through. Off the plan a piece may reach further: in level 9 one reaches about 5.3 sideways.
+- From part 2 on, rule 6 also asks the pieces and dots of the role.
+- **Part 1** keeps the tested levels as they are. Its roles follow [onboarding.md](onboarding.md), its pieces and dots are free, rule 5 lets a *shorter* way with thinner starfish through (level 5 has one), and rule 9 compares two levels of part 1 only by their picture.
+- The simulated child and the rule of thumb play 60 times with a fixed seed.
+
+**The tools.** `npm run levels check`, `show 37` or `show 31-40`, `draft 37`, `around <file>` for pieces drawn by hand and `find 37`. The head of [`tools/levels.mjs`](../tools/levels.mjs) says what each takes. They can search with the moon, the sleeper, the current and the bubble; each later idea package adds its own.
+
 The sizes in 10 are the ones to change first when a real small phone shows that 43 px a step is too small.
 
 **Somebody looks at every level,** in the picture of `npm run levels show 37` and in the game:
