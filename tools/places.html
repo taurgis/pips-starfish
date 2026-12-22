@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c739c; font: 13px system-ui, sans-serif; }
+  #scene { width: 100%; height: 100%; display: block; }
+  form { position: fixed; bottom: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: rgb(0 0 0 / 0.55); color: #fff; }
+  form input[type=range] { flex: 1; min-width: 120px; }
+  output { flex-basis: 100%; }
+  body.bare form { display: none; }
+  body.grey #scene { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<!--
+  A look at each place and its sea, for the one who builds them: `npm run dev`,
+  then /tools/places.html. It shows a reference level with its starfish and
+  pieces, under the sea, and counts what place and sea add to a frame.
+  In the address: ?level=4&place=reef&quality=saver&sea=ebb&grey&calm&bare
+  (`sea`: flood, ebb or a height).
+-->
+<canvas id="scene"></canvas>
+<form>
+  <label>place <select name="place"></select></label>
+  <label>level <select name="level"></select></label>
+  <label>quality <select name="quality"><option>high</option><option selected>balanced</option><option>saver</option></select></label>
+  <label><input type="checkbox" name="grey"> grey</label>
+  <label><input type="checkbox" name="calm"> calm</label>
+  <button type="button" name="flood">flood</button>
+  <button type="button" name="ebb">ebb</button>
+  <input type="range" name="height" min="-4.6" max="7.5" step="0.05" value="7.5" aria-label="height of the sea">
+  <output></output>
+</form>
+<script type="module">
+  import { Group } from 'three';
+  import { FIRST } from '../docs/reference/rules/levels.mjs';
+  import { createAnimal } from '../src/render/animals/index.js';
+  import { createEngine } from '../src/render/engine/Engine.js';
+  import { createPieces, createStars, starDepth } from '../src/render/figures/index.js';
+  import { createPip } from '../src/render/pip/Pip.js';
+  import { DEPTH, FLOOR, PIP_SPOT } from '../src/render/places/anchors.js';
+  import { freeScenery, placeFor } from '../src/render/places/index.js';
+  import { createFit } from '../src/render/scene/fit.js';
+  import { createSea, soak, TIDE } from '../src/render/sea/index.js';
+  import { PARTS } from '../src/shared/campaign.js';
+
+  const form = document.querySelector('form');
+  const out = document.querySelector('output');
+  const query = new URLSearchParams(location.search);
+
+  for (const name of new Set(PARTS)) form.place.add(new Option(name));
+  for (const level of FIRST) form.level.add(new Option(level.id, level.id));
+  form.place.value = query.get('place') ?? 'reef';
+  form.level.value = query.get('level') ?? '4';
+  form.quality.value = query.get('quality') ?? 'balanced';
+  form.grey.checked = query.has('grey');
+  form.calm.checked = query.has('calm');
+  form.height.value = { flood: TIDE.flood, ebb: TIDE.ebb }[query.get('sea')] ?? query.get('sea') ?? TIDE.flood;
+  document.body.classList.toggle('bare', query.has('bare'));
+
+  const engine = createEngine(document.getElementById('scene'), { quality: form.quality.value });
+  const fit = createFit(engine);
+  // About the room that the buttons of a level take.
+  fit.setInsets({ top: 64, right: 0, bottom: 96, left: 0 });
+
+  let made = [];
+  let parts = [];
+  let sea = null;
+  let animal = null;
+  let pip = null;
+  let figures = [];
+
+  function show() {
+    for (const object of made) freeScenery(object);
+    for (const object of parts) engine.scene.remove(object);
+    sea?.dispose();
+    animal?.dispose();
+    pip?.dispose();
+    for (const figure of figures) figure.dispose();
+    engine.setQuality(form.quality.value);
+    const preset = form.quality.value;
+    const place = placeFor(form.place.value);
+    const level = FIRST.find((entry) => String(entry.id) === form.level.value);
+    made = [place.build(preset), place.front(level, preset)];
+    sea = createSea(preset);
+    sea.look(place);
+    sea.set(Number(form.height.value));
+    animal = createAnimal(level.animal, { preset, at: [level.window[0], level.window[1], DEPTH.glass], floor: FLOOR });
+    animal.pose('wait', 0);
+    pip = createPip({ preset });
+    pip.group.position.set(...PIP_SPOT);
+    pip.group.scale.setScalar(0.6);
+    const pieces = createPieces(8, { preset });
+    pieces.load(level.pieces);
+    level.pieces.forEach(({ holes: [[x, y]] }, i) => pieces.set(i, [0, x, y]));
+    const stars = createStars(12, { preset });
+    stars.load(level.stars.length, level.pieces.length);
+    level.stars.forEach((hole, i) => stars.set(i, { x: level.holes[hole][0], y: level.holes[hole][1], z: starDepth(level.pieces.length) }));
+    stars.settle();
+    figures = [pieces, stars];
+    const game = new Group();
+    game.add(animal.object, pip.group, pieces.group, stars.group);
+    // What the board does too: the shared materials of everything it adds go wet.
+    soak(game);
+    parts = [...made, sea.object, game];
+    engine.scene.add(...parts);
+    fit.check();
+    document.body.classList.toggle('grey', form.grey.checked);
+    count();
+  }
+
+  /** What one frame costs, and what place and sea add to it. */
+  function count() {
+    const draw = () => {
+      engine.renderer.info.reset();
+      engine.render(true);
+      return { ...engine.renderer.info.render };
+    };
+    const all = draw();
+    const without = (objects) => {
+      for (const object of objects) object.visible = false;
+      const rest = draw();
+      for (const object of objects) object.visible = true;
+      return { calls: all.calls - rest.calls, triangles: all.triangles - rest.triangles };
+    };
+    const place = without(made);
+    const water = without([sea.object]);
+    draw();
+    window.__places = { place, sea: water, all: { calls: all.calls, triangles: all.triangles }, held: engine.renderer.info.memory.geometries };
+    out.textContent = `place ${place.calls} calls, ${place.triangles} triangles; sea ${water.calls} calls, ${water.triangles} triangles; frame ${all.calls} calls, ${all.triangles} triangles`;
+  }
+
+  /** The tide as the game will show it: 1.35 s, or 0.4 s when calm. */
+  let tide = null;
+  const go = (to) => { tide = { from: sea.height, to, t: 0 }; };
+  form.flood.addEventListener('click', () => go(TIDE.flood));
+  form.ebb.addEventListener('click', () => go(TIDE.ebb));
+  form.height.addEventListener('input', () => { tide = null; sea.set(Number(form.height.value)); });
+  form.addEventListener('change', (event) => { if (event.target !== form.height) show(); });
+  window.addEventListener('resize', () => { engine.resize(); show(); });
+  show();
+
+  let last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    fit.check();
+    if (tide) {
+      tide.t = Math.min(1, tide.t + dt / (form.calm.checked ? 0.4 : 1.35));
+      sea.set(tide.from + (tide.to - tide.from) * tide.t);
+      form.height.value = sea.height;
+      if (tide.t === 1) tide = null;
+    }
+    sea.update(dt, form.calm.checked);
+    pip.update(dt);
+    for (const figure of figures) figure.update(dt);
+    engine.render(true);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  window.__ready = true;
+</script>
+</body>
+</html>

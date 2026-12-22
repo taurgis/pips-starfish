@@ -98,6 +98,12 @@ Key `pip-starfish.v1`, with `pip-starfish.v1.backup`.
 - **Never raise `VERSION` on its own.** Code that is still open in another tab reads another version as no save, and writes over it. A new field needs no new version.
 - A new field gets a line in `sanitize()`, in `merge-saves.js` and in `resetProgress()`, with a test each.
 
+### Water
+The sea is one number: its height (`render/sea/`). `Sea.set(y)` moves it, and every material that knows the water colours what lies below that line.
+- The board passes what it adds (figures, animals, Pip) through `soak(object)`: meshes on a shared material of the engine get its wet twin. A module with a material of its own calls `wet(material)`. Rings, hand and other signs stay dry. The engine's own materials never go wet, so the start screen is dry.
+- `TIDE.flood` lies above the top of the picture, `TIDE.ebb` under the sand, so that the edge of the water is still seen at the bottom.
+- A place is a recipe for `places/kit.js`; where Pip, the moon and the depths are is in `places/anchors.js`. `tools/places.html` shows both at any height of the sea.
+
 ### Only what moves is drawn
 While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`). Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second.
 

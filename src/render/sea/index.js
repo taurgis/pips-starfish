@@ -1,31 +1,57 @@
-/** @file Stand-in sea until package G1: one see-through sheet up to the waterline. */
+/**
+ * @file The water of every place (contracts.js, `Sea`): what is behind the
+ * board, the surface and the bubbles. What lies below the waterline is coloured
+ * by its own material (`water.js`), so `set` moves one number and nothing else.
+ */
 
-import { Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
+import { Group } from 'three';
+import { createBackdrop } from './backdrop.js';
+import { createBubbles } from './bubbles.js';
+import { createSurface } from './surface.js';
+import { DRY, TIDE, water } from './water.js';
 
-const WIDE = 30;
-const DEEP = 20;
+export { soak, TIDE, wet } from './water.js';
 
-/** @returns {import('../../contracts.js').Sea} */
-export function createSea(_preset) {
-  const material = new MeshBasicMaterial({ color: 0x5cc3cf, transparent: true, opacity: 0.28, depthWrite: false });
-  const sheet = new Mesh(new PlaneGeometry(WIDE, DEEP), material);
-  sheet.position.z = 1.2;
-  sheet.renderOrder = 2;
-  let height = 0;
+/** A day of waves, after which the clock starts again without being seen. */
+const LOOP = 20000 * Math.PI;
+
+/**
+ * @param {import('../../contracts.js').QualityPreset} preset
+ * @returns {import('../../contracts.js').Sea}
+ */
+export function createSea(preset) {
+  const object = new Group();
+  object.name = 'sea';
+  const backdrop = createBackdrop();
+  const surface = createSurface(preset);
+  const bubbles = createBubbles(preset);
+  object.add(backdrop.mesh, surface.mesh);
+  if (bubbles) object.add(bubbles);
+  water.uSeaY.value = TIDE.flood;
+
   return {
-    object: sheet,
+    object,
     look(place) {
-      material.color.setHex(place.sea.shallow);
+      backdrop.look(place.sea);
+      surface.look(place.sea);
+      water.uSeaTint.value.setHex(place.sea.shallow).lerp(water.uSeaTint.value.clone().setHex(place.sea.deep), 0.35);
     },
     set(y) {
-      height = y;
-      sheet.position.y = y - DEEP / 2;
+      water.uSeaY.value = y;
     },
-    get height() { return height; },
-    update() {},
+    get height() { return water.uSeaY.value; },
+    /** With calm motion the waves, rays and bubbles stand still. */
+    update(dt, calm) {
+      if (!calm) water.uSeaTime.value = (water.uSeaTime.value + dt) % LOOP;
+    },
     dispose() {
-      sheet.geometry.dispose();
-      material.dispose();
+      object.traverse((node) => {
+        const mesh = /** @type {any} */ (node);
+        mesh.geometry?.dispose();
+        mesh.material?.dispose();
+      });
+      object.removeFromParent();
+      water.uSeaY.value = DRY;
     },
   };
 }
