@@ -233,7 +233,7 @@ test('its shape can be made ahead in small steps, and is then used', () => {
 });
 
 test('a kind that is not made yet still gets out', () => {
-  assert.equal(createAnimal('seahorse', { at: at([0, 0]), floor: FLOOR }).long, KINDS.octopus.long);
+  assert.equal(createAnimal('narwhal', { at: at([0, 0]), floor: FLOOR }).long, KINDS.octopus.long);
 });
 
 test('under the sea it wears a wet twin, and the start screen stays dry', () => {

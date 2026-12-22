@@ -109,7 +109,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 
 ### An animal
 
-A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). A kind is `{ long, sounds, back, shape(detail), moves(at, floor) }`:
+A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). `seahorse.js`, `ray.js`, `otter.js` and `cuttlefish.js` bend a body, wings or fins along bones with `lay-spine.js`. A kind is `{ long, sounds, back, shape(detail), moves(at, floor) }`:
 
 | | |
 | --- | --- |
@@ -124,6 +124,7 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 - **Behind the glass it is flat** (`FLAT`, a `scale.z` of 0.12): there is nothing behind a painted porthole. There is 0.06 between the glass and the first piece, so `rig.js` also presses a waiting animal to a quarter of its depth and gives it back in the first third of a second. As it gets round it comes forward. `rig.js` turns the normals of a flat part the right way, which Three.js does not do for skinned meshes.
 - **`at` is the middle of a porthole of radius 1, on the glass** (`DEPTH.glass` of `places/anchors.js`): nothing goes further back. `floor` is the sand, or the stone it sits on. `sit` rests on `floor` under `at`; `swim` goes round `at`, within about 3 sideways and 2.5 up and down. To make one small, make it at `[0, 0, 0]` and scale a group around it.
 - **On a board with a sea** call `soakAnimal(animal)`: it has a material of its own, which `soak` does not know.
+- **A bone turned under a pressed or stretched root is lit wrongly,** because `rig.js` can only right normals along a bone's own axes. An animal that turns itself as a whole uses `turnWithin` and `settle` of `lay-spine.js`, which presses the mesh and its ink line instead.
 - **Turning takes time.** Follow the way a route goes with `lag`, or a place where it doubles back makes the body flip.
 - **While it is flat, turn it only in the plane of the glass** (`rotation.z`). A turn round the upright puts one side through the glass.
 - **A long body never heads straight for the viewer:** there it has no side, and its shape flips. Let its way come forward and aside together.

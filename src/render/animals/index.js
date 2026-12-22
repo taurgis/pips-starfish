@@ -6,12 +6,16 @@
 
 import { anglerfish } from './anglerfish.js';
 import { crab } from './crab.js';
+import { cuttlefish } from './cuttlefish.js';
 import { jellyfish } from './jellyfish.js';
 import { lobster } from './lobster.js';
 import { moray } from './moray.js';
 import { octopus } from './octopus.js';
+import { otter } from './otter.js';
 import { puffer } from './puffer.js';
+import { ray } from './ray.js';
 import { buildShape, createRigged, shaping, wetAnimalMaterial } from './rig.js';
+import { seahorse } from './seahorse.js';
 import { turtle } from './turtle.js';
 
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
@@ -21,6 +25,10 @@ export const KINDS = {
   crab,
   turtle,
   puffer,
+  seahorse,
+  ray,
+  otter,
+  cuttlefish,
   moray,
   lobster,
   jellyfish,
