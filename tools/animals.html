@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animals of Pip's Starfish</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0f3f54; color: #fff6dc; font: 15px/1.4 system-ui, sans-serif; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #panel { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px; background: rgb(15 63 84 / 85%); }
+    button { min-height: 44px; margin: 0 4px 4px 0; padding: 0 12px; font: inherit; border: 2px solid #fff6dc; border-radius: 12px; background: #1a5a72; color: inherit; }
+    button[aria-pressed="true"] { background: #fff6dc; color: #0f3f54; }
+    #time { width: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="board"></canvas>
+  <div id="panel">
+    <div id="names"></div>
+    <div id="whats"></div>
+    <input id="time" type="range" min="0" max="12" step="0.01" value="0" aria-label="Time">
+    <span id="now"></span>
+  </div>
+
+  <script type="module">
+    /* For adults, during development only: `npm run dev`, then /tools/animals.html.
+       Every movement of every animal, on the porthole of a board or on a stone as in the tide pool.
+       `?quality=high` (or balanced, saver) picks the quality. `window.animals.show(name, what, t, calm)`
+       draws one moment, for taking pictures one by one. */
+    import { CylinderGeometry, Mesh, MeshLambertMaterial } from 'three';
+    import { createAnimal, KINDS } from '../src/render/animals/index.js';
+    import { createEngine } from '../src/render/engine/Engine.js';
+    import { freeScenery, placeFor } from '../src/render/places/index.js';
+
+    const canvas = document.getElementById('board');
+    const engine = createEngine(canvas, { quality: new URLSearchParams(location.search).get('quality') ?? 'high' });
+    const place = placeFor('reef');
+    const level = { window: [0, 0.4, 1], holes: [[-2, 2], [1.5, 2], [-1.5, -1.5], [2, -1], [0, -2.5]] };
+    const board = [place.build(engine.preset), place.front(level, engine.preset)];
+    const stone = new Mesh(new CylinderGeometry(1.7, 1.9, 0.5, 32), new MeshLambertMaterial({ color: 0xc9b38a }));
+    stone.position.set(0, -1.85, 0);
+    for (const group of board) group.traverse((o) => { o.receiveShadow = true; });
+    stone.receiveShadow = true;
+    engine.scene.add(...board, stone);
+    engine.setBackground(place.sea.shallow);
+
+    let name = 'octopus';
+    let what = 'out';
+    let calm = false;
+    let animal = null;
+    let key = '';
+
+    function frame(pool) {
+      const [left, right, bottom, top] = pool ? [-3, 3, -2.6, 2.6] : [-2.9, 2.9, -4.4, 3.3];
+      const scale = Math.min(engine.width / (right - left), engine.height / (top - bottom));
+      const distance = engine.height / scale / (2 * Math.tan((engine.camera.fov * Math.PI) / 360));
+      engine.camera.position.set((left + right) / 2, (bottom + top) / 2, distance);
+      engine.camera.lookAt((left + right) / 2, (bottom + top) / 2, 0);
+    }
+
+    function show(nextName, nextWhat, t, nextCalm = false) {
+      const pool = nextWhat === 'sit' || nextWhat === 'swim';
+      if (key !== `${nextName} ${pool}`) {
+        if (animal) {
+          engine.scene.remove(animal.object);
+          animal.dispose();
+        }
+        const [x, y] = level.window;
+        animal = createAnimal(nextName, {
+          preset: engine.preset, at: pool ? [0, 0, 0] : [x, y, -0.1], floor: pool ? -1.6 : -4,
+        });
+        engine.scene.add(animal.object);
+        key = `${nextName} ${pool}`;
+        for (const group of board) group.visible = !pool;
+        stone.visible = pool;
+      }
+      frame(pool);
+      animal.pose(nextWhat, t, nextCalm);
+      engine.render(true);
+      return animal.long;
+    }
+
+    const buttons = (holder, entries, pick) => {
+      for (const entry of entries) {
+        const button = document.createElement('button');
+        button.textContent = entry;
+        button.addEventListener('click', () => pick(entry));
+        document.getElementById(holder).append(button);
+      }
+    };
+    const press = () => {
+      for (const button of document.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String([name, what, calm ? 'calm' : ''].includes(button.textContent)));
+      }
+    };
+    const slider = document.getElementById('time');
+    let held = false;
+    let start = performance.now();
+    const again = () => { start = performance.now(); held = false; press(); };
+    buttons('names', Object.keys(KINDS), (next) => { name = next; again(); });
+    buttons('whats', ['wait', 'out', 'sit', 'swim'], (next) => { what = next; again(); });
+    buttons('whats', ['calm'], () => { calm = !calm; again(); });
+    slider.addEventListener('input', () => { held = true; });
+    press();
+
+    function loop() {
+      if (!window.animals.still) {
+        const t = held ? Number(slider.value) : (performance.now() - start) / 1000;
+        if (!held) slider.value = String(t % 12);
+        document.getElementById('now').textContent = `${t.toFixed(2)} s`;
+        engine.resize();
+        show(name, what, t, calm);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    window.animals = {
+      still: false,
+      show(...args) {
+        this.still = true;
+        document.getElementById('panel').hidden = true;
+        engine.resize();
+        return show(...args);
+      },
+      dispose: () => { board.forEach(freeScenery); },
+    };
+    loop();
+  </script>
+</body>
+</html>

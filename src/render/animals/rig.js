@@ -1,0 +1,204 @@
+/**
+ * @file How an animal is made (docs/architecture.md, "An animal"). Its parts are
+ * glued into one skinned mesh, so that it costs one picture, one ink line and
+ * one shadow however many parts move. Each part is a bone: moving the animal is
+ * placing its bones, and no geometry changes.
+ *
+ * A kind of animal is `{ long, sounds, shape(detail), moves(at, floor) }`:
+ * - `shape` is a generator that gives `{ parts, chains }`, with a `yield` now and
+ *   then, so that it can be made ahead in small steps. A part is
+ *   `{ name, in?, at, shapes?, details? }`, its shapes in its own coordinates,
+ *   `in` the part it sits on. A chain is `{ name, bones, length, shapes,
+ *   details? }`: bones `name0`, `name1` … along +y that a limb bends with.
+ * - `moves` gives `(bone, moment)`, which places the bones, at rest each time,
+ *   from the moment alone. `at` is the middle of its porthole and `floor` the
+ *   height of the sand; bones are placed from the porthole.
+ */
+
+import {
+  Bone, BufferAttribute, Group, Matrix4, ShaderChunk, Skeleton, SkinnedMesh,
+} from 'three';
+import { DETAIL, merge } from '../engine/geo.js';
+import { actorInk, plainMaterial } from '../engine/materials.js';
+
+/** @typedef {import('../../contracts.js').Animal} Animal */
+/**
+ * `what` is what it does. `f`: seconds since it was freed (0 behind the glass). `t`: the clock for
+ * what goes on and on. `sway`: how much of that, less in calm motion.
+ * @typedef {{ what: 'wait'|'out'|'sit'|'swim', f: number, t: number, sway: number }} Moment
+ */
+/** @typedef {{ long: number, sounds: [number, import('../../contracts.js').AnimalSound][],
+ *              shape(detail: typeof DETAIL.high): Generator<void, { parts: any[], chains?: any[] }>,
+ *              moves(at: [number, number, number], floor: number):
+ *                (bone: Record<string, any>, moment: Moment) => void }} Kind */
+
+const CALM_SWAY = 0.35;
+/**
+ * The ink line of the figures keeps above the ground for whoever stands on it:
+ * it never lets a vertex that rests above 0 be drawn below the mesh's own 0.
+ * For an animal that is the middle of its porthole, so its line rests far below.
+ */
+const INK_REST = 100;
+const FLATTENED = 'objectNormal = vec4( skinMatrix * vec4( objectNormal, 0.0 ) ).xyz;';
+const UPRIGHT = `mat3 sm = mat3( skinMatrix );
+	objectNormal /= vec3( dot( sm[ 0 ], sm[ 0 ] ), dot( sm[ 1 ], sm[ 1 ] ), dot( sm[ 2 ], sm[ 2 ] ) );
+	objectNormal = sm * objectNormal;`;
+
+/**
+ * Three.js turns the normals of a skinned mesh as if every bone had the same
+ * size in all directions. An animal behind the glass is flat, so its normals
+ * are turned the right way here, as Three.js does for instances.
+ */
+export function fixSkinNormals(shader) {
+  const chunk = ShaderChunk.skinnormal_vertex;
+  shader.vertexShader = shader.vertexShader.replace('#include <skinnormal_vertex>', chunk.replace(FLATTENED, UPRIGHT));
+}
+
+/**
+ * Shared by every animal: the look of the whole game, on a part that may be
+ * flat. What is patched into the plain material, like the colour of the water,
+ * is patched into this one too.
+ */
+export const animalMaterial = plainMaterial.clone();
+animalMaterial.onBeforeCompile = (shader, renderer) => {
+  plainMaterial.onBeforeCompile(shader, renderer);
+  fixSkinNormals(shader);
+};
+animalMaterial.customProgramCacheKey = () => `pip-animal ${plainMaterial.customProgramCacheKey()}`;
+
+/** Which bones each vertex follows: `pick(i)` gives [bone, other bone, how much of the other]. */
+function skin(geometry, pick) {
+  const count = geometry.attributes.position.count;
+  const index = new Uint16Array(count * 4);
+  const weight = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    const [a, b, k] = pick(i);
+    index.set([a, b], i * 4);
+    weight.set([1 - k, k], i * 4);
+  }
+  geometry.setAttribute('skinIndex', new BufferAttribute(index, 4));
+  geometry.setAttribute('skinWeight', new BufferAttribute(weight, 4));
+  return geometry;
+}
+
+/** The same, made in one go. */
+export function buildShape(kind, preset) {
+  const work = shaping(kind, preset);
+  let step = work.next();
+  while (!step.done) step = work.next();
+  return step.value;
+}
+
+/**
+ * The mesh of one kind at one quality, and where its bones rest, made a piece at a time.
+ * @yields {void} between the pieces
+ */
+export function* shaping(kind, preset) {
+  const { parts, chains = [] } = yield* kind.shape(DETAIL[preset]);
+  yield;
+  const bones = [{ name: 'root', parent: -1, at: [0, 0, 0], rest: [0, 0, 0] }];
+  const solid = [];
+  const line = [];
+  const add = (geometry, outlined) => {
+    solid.push(geometry);
+    if (outlined) line.push(geometry.clone());
+  };
+  for (const part of parts) {
+    const parent = part.in ? bones.findIndex((bone) => bone.name === part.in) : 0;
+    const rest = part.at.map((v, i) => v + bones[parent].rest[i]);
+    const self = bones.push({ name: part.name, parent, at: part.at, rest }) - 1;
+    for (const [list, outlined] of [[part.shapes, true], [part.details, false]]) {
+      for (const geometry of list ?? []) {
+        geometry.translate(rest[0], rest[1], rest[2]);
+        add(skin(geometry, () => [self, self, 0]), outlined);
+      }
+    }
+  }
+  chains.forEach((chain, n) => {
+    // Each chain rests well away from the rest, so that its ink normals are its own.
+    const x = 4 + n * 2;
+    const step = chain.length / (chain.bones - 1);
+    const first = bones.length;
+    for (let i = 0; i < chain.bones; i++) {
+      bones.push({ name: `${chain.name}${i}`, parent: 0, at: [x, i * step, 0], rest: [x, i * step, 0] });
+    }
+    for (const [list, outlined] of [[chain.shapes, true], [chain.details, false]]) {
+      for (const geometry of list ?? []) {
+        geometry.translate(x, 0, 0);
+        const at = geometry.attributes.position;
+        add(skin(geometry, (v) => {
+          const k = Math.max(0, Math.min(chain.bones - 1, at.getY(v) / step));
+          const low = Math.min(chain.bones - 2, Math.floor(k));
+          return [first + low, first + low + 1, k - low];
+        }), outlined);
+      }
+    }
+  });
+  yield;
+  const whole = merge(solid);
+  yield;
+  return { solid: whole, line: merge(line).translate(0, -INK_REST, 0), bones };
+}
+
+/**
+ * @param {Kind} kind
+ * @param {ReturnType<typeof buildShape>} shape
+ * @param {{ at: [number, number, number], floor: number }} where
+ * @returns {Animal}
+ */
+export function createRigged(kind, shape, { at, floor }) {
+  const object = new Group();
+  object.position.set(at[0], at[1], at[2]);
+  const mesh = new SkinnedMesh(shape.solid, animalMaterial);
+  mesh.name = 'animal';
+  mesh.castShadow = true;
+
+  const bones = shape.bones.map(({ name, at: place }) => {
+    const bone = new Bone();
+    bone.name = name;
+    bone.position.set(place[0], place[1], place[2]);
+    return bone;
+  });
+  shape.bones.forEach(({ parent }, i) => (parent < 0 ? mesh : bones[parent]).add(bones[i]));
+  // Bound where the bones rest, with the mesh at the middle of the porthole.
+  mesh.updateMatrixWorld(true);
+  const skeleton = new Skeleton(bones);
+  mesh.bind(skeleton);
+  object.add(mesh);
+
+  const ink = new SkinnedMesh(shape.line, actorInk);
+  ink.name = 'animal ink';
+  ink.userData.ink = true;
+  ink.bind(skeleton, new Matrix4().makeTranslation(0, INK_REST, 0));
+  object.add(ink);
+  // It reaches far outside where it rests, and it is always in view.
+  mesh.frustumCulled = false;
+  ink.frustumCulled = false;
+
+  const bone = Object.fromEntries(bones.map((b) => [b.name, b]));
+  const move = kind.moves(at, floor);
+
+  const animal = {
+    object,
+    long: kind.long,
+    sounds: kind.sounds,
+    /** @param {Moment['what']} what @param {number} t */
+    pose(what, t, calm = false) {
+      for (let i = 0; i < bones.length; i++) {
+        const [x, y, z] = shape.bones[i].at;
+        bones[i].position.set(x, y, z);
+        bones[i].quaternion.identity();
+        bones[i].scale.set(1, 1, 1);
+      }
+      const out = calm ? kind.long : Math.max(0, t);
+      move(bone, { what, f: what === 'out' ? out : 0, t, sway: calm ? CALM_SWAY : 1 });
+    },
+    dispose() {
+      shape.solid.dispose();
+      shape.line.dispose();
+      skeleton.dispose();
+    },
+  };
+  animal.pose('wait', 0);
+  return animal;
+}

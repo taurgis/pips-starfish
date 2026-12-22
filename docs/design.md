@@ -137,7 +137,7 @@ At ebb each place shows its other face: wet sand, pools, the moon in a pale sky.
 | Reef | Octopus | Lays arm after arm on the rim, pulls twice, squeezes through. Swims in pushes |
 | | Crab | Hooks its claws over the rim, climbs out, drops to the sand, walks sideways |
 | | Turtle | Looks round first, pushes itself over the rim with its flippers, rows a round |
-| | Pufferfish | Too round: bumps twice, lets its air out, shoots through, puffs up again |
+| | Pufferfish | Too round: bumps twice, squirts out the water that made it round, slips through, rounds out again |
 | Wreck | Seahorse, ray | Upright with a fluttering fin, holding on with its tail; wings that beat slowly |
 | Kelp forest | Otter, cuttlefish | Rolls on to its back and paddles; hovers on a rippling fin, then shoots backwards |
 | Cave | Moray eel, lobster | Waves with its whole body; walks forward, flees backwards with flicks of the tail |

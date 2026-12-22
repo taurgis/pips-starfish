@@ -1,45 +1,65 @@
-/** @file Stand-in animals until package AN1: a round friend that slides out. */
+/**
+ * @file The animals behind the portholes. A new kind is a file of its own and
+ * one line in `KINDS` (docs/architecture.md, "An animal"). A kind that is not
+ * made yet shows the octopus.
+ */
 
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { crab } from './crab.js';
+import { octopus } from './octopus.js';
+import { puffer } from './puffer.js';
+import { buildShape, createRigged, shaping } from './rig.js';
+import { turtle } from './turtle.js';
 
-const LONG = 1.2;
-const COLOURS = { octopus: 0xff7fa8, crab: 0xff8a5c, turtle: 0x5fbf6a, puffer: 0xffd23e };
+/** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
+
+export const KINDS = {
+  octopus,
+  crab,
+  turtle,
+  puffer,
+};
+
+/** Shapes made ahead and not yet asked for: at most one of each. */
+const ahead = new Map();
+
+const kindOf = (name) => (name in KINDS ? name : 'octopus');
 
 /**
  * @param {string} name
- * @param {{ preset?: string, at: [number, number, number], floor: number }} options
+ * @param {{ preset?: QualityPreset, at: [number, number, number], floor: number }} options
+ *   `at`: the middle of its porthole, for one of radius 1, just in front of the glass; `floor`: the
+ *   height of the sand, or of the stone it sits on. Both in the space `object` is added to.
  * @returns {import('../../contracts.js').Animal}
  */
-export function createAnimal(name, { at, floor }) {
-  const object = new Group();
-  const body = new Mesh(new SphereGeometry(0.5, 20, 14), new MeshBasicMaterial({ color: COLOURS[name] ?? 0xc58bff }));
-  const eyes = new MeshBasicMaterial({ color: 0x173f45 });
-  for (const side of [-1, 1]) {
-    const eye = new Mesh(new SphereGeometry(0.08, 8, 6), eyes);
-    eye.position.set(side * 0.18, 0.1, 0.46);
-    body.add(eye);
-  }
-  object.add(body);
-
-  return {
-    object,
-    long: LONG,
-    sounds: [[0.1, 'grip'], [LONG - 0.2, 'out']],
-    pose(what, t, calm = false) {
-      const part = what === 'wait' ? 0 : calm ? 1 : Math.min(1, t / LONG);
-      const size = 0.7 + 0.5 * part;
-      object.position.set(at[0], at[1] + (floor + 0.6 - at[1]) * part * part, at[2] + part * 1.4);
-      body.scale.setScalar(size);
-    },
-    dispose() {
-      body.geometry.dispose();
-      body.material.dispose();
-      eyes.dispose();
-    },
-  };
+export function createAnimal(name, { preset = 'balanced', at, floor }) {
+  const known = kindOf(name);
+  const key = `${known} ${preset}`;
+  const shape = ahead.get(key) ?? buildShape(KINDS[known], preset);
+  ahead.delete(key);
+  return createRigged(KINDS[known], shape, { at, floor });
 }
 
-/** What can be made ahead. @returns {Iterable<() => unknown>} */
-export function animalSteps(_name, _preset) {
-  return [];
+/** More than any kind needs: a caller that does not run the steps still comes to an end. */
+const MOST_STEPS = 40;
+
+/**
+ * Its shape, made before it is needed, in small steps. Run each step before
+ * asking for the next, as `prepare` and `ahead` of the board do.
+ * @yields {() => void} one step
+ * @returns {Iterable<() => unknown>}
+ */
+export function* animalSteps(name, preset) {
+  const known = kindOf(name);
+  const key = `${known} ${preset}`;
+  if (ahead.has(key)) return;
+  const work = shaping(KINDS[known], preset);
+  let done = false;
+  for (let i = 0; i < MOST_STEPS; i++) {
+    if (done) return;
+    yield () => {
+      const step = work.next();
+      done = step.done;
+      if (step.done) ahead.set(key, step.value);
+    };
+  }
 }

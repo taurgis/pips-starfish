@@ -107,6 +107,26 @@ The sea is one number: its height (`render/sea/`). `Sea.set(y)` moves it, and ev
 ### Only what moves is drawn
 While something moves or has just changed, the board is drawn on every frame. Otherwise 30 times a second, and in calm motion not at all (`shared/pace.js`). Any movement the board cannot see for itself calls `board.stir(seconds)`. Shadows are redrawn with full-rate pictures and otherwise at most ten times a second.
 
+### An animal
+
+A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. A kind is `{ long, sounds, shape(detail), moves(at, floor) }`:
+
+| | |
+| --- | --- |
+| `long`, `sounds` | Seconds until it is out, at most 4.6, because the water comes back first and all of it may take five. `sounds` are the `AnimalSound`s on the way, in order |
+| `shape(detail)` | A generator that gives `{ parts, chains }`, with a `yield` between the parts, so that it can be made ahead. A part is `{ name, in?, at, shapes?, details? }`: a bone, with shapes in its own coordinates. `shapes` get the ink line, `details` (pupils, cheeks, a mouth) do not. A chain is a row of bones that a `limb` bends with: arms, tails, a neck |
+| `moves(at, floor)` | Gives `(bone, moment)`, which places the bones. They are at rest each time, so a pose follows from the moment alone and can be stopped, skipped and replayed. `moment.what` is `wait`, `out`, `sit` or `swim`; `f` the seconds since it was freed; `t` the clock; `sway` how much of the small movements, less in calm motion |
+
+`rig.js` glues all parts into **one skinned mesh** and its ink line. So an animal costs three draw calls (mesh, ink, shadow) however many parts move, and no geometry changes while it moves. On High it has at most 8,000 triangles, on Balanced 4,000 (the test counts).
+
+- **Look up how the real one moves first,** then make it.
+- **Behind the glass it is flat** (`FLAT`, a `scale.z` of 0.12): there is nothing behind a painted porthole. As it gets round it comes forward. Nothing goes further back than 0.09 behind `at`. `rig.js` turns the normals of a flat part the right way, which Three.js does not do for skinned meshes.
+- **`at` is the middle of a porthole of radius 1,** and `floor` the sand, or the stone it sits on. `sit` rests on `floor` under `at`; `swim` goes round `at`, within about 3 sideways and 2.5 up and down. To make one small, make it at `[0, 0, 0]` and scale a group around it.
+- **Turning takes time.** Follow the way a route goes with `lag`, or a place where it doubles back makes the body flip.
+- **The ink line of the figures** keeps above the ground for whoever stands on it. `rig.js` rests the ink far below 0, or everything below the porthole would be drawn up to its middle.
+- **Test every moment.** `tests/render/animals/animals.test.js` moves every vertex through the whole way out from six portholes: nothing through the glass or the sand or out of view, and nothing jumps.
+- **Look at it** on `tools/animals.html`.
+
 ## 3. An idea
 
 **Everything of one idea is in files with its name, and one line in each `index.js`.** Taking an idea out again is deleting those, and its levels. Nothing outside these files may know an idea by name.

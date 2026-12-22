@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Starfish hold loose pieces of wood and
 
 ![The same board at flood and at ebb](docs/reference/flood-and-ebb.jpg)
 
-**Status:** the foundation is built: the game runs with stand-in shapes and the first four levels. The build goes on with the packages of [docs/plan.md](docs/plan.md). The picture is a sketch.
+**Status:** the foundation is built: the game runs with the first four levels and animals, and stand-in shapes for much else. The build goes on with the packages of [docs/plan.md](docs/plan.md). The picture is a sketch.
 
 | Document | What it answers |
 | --- | --- |
