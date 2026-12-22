@@ -23,7 +23,9 @@ const PACKAGES = { render: ['three'], platform: ['@sentry/', 'virtual:pwa-regist
 const source = (file) => readFileSync(join(root, file), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');
 
-const importsOf = (text) => [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g)].map((m) => m[1]);
+/** Only real imports and re-exports: `'from' in move` is code, not an import. */
+const IMPORT = /(?:\b(?:import|export)\b[^'";()=]*?\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"\n]+)['"]/g;
+const importsOf = (text) => [...text.matchAll(IMPORT)].map((m) => m[1]);
 
 /** The part a file belongs to; a feature folder in ui/ is a part of its own. */
 function partOf(path) {
@@ -56,6 +58,9 @@ test('the check itself notices a breach', () => {
   assert.deepEqual(breaches('src/render/scene/BoardScene.js', ['../../audio/index.js', '../toys/a.js', 'three']), ['../../audio/index.js']);
   assert.deepEqual(breaches('src/shared/campaign.js', ['../i18n/index.js', './settings.js']), ['../i18n/index.js']);
   assert.deepEqual(breaches('src/ui/home/progress.js', ['../../shared/campaign.js']), []);
+  assert.deepEqual(importsOf("import a from './a.js';\nimport './b.css';\nimport {\n  c,\n} from './c.js';\nexport * from './d.js';\nimport('./e.js');"),
+    ['./a.js', './b.css', './c.js', './d.js', './e.js']);
+  assert.deepEqual(importsOf("if ('from' in move) rings[move.from].visible = true;"), []);
 });
 
 test('core/, levels/ and shared/ use no DOM and no Math.random()', () => {

@@ -1,0 +1,124 @@
+/**
+ * @file What one finger does on the board (docs/design.md section 5): a tap on a
+ * starfish lifts her, a tap on an open hole sends her there, and dragging does
+ * the same. It keeps which starfish is up. It never changes the level itself:
+ * a move goes to the game.
+ */
+
+/** @typedef {import('../contracts.js').Target} Target */
+
+/** The same thing under the finger. @param {Target|null} a @param {Target|null} b */
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * @param {Object} deps
+ * @param {import('../contracts.js').Board} deps.board
+ * @param {() => import('../contracts.js').Session|null} deps.session
+ * @param {(move: import('../contracts.js').Move) => void} deps.play
+ * @param {(why: 'covered'|'asleep'|'held'|'full', what: { star: number }|{ piece: number }|null) => void} deps.refused
+ * @param {() => void} deps.changed a starfish went up or down
+ * @param {() => void} deps.lifting
+ */
+export function createTouch({ board, session, play, refused, changed, lifting }) {
+  /** @type {number|null} the hole of the starfish that is up */
+  let lifted = null;
+  /** The finger that is down: what it landed on, and whether that starfish was up before. */
+  let finger = null;
+
+  function putBack() {
+    if (lifted === null) return;
+    lifted = null;
+    board.drop();
+    changed();
+  }
+
+  /** A finger landed on a starfish: up she comes, or she says why not. */
+  function takeUp(hole) {
+    const now = session();
+    if (lifted === hole) return true;
+    putBack();
+    if (now.state.asleep.includes(hole)) {
+      refused('asleep', { star: hole });
+      return false;
+    }
+    const { open } = now;
+    if (open.length && !now.canLift(hole)) {
+      refused('held', { star: hole });
+      return false;
+    }
+    lifted = hole;
+    board.help(null);
+    board.lift(hole, open);
+    lifting();
+    changed();
+    // She comes up, but there is nowhere to go: only the moon or Step back helps now.
+    if (!open.length) refused('full', null);
+    return true;
+  }
+
+  /** A finger on a hole, with a starfish up. */
+  function sendTo(hole) {
+    const now = session();
+    if (lifted === null) return;
+    if (now.open.includes(hole)) {
+      play({ from: lifted, to: hole });
+      return;
+    }
+    const piece = now.covers(hole);
+    if (piece !== null) refused('covered', { piece });
+  }
+
+  return {
+    get lifted() { return lifted; },
+    /** The position is another one now, and the board shows it: nothing is up. */
+    reset() {
+      lifted = null;
+      finger = null;
+    },
+    putBack,
+    /** @returns {boolean} the finger took something */
+    down(x, y) {
+      const target = board.at(x, y);
+      finger = null;
+      if (!target || target === 'pip') return false;
+      if ('star' in target) {
+        const was = lifted === target.star;
+        if (takeUp(target.star)) finger = { drag: target.star, was };
+      } else {
+        finger = { drag: null, target };
+      }
+      return Boolean(finger);
+    },
+    /** The finger moved far enough to be dragging. */
+    move(x, y) {
+      if (finger?.drag !== null && finger?.drag !== undefined && lifted === finger.drag) board.carry(x, y);
+    },
+    up(x, y, moved) {
+      const was = finger;
+      finger = null;
+      if (!was) return;
+      if (was.drag !== null) {
+        if (lifted !== was.drag) return;
+        if (!moved) {
+          // a tap on the starfish that was up puts her back
+          if (was.was) putBack();
+          return;
+        }
+        const over = board.carry(x, y);
+        if (over === null) putBack();
+        else play({ from: was.drag, to: over });
+        return;
+      }
+      // A shaky finger still counts, as long as it ends where it began.
+      if (moved && !same(board.at(x, y), was.target)) return;
+      if ('hole' in was.target) sendTo(was.target.hole);
+      else if ('bubble' in was.target) play({ pop: was.target.bubble });
+    },
+    /** The system took the finger away: the starfish goes back. */
+    cancel() {
+      const was = finger;
+      finger = null;
+      if (was && was.drag !== null) putBack();
+    },
+  };
+}

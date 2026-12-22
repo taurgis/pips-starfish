@@ -1,0 +1,98 @@
+/* Stand-in play screen (package U1). It takes no finger itself, only its buttons. */
+.play { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+#ui-root > .play { pointer-events: none; }
+.play button, .play .card { pointer-events: auto; }
+.play-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.play [hidden] { display: none; }
+
+.play-top {
+  position: absolute;
+  top: max(var(--space-2), var(--safe-top));
+  left: max(var(--space-2), var(--safe-left));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.play-top .play-home { min-width: 52px; min-height: 52px; }
+.play-label { padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; }
+
+.play-bottom {
+  position: absolute;
+  left: max(var(--space-2), var(--safe-left));
+  right: max(var(--space-2), var(--safe-right));
+  bottom: max(var(--space-2), var(--safe-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+}
+.play-bottom .btn { flex-direction: column; gap: 2px; min-width: 0; padding: var(--space-1); font-size: 15px; }
+.play-bottom .play-moon { min-width: 88px; min-height: 72px; }
+.play--left .play-bottom { flex-direction: row-reverse; }
+.play .is-glowing { animation: play-ring 0.8s ease-in-out infinite alternate; }
+@keyframes play-ring { to { box-shadow: 0 4px 0 var(--ink), 0 0 0 10px rgba(255, 197, 61, 0.6); } }
+
+/* Pip's sign, on the figure the board draws. */
+.play .play-pip {
+  position: absolute;
+  min-width: 52px;
+  min-height: 52px;
+  margin: -26px 0 0 -26px;
+  padding: 0;
+  font-size: 26px;
+  border-radius: 50%;
+}
+.play .play-pip:active { transform: none; }
+
+.play-bubble {
+  position: absolute;
+  top: 76px;
+  left: var(--space-3);
+  right: var(--space-3);
+  min-height: 44px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: var(--space-2);
+  color: var(--ink);
+  font: 700 17px/var(--line) var(--font);
+  cursor: pointer;
+}
+
+.play-card {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: max(var(--space-2), var(--safe-bottom));
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  text-align: center;
+  color: var(--ink);
+  font-weight: 700;
+}
+.play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2); }
+
+/* A phone on its side: the buttons stand at the side, so the board gets the height. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-bottom {
+    left: auto;
+    width: calc(var(--hud-side) - var(--space-2));
+    flex-direction: column;
+  }
+  .play--left .play-bottom { right: auto; left: max(var(--space-2), var(--safe-left)); flex-direction: column; }
+  .play-bottom .btn { width: 100%; }
+  .play-card { left: auto; width: 196px; margin: 0; }
+}

@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Starfish hold loose pieces of wood and
 
 ![The same board at flood and at ebb](docs/reference/flood-and-ebb.jpg)
 
-**Status:** designed. The build starts from [docs/plan.md](docs/plan.md). The picture is a sketch.
+**Status:** the foundation is built: the game runs with stand-in shapes and the first four levels. The build goes on with the packages of [docs/plan.md](docs/plan.md). The picture is a sketch.
 
 | Document | What it answers |
 | --- | --- |
@@ -20,6 +20,10 @@ A 3D puzzle game for children of about 7. Starfish hold loose pieces of wood and
 | [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch |
 
 ```bash
+npm ci
+npm run dev                             # play it
+npm run verify                          # every check
+npm run e2e                             # the browser tests
 node docs/reference/rules/check.mjs     # the rules, on the first ten levels
 ```
 

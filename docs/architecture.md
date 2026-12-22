@@ -33,7 +33,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `core/solver.js` | `createStudy(level, options?)` → `{ run(ms): boolean, plan(state), hopeless(state), size, … }`. It goes on where it stopped. `options.ban` leaves out a kind of move, `options.foot` changes the thickness |
 | `core/session.js` | `createSession(level)` → `Session` |
 | `core/help.js` | `nextHelp(level, state, study, step)` → `Help` |
-| `core/feats.js` | `FEATS`, `createVisit(level)`, `earn({ part, moments, feats })` → `Earned \| null` |
+| `core/feats.js` | `FEATS`, `createVisit(level, { replay })`, `earn({ part, moments, feats })` → `Earned \| null` |
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
@@ -48,6 +48,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
 | `input/TapInput.js` | `createTapInput(canvas, handlers)` → `TapInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
+| `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. The play screen knows him only by the calls written there |
 | `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Fireflies |
 
@@ -137,7 +138,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                game, visit, pip-shows, place-ahead, guard, state, menus, loop, warm-up
+src/app/                level-stage, game, touch, place-ahead, guard, state, menus, loop, warm-up
 src/core/               shape, rules, ideas/, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
