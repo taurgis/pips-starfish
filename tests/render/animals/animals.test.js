@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ShaderChunk, Vector3 } from 'three';
-import { animalSteps, createAnimal, KINDS } from '../../../src/render/animals/index.js';
-import { plainMaterial } from '../../../src/render/engine/materials.js';
+import { animalSteps, createAnimal, KINDS, soakAnimal } from '../../../src/render/animals/index.js';
+import { FIRST_LAYER } from '../../../src/render/figures/layout.js';
+import { DEPTH } from '../../../src/render/places/anchors.js';
 import { animalMaterial, buildShape, fixSkinNormals } from '../../../src/render/animals/rig.js';
 
 const NAMES = Object.keys(KINDS);
@@ -13,9 +14,7 @@ const SOUNDS = ['grip', 'push', 'bump', 'puff', 'splash', 'step', 'flap', 'out']
 const FLOOR = -4;
 /** Portholes where levels have them, and a little further out. */
 const WINDOWS = [[0, 0.6], [-1.2, -1.6], [1.4, 1.5], [-1, -0.1], [1.4, -1.4], [0, 1.6]];
-const at = ([x, y]) => /** @type {[number, number, number]} */ ([x, y, -0.1]);
-/** The glass of the porthole is at least this far behind the middle. */
-const GLASS = 0.09;
+const at = ([x, y]) => /** @type {[number, number, number]} */ ([x, y, DEPTH.glass]);
 /** What the camera of the stand-in board shows, and how much larger things nearer by are. */
 const VIEW = { left: -3.05, right: 3.05, bottom: -4.5, top: 3.7, centre: -0.6, away: 26 };
 
@@ -48,12 +47,11 @@ function moved(a, b) {
 /** What is wrong with where it is now, or null. */
 function breach(animal, floor = FLOOR) {
   let wrong = null;
-  const glass = animal.object.position.z - GLASS;
   vertices(animal, (p) => {
     const near = VIEW.away / (VIEW.away - p.z);
     const x = p.x * near;
     const y = VIEW.centre + (p.y - VIEW.centre) * near;
-    if (p.z < glass) wrong = `through the glass at z ${p.z.toFixed(2)}`;
+    if (p.z < DEPTH.glass) wrong = `through the glass at z ${p.z.toFixed(2)}`;
     else if (p.y < floor - 0.02) wrong = `in the sand at y ${p.y.toFixed(2)}`;
     else if (x < VIEW.left || x > VIEW.right || y < VIEW.bottom || y > VIEW.top) wrong = `out of view at ${x.toFixed(2)}, ${y.toFixed(2)}`;
   });
@@ -71,7 +69,7 @@ test('each animal is one mesh and its ink line, within the budget of its quality
       const drawn = preset === 'saver' ? mesh : mesh * 2 + ink;
       assert.ok(drawn <= budget[preset], `${name} ${preset}: ${drawn} triangles`);
       const meshes = [];
-      createAnimal(name, { preset, at: [0, 0, -0.1], floor: FLOOR }).object.traverse((o) => o.isMesh && meshes.push(o));
+      createAnimal(name, { preset, at: at([0, 0]), floor: FLOOR }).object.traverse((o) => o.isMesh && meshes.push(o));
       assert.equal(meshes.length, 2, name);
     }
   }
@@ -145,6 +143,20 @@ for (const name of NAMES) {
     }
   });
 }
+
+test('waiting, it lies flat between the glass and the pieces', () => {
+  for (const name of NAMES) {
+    for (const preset of PRESETS) {
+      const animal = createAnimal(name, { preset, at: at([0, 0.6]), floor: FLOOR });
+      for (let t = 0; t < 12; t += 0.1) {
+        animal.pose('wait', t);
+        vertices(animal, (p) => {
+          assert.ok(p.z >= DEPTH.glass && p.z <= FIRST_LAYER, `${name} ${preset} at ${p.z.toFixed(3)}`);
+        });
+      }
+    }
+  }
+});
 
 test('a pose follows from the time alone, so it can be stopped, skipped and replayed', () => {
   for (const name of NAMES) {
@@ -224,18 +236,24 @@ test('a kind that is not made yet still gets out', () => {
   assert.equal(createAnimal('seahorse', { at: at([0, 0]), floor: FLOOR }).long, KINDS.octopus.long);
 });
 
+test('under the sea it wears a wet twin, and the start screen stays dry', () => {
+  const dry = createAnimal('crab', { at: at([0, 0]), floor: FLOOR });
+  const soaked = soakAnimal(createAnimal('crab', { at: at([0, 0]), floor: FLOOR }));
+  const material = (animal) => /** @type {any} */ (animal.object.getObjectByName('animal')).material;
+  assert.equal(material(dry), animalMaterial);
+  assert.notEqual(material(soaked), animalMaterial);
+  assert.equal(material(soaked).userData.wet, true);
+  assert.equal(animalMaterial.userData.wet, undefined);
+  const shader = { vertexShader: '#include <common>\n#include <skinnormal_vertex>\n#include <project_vertex>', fragmentShader: '', uniforms: {} };
+  material(soaked).onBeforeCompile(shader, /** @type {any} */ (null));
+  assert.match(shader.vertexShader, /vSeaAt/);
+  assert.match(shader.vertexShader, /objectNormal \/= vec3/);
+});
+
 test('the normals of a flat animal are turned the right way', () => {
   const shader = { vertexShader: '#include <skinnormal_vertex>' };
   fixSkinNormals(shader);
   assert.match(shader.vertexShader, /objectNormal \/= vec3/);
-  assert.match(animalMaterial.customProgramCacheKey(), /^pip-animal /);
-  // What the sea patches into the plain material reaches an animal too.
-  const before = plainMaterial.onBeforeCompile;
-  plainMaterial.onBeforeCompile = (patched) => { patched.vertexShader += '// water'; };
-  const full = { vertexShader: '#include <skinnormal_vertex>' };
-  animalMaterial.onBeforeCompile(full, /** @type {any} */ (null));
-  plainMaterial.onBeforeCompile = before;
-  assert.match(full.vertexShader, /water/);
-  assert.match(full.vertexShader, /objectNormal \/= vec3/);
+  assert.equal(animalMaterial.customProgramCacheKey(), 'pip-animal');
   assert.ok(ShaderChunk.skinnormal_vertex.length > 0);
 });

@@ -4,7 +4,7 @@
  * one shadow however many parts move. Each part is a bone: moving the animal is
  * placing its bones, and no geometry changes.
  *
- * A kind of animal is `{ long, sounds, shape(detail), moves(at, floor) }`:
+ * A kind of animal is `{ long, sounds, back, shape(detail), moves(at, floor) }`:
  * - `shape` is a generator that gives `{ parts, chains }`, with a `yield` now and
  *   then, so that it can be made ahead in small steps. A part is
  *   `{ name, in?, at, shapes?, details? }`, its shapes in its own coordinates,
@@ -13,6 +13,7 @@
  * - `moves` gives `(bone, moment)`, which places the bones, at rest each time,
  *   from the moment alone. `at` is the middle of its porthole and `floor` the
  *   height of the sand; bones are placed from the porthole.
+ * - `back` is how far behind its own middle it reaches while it waits.
  */
 
 import {
@@ -20,6 +21,8 @@ import {
 } from 'three';
 import { DETAIL, merge } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
+import { wet } from '../sea/index.js';
+import { ease, mix, span } from './motion.js';
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
 /**
@@ -27,7 +30,7 @@ import { actorInk, plainMaterial } from '../engine/materials.js';
  * what goes on and on. `sway`: how much of that, less in calm motion.
  * @typedef {{ what: 'wait'|'out'|'sit'|'swim', f: number, t: number, sway: number }} Moment
  */
-/** @typedef {{ long: number, sounds: [number, import('../../contracts.js').AnimalSound][],
+/** @typedef {{ long: number, sounds: [number, import('../../contracts.js').AnimalSound][], back: number,
  *              shape(detail: typeof DETAIL.high): Generator<void, { parts: any[], chains?: any[] }>,
  *              moves(at: [number, number, number], floor: number):
  *                (bone: Record<string, any>, moment: Moment) => void }} Kind */
@@ -54,17 +57,30 @@ export function fixSkinNormals(shader) {
   shader.vertexShader = shader.vertexShader.replace('#include <skinnormal_vertex>', chunk.replace(FLATTENED, UPRIGHT));
 }
 
+/** The look of the whole game, on a part that may be flat. */
+function skinnedLook() {
+  const material = plainMaterial.clone();
+  material.onBeforeCompile = fixSkinNormals;
+  material.customProgramCacheKey = () => 'pip-animal';
+  return material;
+}
+
+/** Shared by every animal where there is no water: the start screen. */
+export const animalMaterial = skinnedLook();
+let underWater = null;
+/** Its twin for a board with a sea, which colours what lies below the waterline. */
+export const wetAnimalMaterial = () => (underWater ??= wet(skinnedLook()));
+
 /**
- * Shared by every animal: the look of the whole game, on a part that may be
- * flat. What is patched into the plain material, like the colour of the water,
- * is patched into this one too.
+ * Behind the glass there is hardly any room: the pieces lie 0.06 in front of it.
+ * A waiting animal is pressed to a quarter of its depth, between `GAP` and that,
+ * and gets its depth back while it starts to move. `LIFT` keeps it in front of
+ * the glass from then on.
  */
-export const animalMaterial = plainMaterial.clone();
-animalMaterial.onBeforeCompile = (shader, renderer) => {
-  plainMaterial.onBeforeCompile(shader, renderer);
-  fixSkinNormals(shader);
-};
-animalMaterial.customProgramCacheKey = () => `pip-animal ${plainMaterial.customProgramCacheKey()}`;
+const THIN = 0.25;
+const GAP = 0.005;
+const LIFT = 0.09;
+const UNFOLD = 0.35;
 
 /** Which bones each vertex follows: `pick(i)` gives [bone, other bone, how much of the other]. */
 function skin(geometry, pick) {
@@ -191,7 +207,12 @@ export function createRigged(kind, shape, { at, floor }) {
         bones[i].scale.set(1, 1, 1);
       }
       const out = calm ? kind.long : Math.max(0, t);
-      move(bone, { what, f: what === 'out' ? out : 0, t, sway: calm ? CALM_SWAY : 1 });
+      const f = what === 'out' ? out : 0;
+      move(bone, { what, f, t, sway: calm ? CALM_SWAY : 1 });
+      const behind = what === 'wait' || what === 'out';
+      const unfolded = behind ? ease(span(f, 0, UNFOLD)) : 1;
+      object.scale.z = mix(THIN, 1, unfolded);
+      object.position.z = at[2] + (behind ? mix(GAP - kind.back * THIN, LIFT, unfolded) : 0);
     },
     dispose() {
       shape.solid.dispose();

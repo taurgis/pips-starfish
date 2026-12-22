@@ -135,6 +135,7 @@ function moves(at, floor) {
 /** @type {import('./rig.js').Kind} */
 export const puffer = {
   long: LONG,
+  back: 0.027,
   sounds: [[0.41, 'bump'], [0.79, 'bump'], [1.1, 'puff'], [OUT, 'out'], [REFILL + 0.1, 'bump']],
   *shape(detail) {
     const face = eyes(detail, 0.25, 0, 0.45, 0.15, 0.03);

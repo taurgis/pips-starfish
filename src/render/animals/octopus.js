@@ -202,6 +202,7 @@ function moves(at, floor) {
 /** @type {import('./rig.js').Kind} */
 export const octopus = {
   long: LONG,
+  back: -0.02,
   sounds: [
     ...ORDER.map((_, k) => /** @type {[number, 'grip']} */ ([START[k] + 0.25, 'grip'])),
     [2.05, 'out'], [OUT, 'push'], [OUT + BEAT, 'push'], [OUT + BEAT * 2, 'push'],

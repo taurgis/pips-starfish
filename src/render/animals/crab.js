@@ -180,6 +180,7 @@ const RUN_CLICKS = [LAND, 2.55, 2.7, 2.85, 3.3, 3.48, 3.66, 4.1, 4.28];
 /** @type {import('./rig.js').Kind} */
 export const crab = {
   long: LONG,
+  back: -0.005,
   sounds: [
     [0.35, 'grip'], [0.75, 'grip'], [1.6, 'out'],
     ...RUN_CLICKS.map((t) => /** @type {[number, 'step']} */ ([t, 'step'])),

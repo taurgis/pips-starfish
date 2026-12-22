@@ -28,15 +28,20 @@
        `?quality=high` (or balanced, saver) picks the quality. `window.animals.show(name, what, t, calm)`
        draws one moment, for taking pictures one by one. */
     import { CylinderGeometry, Mesh, MeshLambertMaterial } from 'three';
-    import { createAnimal, KINDS } from '../src/render/animals/index.js';
+    import { createAnimal, KINDS, soakAnimal } from '../src/render/animals/index.js';
     import { createEngine } from '../src/render/engine/Engine.js';
+    import { DEPTH, FLOOR } from '../src/render/places/anchors.js';
     import { freeScenery, placeFor } from '../src/render/places/index.js';
+    import { createSea, soak, TIDE } from '../src/render/sea/index.js';
 
     const canvas = document.getElementById('board');
     const engine = createEngine(canvas, { quality: new URLSearchParams(location.search).get('quality') ?? 'high' });
     const place = placeFor('reef');
     const level = { window: [0, 0.4, 1], holes: [[-2, 2], [1.5, 2], [-1.5, -1.5], [2, -1], [0, -2.5]] };
-    const board = [place.build(engine.preset), place.front(level, engine.preset)];
+    const sea = createSea(engine.preset);
+    sea.look(place);
+    sea.set(TIDE.flood);
+    const board = [soak(place.build(engine.preset)), soak(place.front(level, engine.preset)), sea.object];
     const stone = new Mesh(new CylinderGeometry(1.7, 1.9, 0.5, 32), new MeshLambertMaterial({ color: 0xc9b38a }));
     stone.position.set(0, -1.85, 0);
     for (const group of board) group.traverse((o) => { o.receiveShadow = true; });
@@ -51,7 +56,7 @@
     let key = '';
 
     function frame(pool) {
-      const [left, right, bottom, top] = pool ? [-3, 3, -2.6, 2.6] : [-2.9, 2.9, -4.4, 3.3];
+      const [left, right, bottom, top] = pool ? [-3, 3, -2.6, 2.6] : [-3.05, 3.05, -4.6, 3.9];
       const scale = Math.min(engine.width / (right - left), engine.height / (top - bottom));
       const distance = engine.height / scale / (2 * Math.tan((engine.camera.fov * Math.PI) / 360));
       engine.camera.position.set((left + right) / 2, (bottom + top) / 2, distance);
@@ -67,8 +72,9 @@
         }
         const [x, y] = level.window;
         animal = createAnimal(nextName, {
-          preset: engine.preset, at: pool ? [0, 0, 0] : [x, y, -0.1], floor: pool ? -1.6 : -4,
+          preset: engine.preset, at: pool ? [0, 0, 0] : [x, y, DEPTH.glass], floor: pool ? -1.6 : FLOOR,
         });
+        if (!pool) soakAnimal(animal);
         engine.scene.add(animal.object);
         key = `${nextName} ${pool}`;
         for (const group of board) group.visible = !pool;
@@ -104,6 +110,7 @@
     press();
 
     function loop() {
+      sea.update(1 / 60, calm);
       if (!window.animals.still) {
         const t = held ? Number(slider.value) : (performance.now() - start) / 1000;
         if (!held) slider.value = String(t % 12);
@@ -122,7 +129,7 @@
         engine.resize();
         return show(...args);
       },
-      dispose: () => { board.forEach(freeScenery); },
+      dispose: () => { board.slice(0, 2).forEach(freeScenery); sea.dispose(); },
     };
     loop();
   </script>

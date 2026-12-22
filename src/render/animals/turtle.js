@@ -195,6 +195,7 @@ function flipper(detail, s, wide, long) {
 /** @type {import('./rig.js').Kind} */
 export const turtle = {
   long: LONG,
+  back: -0.006,
   sounds: [[1.05, 'push'], [1.22, 'push'], [2, 'out'], [OUT, 'flap'], [OUT + BEAT, 'flap'], [OUT + BEAT * 2, 'flap']],
   *shape(detail) {
     const fins = [

@@ -34,13 +34,13 @@ In calm motion each is out at once and only sways.
 | --- | --- |
 | Each gets out within five seconds | `long` is 4.6, 4.6, 4.6 and 4.5. With the 0.4 s the water takes to rise that is at most 5 s. `tests/render/animals/animals.test.js` |
 | Stopping at any moment leaves it whole and in view | The same test moves every vertex through the whole way out from six portholes, every twentieth of a second |
-| No part goes through the wall | The same test: nothing further back than 0.09 behind `at`, and nothing under the sand |
+| No part goes through the wall | The same test: nothing behind the glass of the real reef, and nothing under the sand. A waiting animal also stays behind the first piece |
 | Nothing jumps between two pictures | The same test, every sixtieth of a second. A pose also follows from its time alone, so a frame that is left out changes nothing |
 | Within the budget in all three qualities | The test counts triangles with the shadow and ink passes: at most 12,440 on High, 6,562 on Balanced, 1,396 on saver, against 24,000, 12,000 and 4,800. Three draw calls an animal |
 | In calm motion it is out at once and sways | The same test |
 | Six moments of each, and how the real one does it | The two tables above |
 
-`npm run verify` and `npm run e2e` are green. In the built game in Chromium the four stand-in levels were solved at 375x667 and 1024x768: the animals get out and nothing is logged as an error.
+`npm run verify` and `npm run e2e` are green. In the game in Chromium, in the reef of G1, the four stand-in levels were solved at 375x667 and 1024x768: the animals get out and nothing is logged as an error. For the pictures the stand-in board was changed for a moment as asked of B1 below. **As it is committed, that board still puts an animal behind the glass, which hides part of it.**
 
 ## Lessons
 
@@ -53,7 +53,7 @@ In calm motion each is out at once and only sways.
 ## Not checked
 
 - Safari, iOS 15, a real iPad or phone, frames per second, and a child.
-- Behind the real wall, under the real water and in the real places: G1 was not there yet.
+- Only the reef: the other places come with G2 to G4.
 - Sitting and swimming in the pool: only on `tools/animals.html`, because R1 is not built.
 - The sounds together with the movements, by ear.
 
@@ -63,14 +63,14 @@ In calm motion each is out at once and only sways.
   - Call `pose('wait', clock)` in every lively frame.
   - After `free()` keep calling `pose('out', t)` with `t` going on past `long`: then it bobs and waves. The stand-in board stops at `long`.
   - In calm motion play only the `out` sound. The others are timed to the way, which calm motion does not show.
-  - `at` is the middle of the porthole with z just in front of the glass, for a porthole of radius 1. Nothing of the glass or wall may stand further forward than 0.09 behind `at`, or it hides part of the animal that waits.
+  - `at` is `[wx, wy, DEPTH.glass]` and `floor` is `FLOOR`, as G1 asks. A porthole of radius 1. The stand-in board passes -0.1, behind the glass.
+  - `soakAnimal(animal)` (`render/animals/index.js`) after `createAnimal`, in place of `soak`: the water then colours it. Compile its program ahead with the other wet twins.
   - The animals need room to 3.05 to each side and up to 3.7. The stand-in view is 2.9 and 3.3.
-  - Ahead of a level run `animalSteps` one step at a time, and compile the one shader of `animalMaterial` too.
+  - Ahead of a level run `animalSteps` one step at a time.
 - **B1 and U1:** on a 375x667 screen the solved card covers the crab on the sand. The board should give the animal room above the card.
-- **G1:** `animalMaterial` (`render/animals/rig.js`) is a copy of `plainMaterial`. It runs the `onBeforeCompile` of `plainMaterial` at compile time, so water patched in there reaches the animals. A uniform or a define set on `plainMaterial` itself needs setting on both.
 - **D1:** nothing to wire beyond what B1 does.
-- **R1:** `pose('sit' | 'swim', t, calm)` takes `floor` as the ground under `at`. A loop stays within about 3 to the sides and 2.5 up. For a small one make it at `[0, 0, 0]` and scale a group round it. The crab swims by running over the floor.
-- **AN2 to AN4:** follow [architecture.md](../architecture.md), "An animal": one file and one line in `KINDS`. The tests pick it up. A name without a file shows the octopus. An animal behind glass is flat (`FLAT`), and grows round on its way out.
+- **R1:** the pool stays dry unless `soakAnimal` is called. `pose('sit' | 'swim', t, calm)` takes `floor` as the ground under `at`. A loop stays within about 3 to the sides and 2.5 up. For a small one make it at `[0, 0, 0]` and scale a group round it. The crab swims by running over the floor.
+- **AN2 to AN4:** follow [architecture.md](../architecture.md), "An animal": one file and one line in `KINDS`. The tests pick it up. A name without a file shows the octopus. An animal behind glass is flat (`FLAT`), and grows round on its way out. Set `back`; the test of the waiting animal tells when it is wrong.
 - **A2** (`contracts.js`, `audio/sounds/animals.js`): `puff` is described as air that escapes. A real pufferfish squirts water. The sound itself needs no change.
 
 ## For the other Pip games
