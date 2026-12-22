@@ -29,6 +29,7 @@ import { describe } from './levels/describe.js';
 import { loadDrafts } from './levels/drafts.js';
 import { askFor, find } from './levels/find.js';
 import { formatFile, formatLevel } from './levels/format.js';
+import { TOOL_IDEAS } from './levels/ideas/index.js';
 import { listOf, loadParts } from './levels/load.js';
 import { outputDir, writePicture } from './levels/output.js';
 import { sheetOf, stepsOf } from './levels/picture.js';
@@ -139,7 +140,14 @@ async function search(/** @type {import('./levels/search.js').Ask} */ ask, /** @
 
 async function fromNothing() {
   const [id] = idsOf(rest[0]);
-  const ideas = given() ?? loadDrafts().ideas.get(id) ?? [];
+  let ideas = given();
+  if (!ideas) {
+    // the ideas of the draft, as far as the tools can put them on a board
+    const all = loadDrafts().ideas.get(id) ?? [];
+    ideas = all.filter((name) => TOOL_IDEAS.some((idea) => idea.name === name && idea.put));
+    const left = all.filter((name) => !ideas.includes(name));
+    if (left.length) console.log(`left out, the tools cannot search with them yet: ${left.join(', ')}`);
+  }
   await search(askFor(id, { ideas, seed: Number(flags.seed) }), 'find');
 }
 
