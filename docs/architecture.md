@@ -26,7 +26,8 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 
 | Module | Interface |
 | --- | --- |
-| `core/shape.js` | `HALF` (0.34), `FOOT` (0.2), `where(piece, pose, point)`, `outline(piece)`, `distance(point, piece, pose)` |
+| `core/shape.js` | `HALF` (0.34), `FOOT` (0.2), `where(piece, pose, point)`, `outline(piece)`, `distance(point, piece, pose)` (from the edge of the body), `middle(piece)`, `heading(piece, pose, about)` |
+| `core/cover.js` | `coveredBy(level, state, hole, foot?)`. On its own, so that an idea can use it |
 | `core/rules.js` | `start(level)` → `State`, `moves(level, state)`, `act(level, state, move)` → `Turn`, `isOpen`, `coveredBy`, `isWon`, `isLost`, `keyOf`. All take an optional `foot`, so that a level can be tested with a thicker one |
 | `core/ideas/index.js` | `IDEAS: RuleIdea[]`, `ideasOf(level)` |
 | `core/solver.js` | `createStudy(level, options?)` → `{ run(ms): boolean, plan(state), hopeless(state), size, … }`. It goes on where it stopped. `options.ban` leaves out a kind of move, `options.foot` changes the thickness |
@@ -115,17 +116,19 @@ The hooks were laid beside the tested sketch rules of all nine ideas. This is ho
 
 | Idea | Hooks |
 | --- | --- |
-| Sleeper | `start`, `holds`, `after` (a swing that `hits` her wakes her) |
+| Sleeper | `holds`, `after` (a swing that `hits` her wakes her) |
 | Current | `wants`, `after` (which way loose wood leaves) |
-| Bubble | `start`, `wants`, `moves`, `act`, `after` |
+| Bubble | `wants`, `moves`, `act`, `after` |
 | Bell | `start`, `pegs`, `after` (a swing `against` it), `won`, `key` |
 | Lamp | `won`, `lost` |
 | Hermit crab | `start`, `shuts`, `after` (walks when nothing lies over the hole), `key` |
-| Float | `wants` |
+| Float | `wants`, `turnsInMiddle` |
 | Hook, wheel | None. `Piece.body` gives them another outline |
 | Anemone | `shuts`, `holds` |
 
-The moon is part of the rules themselves: it is the heart of the game.
+The moon is part of the rules themselves: it is the heart of the game. So are `State.asleep` and `State.air`, which every position starts with from the level. A trial of the six ideas that are still to be built gives the same answers as their sketch rules with these hooks (`tests/core/later-ideas.test.js`).
+
+A lost level has an idea's own words when its `blames` says so, or without that hook its `lost`.
 
 ## 4. Folders and import rules
 

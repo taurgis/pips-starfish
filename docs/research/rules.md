@@ -16,7 +16,7 @@ Random boards of 5 by 6 holes with bars of 2 to 4 holes, wood and iron, solved c
 
 **What follows for the build**
 - An old iPad is many times slower than the build machine. Looking at a whole level in one go would stutter, so it happens in small pieces of time (`Session.think`).
-- **Almost open is not a state.** In early levels the hole of a plank sometimes hung just beside a free hole. It looked open and was closed. Boards where that happens on the way are refused. In the first ten levels it is left in 8 of the 2,725 positions of level 6, none before the eighth move.
+- **Almost open is not a state.** In early levels the hole of a plank sometimes hung just beside a free hole. It looked open and was closed. Boards where that happens on the way are refused. In the first ten levels it is left in 8 of the 2,725 positions of level 6, none before the eighth move. The game's own rules (`src/core/`) count 2,710 positions there: an angle of π and of −π is one position to them.
 - **Nothing is decided by a hair.** With a starfish 0.03 thicker or thinner, the shortest way of all ten levels stays the same length. The level tools test this for every level.
 
 **What other games do.** In the best-known screw puzzles every plank falls down, and there are no other rules. We found no screw puzzle with ebb and flood. There are hundreds of them, so we can have missed one.

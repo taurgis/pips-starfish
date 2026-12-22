@@ -10,7 +10,7 @@ export function old(level) {
     holes: level.holes, pins: level.stars, planks,
     ...(level.moon ? { tide: [-9, 9], at: level.sea === 'ebb' ? 0 : 1 } : {}),
     ...(level.current ? { flow: level.current === 'right' ? 0 : Math.PI } : {}),
-    ...(level.asleep ? { asleep: level.asleep.map((hole) => level.stars.indexOf(hole)) } : {}),
+    ...(level.asleep ? { asleep: level.asleep } : {}),
   };
 }
 const move = (state, m) => (m.moon ? { tide: true } : m.pop !== undefined ? m : { pin: state.pins.indexOf(m.from), hole: m.to });
