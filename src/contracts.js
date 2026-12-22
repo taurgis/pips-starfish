@@ -322,6 +322,9 @@
 
 /* ---------------------------------------------------------------- sound */
 
+/** @typedef {{ canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
+ *              speak(text: string): void, stop(): void }} Reader */
+
 /** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'pop'|'bell'|'crab'|'anemone'|'no'|'stuck'
  *            |'solved'|'pool'|'treasure'|'undo'|'button'|`animal-${AnimalSound}`} SoundName */
 
