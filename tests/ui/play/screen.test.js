@@ -172,7 +172,7 @@ test('a tap that could not do anything says why, each time', () => {
   at.ui.start(level(), false, false);
   at.ui.refused('covered');
   at.ui.refused('covered');
-  assert.deepEqual(at.called('say').map(([text]) => text), ['Something is in front.', 'Something is in front.']);
+  assert.deepEqual(at.called('say').map(([text]) => text), ['Something is in front of it.', 'Something is in front of it.']);
   at.ui.refused('full');
   assert.match(at.words(at.byClass('play-bubble')), /No hole is free/);
 });

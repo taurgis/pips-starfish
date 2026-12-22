@@ -141,7 +141,7 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 | `src/core/ideas/<idea>.js` | The rule: a `RuleIdea` with only the hooks it needs |
 | `src/render/scene/ideas/<idea>.js` | What the board shows for it: a `BoardIdea` with `name`, `uses(level)`, and as far as needed `props(level, preset)` for things of its own, `dress(picture, state)` to change figures, `turn(turn, timeline)` for its own moments. B1 writes the exact form here |
 | `src/render/figures/<idea>.js` | A new figure, when it has one |
-| `src/ui/play/ideas/<idea>.js` | Pip's words and help: a `CoachIdea`, the form of Fireflies |
+| `src/ui/play/ideas/<idea>.js` | Pip's words and help: a `CoachIdea`, whose form is at the top of `ui/play/ideas/index.js` |
 | `src/audio/ideas/<idea>.js` | Its sounds: an object with each sound by name, in the form written at the top of `audio/sounds/board.js` (recipe, loudness target, limits). `audio/ideas/index.js` lists it |
 | `tools/levels/ideas/<idea>.js` | How the finder puts it on a board, how the check plays without it and how a picture draws it: a `ToolIdea`, whose form is in `tools/levels/ideas/index.js`. A level with a field or a kind of piece that no file there claims is refused |
 

@@ -73,7 +73,7 @@ When the animal gets out, always: "De octopus is vrij!" · *The octopus is free!
 In level 3, 13 of the 48 positions are hopeless. That is on purpose: the level is small, and one step back mends it. Level 2 has one such position, level 5 has nine of 188, the other seven levels have none.
 
 1. The game sees it as soon as the picture of the move is over.
-2. The piece that can no longer leave sags a little. Pip shakes his head kindly and says the line.
+2. The piece that can no longer leave sags a little. Pip shakes his head kindly and says the line. *(The sag is not built yet: the board has no call for it.)*
 3. Step back lights up and pulses. Nothing else is blocked: a child that wants to try may.
 4. Did the child take more than one hopeless move, then the button keeps pulsing until it can be won again.
 
@@ -94,6 +94,12 @@ The save keeps a number from 0 to 9 for each idea: how often it went well withou
 | A tap on Pip | The next step, always |
 
 An open menu, a finger on the glass, something that still swings and an animal that gets out are not silence.
+
+**How the coach reads this** (`ui/play/coach.js`):
+- Any step of help counts as help, also one that came by itself.
+- A move of the moon does not count as "the same position"; it only counts in the rule below.
+- Where nothing but words helps (before the first move, no open hole with a fresh moon, hopeless), silence brings the line again, twice at most for a fresh idea.
+- On a level that is won by the move, Pip skips the remark about it: the animal's line comes at once.
 
 **Tapping the moon back and forth** is not a mistake. But five taps on the moon without another move, twice in one level, count as wandering.
 
