@@ -94,11 +94,16 @@
 /**
  * An idea in the rules: one file in `core/ideas/` and one line in its `index.js`
  * (docs/architecture.md, "An idea"). Only what it needs. `start` gives its part of `State.more`.
- * `wants`: the way a loose piece wants to point, or null. `pegs`: more things a piece rests against.
+ * `wants`: the way a loose piece wants to point, or null, as the angle from the starfish `about` to
+ * the middle of the piece (`heading` in core/shape.js). A starfish right in the middle leaves a piece
+ * as it is, unless the idea that answered says `turnsInMiddle`. `pegs`: more things a piece rests against.
  * `shuts`: this hole is closed. `holds`: the starfish in this hole cannot leave. `moves`: more moves,
  * and `act` carries them out, or changes the state after an ordinary one, before anything swings.
- * `after`: what happens when everything hangs still. `won` and `lost`: null when it has no say.
- * `key`: what tells two positions apart, when `more` alone does not.
+ * `after`: what happens when everything hangs still; it also runs when the level opens, with an empty
+ * `turn.move`. Its `swings` then still hold the touches too small to be shown. `won` and `lost`: null
+ * when it has no say. `key`: what tells two positions apart, when `more` alone does not.
+ * `blames`: hopeless here has this idea's own words (without it: when `lost`). `foot` is handed to
+ * `after`, for `coveredBy` in core/cover.js.
  */
 /** @typedef {{ name: string, uses(level: Level): boolean,
  *              start?(level: Level): any,
@@ -108,9 +113,11 @@
  *              holds?(level: Level, state: State, hole: number): boolean,
  *              moves?(level: Level, state: State): Move[],
  *              act?(level: Level, state: State, move: Move): State,
- *              after?(level: Level, turn: Turn): Turn,
+ *              turnsInMiddle?: boolean,
+              after?(level: Level, turn: Turn, foot?: number): Turn,
  *              won?(level: Level, state: State): boolean|null, lost?(level: Level, state: State): boolean|null,
- *              key?(level: Level, state: State): string }} RuleIdea */
+ *              key?(level: Level, state: State): string,
+              blames?(level: Level, state: State): boolean }} RuleIdea */
 
 /**
  * Pip's help, one step further each time. 1: this piece can go next. 2: this starfish has to move,
