@@ -116,8 +116,8 @@ export function createPip({ preset = 'balanced' } = {}) {
     },
     /** Under water he wears his helmet and floats a little. */
     wet(under) {
-      helmet.visible = under;
-      fox.position.y = under ? FLOAT : 0;
+      helmet.visible = under > 0.5;
+      fox.position.y = under * FLOAT;
       ink.position.y = fox.position.y;
     },
     // Turning the head to a point comes with package PM.

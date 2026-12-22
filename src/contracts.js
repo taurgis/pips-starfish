@@ -195,13 +195,16 @@
  *  falls while the sea is out. 'out': the animal makes `sound`. */
 /** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'pop'|'bell'|'crab'|'anemone'|'out'} Cue */
 
-/** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'|'wave'} PipMood */
+/** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'|'wave'|'shake'} PipMood */
 
 /** Pip as a figure (`render/pip/Pip.js`): `createPip({ preset })`. Package PM owns how he moves.
- *  `look`: he turns his head to this point of the world, null looks at the child. `wet`: under water
- *  he wears his helmet and floats a little. */
+ *  `look`: he turns his head to this point of the world, and `point` points there; null lets him look
+ *  round by himself. `wet`: how far he is under water, 0 to 1. Then he wears his helmet and floats a
+ *  little. `hop`: one hop on top of any mood. `say`: his mouth moves for so many seconds. `busy`: he
+ *  needs every frame now; waiting does not. */
 /** @typedef {{ group: any, setPose(mood: PipMood|null): void, perk(): void, setCalm(calm: boolean): void,
- *              look?(at: [number, number, number]|null): void, wet?(under: boolean): void,
+ *              look?(at: [number, number, number]|null): void, wet?(under: number): void,
+ *              hop?(height: number): void, say?(seconds: number): void, readonly busy?: boolean,
  *              update(dt: number): void, dispose(): void }} PipFigure */
 
 /**

@@ -84,7 +84,7 @@ export function createBoard(engine) {
     hand.visible = false;
     sea.set(seaHeight(next.sea));
     background(next.sea);
-    pip.wet(next.sea === 'flood');
+    pip.wet(next.sea === 'flood' ? 1 : 0);
     stir(0.1);
   }
 
