@@ -75,9 +75,12 @@ const workerWaits = (page) => page.evaluate(() => navigator.serviceWorker.getReg
 /** What the other Pip games keep on this origin, in storage and in the browser's caches. */
 function othersKeep(origin) {
   return {
-    storage: { 'pip-wind-ups.v1': 'theirs', 'pip-pocket-forts.v2': 'theirs too' },
+    storage: {
+      'pip-pocket-forts.v2': 'of Pocket Forts', 'pip-wind-ups.v1': 'of Wind-Ups', 'pip-fireflies.v1': 'of Fireflies',
+    },
     // Named as their service workers name what they store.
-    caches: [`workbox-precache-v2-${origin}/pips-wind-ups/`, `workbox-precache-v2-${origin}/pips-pocket-forts/`],
+    caches: ['pips-pocket-forts', 'pips-wind-ups', 'pips-fireflies']
+      .map((game) => `workbox-precache-v2-${origin}/${game}/`),
   };
 }
 
@@ -144,7 +147,7 @@ test('a new version waits for a quiet moment on the start screen, and takes noth
       storage: Object.fromEntries(Object.keys(storage).map((key) => [key, window.localStorage.getItem(key)])),
       caches: await Promise.all(names.map(async (name) => (await (await caches.open(name)).match('/theirs'))?.text())),
     }), others);
-    assert.deepEqual(kept, { save: [1], storage: others.storage, caches: ['theirs', 'theirs'] });
+    assert.deepEqual(kept, { save: [1], storage: others.storage, caches: others.caches.map(() => 'theirs') });
     assert.deepEqual(problems, []);
     await context.close();
   } finally {

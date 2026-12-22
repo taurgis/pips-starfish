@@ -11,14 +11,24 @@ const OTHERS = {
   'towertactics.v1': '{"beaten":[3]}',
   'pip-wind-ups.v1': '{"version":1,"checksum":"580002d2","data":{"solved":[1,2,3,9]}}',
   'pip-wind-ups.v1.backup': '{"version":1,"checksum":"580002d2","data":{"solved":[1,2,3]}}',
+  'pip-fireflies.v1': '{"game":"pips-fireflies","version":1,"checksum":"x","data":{"solved":[1,2]}}',
+  'pip-fireflies.v1.backup': '{"game":"pips-fireflies","version":1,"checksum":"x","data":{"solved":[1]}}',
 };
 
-/** FNV-1a, as Pip's Wind-Ups seals its copies: `{ version, checksum, data }`, no name of a game. */
-function windUpsCopy(data) {
+/** FNV-1a, the check that seals a copy of every Pip game. */
+function fnv(text) {
   let hash = 0x811c9dc5;
-  for (const char of JSON.stringify(data)) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193);
-  return JSON.stringify({ version: 1, checksum: (hash >>> 0).toString(16).padStart(8, '0'), data });
+  for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193);
+  return (hash >>> 0).toString(16).padStart(8, '0');
 }
+
+/** As Pip's Wind-Ups writes its copies: `{ version, checksum, data }`, no name of a game. */
+const windUpsCopy = (data) => JSON.stringify({ version: 1, checksum: fnv(JSON.stringify(data)), data });
+
+/** As Pip's Fireflies writes its copies: with its name, which is part of the check. */
+const firefliesCopy = (data) => JSON.stringify({
+  game: 'pips-fireflies', version: 1, checksum: fnv(`pips-fireflies:${JSON.stringify(data)}`), data,
+});
 
 /** An in-memory localStorage that records which keys are touched. */
 function installStorage(entries = {}) {
@@ -135,6 +145,18 @@ test('a missing save with a backup loads the backup', () => {
   saveStore(withSolved([4, 5]));
   storage.map.delete(KEY);
   assert.deepEqual(loadStore().solved, [4]);
+});
+
+test('asking whether storage works never hides a backup behind an empty save', () => {
+  const storage = installStorage();
+  saveStore(withSolved([4]));
+  saveStore(withSolved([4, 5]));
+  storage.map.delete(KEY);
+  assert.equal(storageWorks(), true);
+  assert.deepEqual(loadStore().solved, [4]);
+  saveStore({ ...loadStore(), calm: true });
+  assert.deepEqual(loadStore().solved, [4]);
+  assert.deepEqual(JSON.parse(storage.map.get(BACKUP)).data.solved, [4], 'the next write keeps the progress');
 });
 
 test('junk in both places gives the defaults and never throws', () => {
@@ -276,8 +298,12 @@ test('a copy of another Pip game is refused, and a copy of this one is not their
   const storage = installStorage();
   assert.deepEqual(importSave(windUpsCopy({ solved: [1, 2, 3], crashReports: false })), { status: 'invalid' });
   assert.equal(storage.map.size, 0);
+  assert.deepEqual(importSave(firefliesCopy({ solved: [1, 2, 3] })), { status: 'invalid' });
+  assert.equal(storage.map.size, 0);
   const ours = JSON.parse(exportSave(withSolved([1])));
+  assert.equal(ours.game, 'pips-starfish');
   assert.notEqual(ours.checksum, JSON.parse(windUpsCopy(ours.data)).checksum, 'their check of the seal fails on ours');
+  assert.notEqual(ours.checksum, JSON.parse(firefliesCopy(ours.data)).checksum);
 });
 
 test('an import never switches crash reports on', () => {

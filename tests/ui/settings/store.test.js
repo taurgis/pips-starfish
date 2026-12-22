@@ -10,6 +10,11 @@ test('every setting survives a reload', () => {
   ui.settings.open('settings');
   for (const key of ['sound', 'calm', 'readAloud', 'leftHanded', 'language']) ui.press(key);
   ui.press('lang-de');
+  ui.press('volume');
+  const music = ui.find('vol-music');
+  music.value = '4';
+  music.dispatch('input');
+  ui.press('back');
   ui.enterCorner();
   for (const key of ['limit-45', 'break-10', 'tab-game', 'quality-balanced', 'tab-about', 'crash']) ui.press(key);
 
@@ -23,6 +28,7 @@ test('every setting survives a reload', () => {
   const chosen = {
     muted: false, soundChosen: true, calm: true, readAloud: false, leftHanded: true,
     locale: 'de', localeChosen: true, quality: 'balanced', crashReports: true, crashPromptDismissed: true,
+    mix: { master: 1, music: 0.4, sfx: 0.8 },
     parental: { limitMin: 45, breakEvery: 10 },
   };
   for (const [field, value] of Object.entries(chosen)) {
