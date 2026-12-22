@@ -35,7 +35,7 @@ A package can start when what it needs is done. "Done" means that `docs/progress
 | **1** | **A0, C1, A2** | Nothing. C1 and A2 push after A0's first push (see A0) |
 | 2 | G1, F1, AN1, U1, H1, S1 | A0 |
 | | T1 | A0, C1 |
-| | PM | A0, and the design of Pip's new way of moving (see PM) |
+| | PM | A0. Nobody waits for it |
 | 3 | B1 | C1, G1, F1 |
 | | ON | C1, T1, U1, and B1's first push |
 | | G2, G3, G4 | G1 |
@@ -140,10 +140,16 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 **Done when.** Each gets out within five seconds, and stopping at any moment leaves it whole and in view. No part goes through the wall, and nothing jumps between two pictures, with a test over the whole time. Within the budget in all three qualities. In calm motion it is out at once and sways. The report shows six moments of each animal, and says for each how the real one does it.
 
 ### PM Pip
-**Needs.** A0, and the design of his new way of moving, which is being made for all Pip games. The owner found him stiff. **Do not start this package before its files and its text here are in this repository.** Nobody waits for it: until then the seated Pip from Fireflies stands in, with a helmet.
-**Files.** `src/render/pip/`, `tools/pip.html`.
-**What is fixed.** The way in: `createPip({ preset })` with `group`, `setPose`, `perk`, `setCalm`, `update`, `dispose`, and `look` and `wet` as extras. Everyone else uses only that. The model, the gestures and the movement as plain numbers are files of their own beside the Three.js part, so that the same files serve the other Pip games. The Pip of `reference/prototype/` is one solid piece that can only hop: not that one.
-**Done when.** The details come with the design. In any case: within Pip's budget of architecture.md section 5, calm motion works, and start screen, board, card and pool need no change.
+**Goal.** Pip moves like somebody who is alive. The owner found him stiff. Nobody waits for this package: until then the simple Pip from A0 stands in.
+**Needs.** A0. It can run at any moment, also after D1.
+**Files.** `src/render/pip/`, `tests/render/pip/`, `tools/pip.html`.
+**Read.** [`reference/pip/`](reference/pip/README.md), all of it, and `PipFigure` in the contract.
+**Build.**
+1. The five files of the reference, unchanged, with their test. They are the same in every Pip game. If something in them has to be better, say so in the report, so that the other games get it too. `poses.js` goes.
+2. `Pip.js` stays the way in for this game and has what is only of this game: the moods of the contract as poses (`talk` moves his mouth, `cheer` leaps twice, `point` points at what `look` was given), the diving helmet on his chest bone, and `wet` that sets the helmet, the guard for his paws and how much he floats.
+3. `tools/pip.html`: every mood, at flood and at ebb, looking at a point that moves, and calm. **The owner looks at this page.**
+
+**Done when.** The ten tests of the reference pass, and one more for each mood, for the helmet that goes on and off while the water passes, and for paws that never go through the glass. Going from any mood to any other never jumps. In calm motion nothing moves after 0.35 s. Within Pip's budget of architecture.md section 5, helmet included. The start screen, the board and the card need no change, and look right with him in screenshots at both sizes.
 
 ### U1 Play screen
 **Needs.** A0. Uses the stub board. **Files.** `src/ui/play/` except `coach*.js` and `ideas/`.
@@ -172,9 +178,10 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 1. **First push: a board that loads, lifts, plays a Turn and moves the sea,** with the seams `teach.js` and `ideas/`, so that ON can start. Say so in the commit message.
 2. The parts of the table in architecture.md. Swinging with weight, resting with a knock, leaving by water and by sand. Wood starts to swing when the waterline passes its starfish.
 3. **A finger is answered in the same frame,** also while something swings: `finish`, then the tap. Tap and drag, the nearest one within reach, a second finger ignored, a cancelled touch. The keyboard: arrows walk along starfish and holes, M is the moon, Escape a step back, with a visible marker.
-4. Help in three steps, the shake of what cannot move, arriving, the animal's way out, `skip`, the feast.
-5. `prepare` and `ahead` in steps of at most 50 ms, for the level, its place and its animal. `lively` and `stir`.
-6. Write the form of an idea on the board (`BoardIdea`) in architecture.md section 3.
+4. Pip beside the board, through `PipFigure` only. He looks at the starfish that is lifted, at the piece that swings and at the animal that gets out. `wet` follows the waterline at his place, and he does `shake` when the water has gone. What the stand-in does not have yet is optional in the contract: call it with `?.`, and PM brings it.
+5. Help in three steps, the shake of what cannot move, arriving, the animal's way out, `skip`, the feast.
+6. `prepare` and `ahead` in steps of at most 50 ms, for the level, its place and its animal. `lively` and `stir`.
+7. Write the form of an idea on the board (`BoardIdea`) in architecture.md section 3.
 
 **Done when.** A test plays the plans of all reference levels through the board without a screen and compares every resting place with the state. The same with a finger that lands at a random moment of each move. A broken animation still ends in the right state. In calm motion nothing sways. At six times slower, no step over 50 ms in a tap, a swing or `ahead`. Within budget in all three qualities with 5 pieces, 9 starfish and an animal on its way out, measured and written in the report. The size of a step on the four screens of architecture.md section 5.
 
