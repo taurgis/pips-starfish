@@ -4,6 +4,8 @@
  * `PLACES`. The tests then hold it to the budgets.
  */
 
+import harbour from './harbour.js';
+import ice from './ice.js';
 import kelp from './kelp.js';
 import reef from './reef.js';
 import wreck from './wreck.js';
@@ -17,13 +19,13 @@ export { freeScenery } from './kit.js';
 const PLACES = { reef };
 PLACES.wreck = wreck;
 PLACES.kelp = kelp;
+PLACES.ice = ice;
+PLACES.harbour = harbour;
 
 /** Places that are not built yet look like the reef, under a sea of their own. */
 const WAITING = {
   grotto: { deep: 0x1c2752, shallow: 0x3c5a93, air: 0xd9cfae, tides: true },
   deep: { deep: 0x0b1430, shallow: 0x1c3160, air: 0x1c3160, tides: false },
-  ice: { deep: 0x4d86ad, shallow: 0xa9dcea, air: 0xf0f8ff, tides: true },
-  harbour: { deep: 0x2f5f85, shallow: 0xe69a5c, air: 0xffd9a0, tides: true },
 };
 
 /** @param {PlaceName} name @returns {Place} */
