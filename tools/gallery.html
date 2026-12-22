@@ -18,6 +18,7 @@
   <a href="?view=states">States</a>
   <a href="?view=states&ebb">At ebb</a>
   <a href="?view=states&grey">Grey</a>
+  <a href="?view=states&ebb&grey">Grey, ebb</a>
   <a href="?view=level">Level</a>
   <a href="?view=level&ebb">Level, ebb</a>
   <a href="?view=poses">Poses</a>
@@ -28,7 +29,8 @@
 <canvas id="scene"></canvas>
 <script type="module">
 // Run with `npm run dev` and open /tools/gallery.html.
-// ?view=states|level|moves|poses  &ebb  &q=high|balanced|saver  &grey  &calm  &bare (no links)  &t=seconds (stands still there)
+// ?view=states|level|moves|poses  &ebb  &q=high|balanced|saver  &grey  &calm  &bare (no links)
+// &t=seconds (stands still there)  &record
 import { createEngine } from '../src/render/engine/Engine.js';
 import { createMarks, createPieces, createStars, starDepth } from '../src/render/figures/index.js';
 import { placeFor } from '../src/render/places/index.js';
@@ -81,7 +83,8 @@ function states() {
     { kind: 'wood', holes: [[1.2, 1]], body: { line: [[1.2, 1]], r: 0.75 } },
     piece('wood', [-2, -1.1], [-1, -1.1]),
   ];
-  wall({ holes: [[-1.5, -1.1], [0, -1.1], [1, -1.1], [2, -1.1]], window: [2.6, -3.9, 0.1] });
+  // Two holes with a piece over them, one open and one as she can go there.
+  wall({ holes: [[-0.5, 2.3], [1.5, 2.3], [-1.5, -1.1], [0, -1.1], [1, -1.1], [2, -1.1]], window: [2.6, -3.9, 0.1] });
   pieces.load(list);
   stars.load(10, list.length);
   marks.load(list.length);
@@ -197,7 +200,15 @@ if (still !== null) {
 step(still ?? 0);
 for (const part of [pieces, stars, marks]) part.update(0);
 window.addEventListener('resize', () => location.reload());
-requestAnimationFrame(frame);
+// ?record: the pictures are asked for one by one, to make a film of them.
+if (query.has('record')) {
+  window.advance = (dt) => {
+    clock += dt;
+    step(clock);
+    for (const part of [pieces, stars, marks]) part.update(dt);
+    engine.render(true);
+  };
+} else requestAnimationFrame(frame);
 window.ready = true;
 </script>
 </body>

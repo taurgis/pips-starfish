@@ -76,29 +76,43 @@ function skin(grain) {
 }
 
 /**
- * The body in one colour: darker towards the underside, lighter on the top and along the middle of
- * each arm.
- * @param {keyof typeof GRAIN} preset @param {string} colour
+ * The body, to be coloured for each starfish: darker towards the underside, lighter on the top and
+ * along the middle of each arm. `colour(hex, out)` fills the colours of one starfish.
+ * @param {keyof typeof GRAIN} preset
  */
-export function starBody(preset, colour) {
-  const base = new Color(colour);
-  const dark = base.clone().multiplyScalar(0.7);
-  const white = new Color('#ffffff');
+export function starBody(preset) {
+  // Each vertex keeps how much of her colour it takes, and how much white.
+  const shade = [];
   const geometry = paint(skin(GRAIN[preset]), (x, y, z, nx, ny, nz, out) => {
-    out.copy(base).lerp(dark, Math.max(0, 0.55 - nz * 0.55 - ny * 0.2));
-    out.lerp(white, Math.max(0, ny * 0.12));
+    const white = Math.max(0, ny * 0.12);
+    shade.push((1 - 0.3 * Math.max(0, 0.55 - nz * 0.55 - ny * 0.2)) * (1 - white), white);
+    out.setRGB(1, 1, 1);
   });
   bindTo(geometry, (x, y) => armWeights(x, y));
-  return merge([geometry]);
+  const base = new Color();
+  return {
+    geometry: merge([geometry]),
+    /** @param {string} hex @param {Float32Array} out three numbers for each vertex */
+    colour(hex, out) {
+      base.set(hex);
+      for (let i = 0; i < shade.length / 2; i++) {
+        const mul = shade[i * 2];
+        const add = shade[i * 2 + 1];
+        out[i * 3] = base.r * mul + add;
+        out[i * 3 + 1] = base.g * mul + add;
+        out[i * 3 + 2] = base.b * mul + add;
+      }
+    },
+  };
 }
 
 /** A flat round spot that looks at the child. */
-function spot(x, y, z, rx, ry, sides, colour) {
+function spot(x, y, z, rx, ry, sides, colour, tint = 0) {
   const geometry = new CircleGeometry(1, sides);
   geometry.deleteAttribute('uv');
   geometry.scale(rx, ry, 1);
   geometry.translate(x, y, z);
-  return paint(geometry, colour);
+  return paint(geometry, colour, tint);
 }
 
 /** A bent stroke: a smile, a closed eye. `turn` rotates the half circle. */
@@ -115,10 +129,10 @@ export const EYES = Object.freeze({ x: 0.098, y: 0.045, z: 0.175 });
 
 /**
  * Everything that lies on top of the body: eyes, closed eyes, mouth, cheeks and the dots on the
- * arms. Without an ink line of its own.
- * @param {keyof typeof GRAIN} preset @param {string} colour the body's
+ * arms. Without an ink line of its own. `colour(hex, out)` as for the body: only the dots take it.
+ * @param {keyof typeof GRAIN} preset
  */
-export function starFace(preset, colour) {
+export function starFace(preset) {
   const grain = GRAIN[preset];
   const parts = [];
   const add = (bone, geometry) => parts.push(bindTo(geometry, bone));
@@ -132,16 +146,29 @@ export function starFace(preset, colour) {
   }
   add(BONE.smile, stroke(0, -0.052, 0.182, 0.044, 0.013, Math.PI, grain, INK));
   add(BONE.oh, spot(0, -0.082, 0.186, 0.03, 0.036, grain.dots + 2, INK));
-  const light = `#${new Color(colour).lerp(new Color('#ffffff'), 0.62).getHexString()}`;
   for (let k = 0; k < 5; k++) {
     const a = armAngle(k);
     for (const [r, size] of [[0.3, 0.034], [0.395, 0.025]]) {
       const x = Math.cos(a) * r;
       const y = Math.sin(a) * r;
       const s = r / reachOf(k * SECTOR);
-      const dot = spot(x, y, dome(s, r) + 0.008, size, size, grain.dots, light);
+      // A tint of 1 marks what takes her colour.
+      const dot = spot(x, y, dome(s, r) + 0.008, size, size, grain.dots, '#ffffff', 1);
       parts.push(bindTo(dot, armWeights(x, y)));
     }
   }
-  return merge(parts);
+  const geometry = merge(parts);
+  const fixed = geometry.attributes.color.array.slice();
+  const tint = geometry.attributes.tint.array;
+  const base = new Color();
+  const white = new Color('#ffffff');
+  return {
+    geometry,
+    /** @param {string} hex @param {Float32Array} out */
+    colour(hex, out) {
+      base.set(hex).lerp(white, 0.62);
+      out.set(fixed);
+      tint.forEach((marked, i) => { if (marked) base.toArray(out, i * 3); });
+    },
+  };
 }

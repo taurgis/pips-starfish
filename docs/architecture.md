@@ -39,7 +39,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
 | `shared/{play-time,pace,settings}.js` | As in Fireflies |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
-| `render/figures/` | Starfish, pieces, holes and rings, bubble. Each `createX(max, { preset })` with values per item, no board logic |
+| `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
@@ -231,6 +231,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 - **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.
 - **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
+- **Ink line under what hangs.** `actorInk` keeps what starts above 0 from going under 0, for figures that stand on the ground. A shape that hangs on the wall is built below 0 and put back by a bone (`render/figures/rig.js`).
 - **Depth.** The board stands upright here. Pieces lie in layers of at least 0.06 apart, or they flicker on old devices. Rings lie in front of all of them.
 - **Water colour and added light.** `AdditiveBlending` disappears against a light sky at ebb. Paint light there.
 - **Straight up.** A piece that hangs exactly upside down could turn either way because of a rounding error. The rule says: against the clock. Within 0.001 radians it counts as exact.

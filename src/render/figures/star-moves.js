@@ -106,9 +106,9 @@ export function starPose(out, mood, time, calm) {
       curl += 0.3 * near - 0.2 * mood.reachFar * (1 - near);
       tip = tip * (1 - near) + clamp(off, -0.5, 0.5) * near;
     }
-    curl += jolt * 0.55;
-    tip += jolt * 0.55;
-    long -= jolt * 0.1;
+    curl += jolt * 0.3;
+    tip += jolt * 0.4;
+    long -= jolt * 0.06;
     side += shake * 0.3 * (k % 2 ? -1 : 1);
     curl += live * wave * 0.45;
     tip += live * wave * 0.6 * Math.sin(cheer * 14 + k * 1.26);

@@ -24,6 +24,8 @@ import { EYES, starBody, starFace } from './star-shape.js';
  *  `reach`: an open hole that she leans towards. `asleep`: blue, eyes shut, breathing slowly.
  */
 
+/** Her size on the board: an arm reaches 0.45 from her middle, so that a piece still shows between two. */
+const SIZE = 0.9;
 /** Seconds that a moment lasts. */
 const MOMENT = { bump: 0.55, wiggle: 0.7, cheer: 1.3 };
 
@@ -42,19 +44,23 @@ function rest(bones) {
   for (let k = 0; k < 5; k++) bones.add({ parent: inner[k], at: [JOINT.outer - JOINT.inner, 0, 0] });
 }
 
-/** Copies of one geometry, one per starfish, bound to her own bones. */
-function herd(max, make) {
+/**
+ * One copy of the template for each starfish, in her colour and bound to her own bones.
+ * @param {number} max @param {{ geometry: import('three').BufferGeometry, colour(hex: string, out: Float32Array): void }} template
+ */
+function herd(max, { geometry, colour }) {
   const parts = [];
   for (let i = 0; i < max; i++) {
-    const geometry = make(i);
-    const skin = geometry.attributes.skinIndex.array;
+    const copy = geometry.clone();
+    const skin = copy.attributes.skinIndex.array;
     for (let k = 0; k < skin.length; k++) skin[k] += i * PER_STAR;
-    parts.push(geometry);
+    colour(STARS[i % STARS.length], /** @type {Float32Array} */ (copy.attributes.color.array));
+    parts.push(copy);
   }
-  const counts = parts.map((part) => ({ index: part.index.count, vertex: part.attributes.position.count }));
+  const each = { index: geometry.index.count, vertex: geometry.attributes.position.count };
   const all = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();
-  return { all, each: counts[0] };
+  return { all, each };
 }
 
 /**
@@ -86,19 +92,30 @@ export function createStars(max, { preset = 'balanced' } = {}) {
     pose: createPose(),
   }));
 
-  function make() {
-    if (made) return made;
+  /**
+   * The shapes in small steps: the body, the face, and then all starfish from those two.
+   * @yields {() => void}
+   */
+  function* steps() {
+    if (made) return;
+    let body;
+    let face;
+    yield () => { body = starBody(quality); };
+    yield () => { face = starFace(quality); };
+    yield () => { if (!made) assemble(body, face); };
+  }
+
+  function assemble(bodyShape, faceShape) {
     const bones = createBones();
     for (let i = 0; i < max; i++) rest(bones);
     const skeleton = bones.skeleton();
-    const awake = herd(max, (i) => starBody(quality, STARS[i % STARS.length]));
-    const dozing = starBody(quality, ASLEEP);
-    const faces = herd(max, (i) => starFace(quality, STARS[i % STARS.length]));
-    const colours = {
-      awake: awake.all.attributes.color.array.slice(),
-      asleep: dozing.attributes.color.array.slice(),
-    };
-    dozing.dispose();
+    const awake = herd(max, bodyShape);
+    const faces = herd(max, faceShape);
+    const asleep = new Float32Array(bodyShape.geometry.attributes.position.count * 3);
+    bodyShape.colour(ASLEEP, asleep);
+    bodyShape.geometry.dispose();
+    faceShape.geometry.dispose();
+    const colours = { awake: awake.all.attributes.color.array.slice(), asleep };
     const body = skinned(awake.all, plainMaterial, 'star bodies');
     body.castShadow = true;
     body.receiveShadow = true;
@@ -113,7 +130,10 @@ export function createStars(max, { preset = 'balanced' } = {}) {
     for (const star of stars) star.asleep = false;
     range();
     dirty = true;
-    return made;
+  }
+
+  function make() {
+    for (const step of steps()) step();
   }
 
   function range() {
@@ -162,7 +182,7 @@ export function createStars(max, { preset = 'balanced' } = {}) {
 
     head.position.set(item.x + pose.shift, item.y, (item.z ?? starDepth(pieces)) + pose.rise);
     head.rotation.set(pose.tiltX, pose.tiltY, pose.turn);
-    head.scale.setScalar(pose.size);
+    head.scale.setScalar(pose.size * SIZE);
     for (let k = 0; k < 5; k++) {
       const arm = pose.arms[k];
       const inner = bone(BONE.inner + k);
@@ -194,8 +214,8 @@ export function createStars(max, { preset = 'balanced' } = {}) {
 
   return {
     group,
-    /** Build the shapes now, before their first use. */
-    prepare: make,
+    /** The shapes, built before their first use, one small step at a time. */
+    prepare: steps,
     /** A new level: so many starfish, in a level with so many pieces. */
     load(stars_, pieces_) {
       make();

@@ -12,7 +12,7 @@ import { where } from '../../core/shape.js';
 import { INK } from '../../shared/colors.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
 import { handGeometry, HAND_RAISE } from './hand-shape.js';
-import { pieceDepth, ringDepth, starDepth } from './layout.js';
+import { pieceDepth, ringDepth, starDepth, topDepth } from './layout.js';
 import { localShape } from './piece-outline.js';
 
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
@@ -32,6 +32,8 @@ const KIND = { ring: 0, over: 1, halo: 2, glow: 3, ripple: 4 };
 const MOST = 24;
 /** Seconds of one tap of the hand. */
 const TAP = 1.2;
+/** The finger lands a little under the point, so that it never covers a face. */
+const UNDER = [0.07, -0.18];
 
 const VERTEX = /* glsl */`
   attribute vec4 mark; // kind, half length of the middle line, radius, strength
@@ -185,7 +187,8 @@ export function createMarks({ preset = 'balanced' } = {}) {
     flats.count = 0;
     const front = ringDepth(pieces);
     if (marks.glow) glow(marks.glow);
-    if (marks.halo) add(KIND.halo, marks.halo.x, marks.halo.y, starDepth(pieces) - 0.12, 0.5);
+    // Behind the starfish and in front of every piece: a sign never lies behind a piece.
+    if (marks.halo) add(KIND.halo, marks.halo.x, marks.halo.y, topDepth(pieces) + 0.01, 0.5);
     for (const ring of marks.rings ?? []) add(ring.over ? KIND.over : KIND.ring, ring.x, ring.y, front, 0.45);
     const at = marks.hand;
     if (at) makeHand();
@@ -195,9 +198,11 @@ export function createMarks({ preset = 'balanced' } = {}) {
       const t = calm ? 0.45 : tap / TAP;
       const down = calm ? 1 : Math.sin(Math.PI * Math.min(1, t / 0.55)) ** 2;
       const z = starDepth(pieces) + 0.35;
-      hand.position.set(at.x + (1 - down) * 0.14, at.y - (1 - down) * 0.2 + HAND_RAISE, z - down * 0.12);
+      const x = at.x + UNDER[0];
+      const y = at.y + UNDER[1];
+      hand.position.set(x + (1 - down) * 0.14, y - (1 - down) * 0.2 + HAND_RAISE, z - down * 0.12);
       const spread = calm ? 0.45 : (t - 0.27) / 0.55;
-      if (spread > 0 && spread < 1) add(KIND.ripple, at.x, at.y, z - 0.18, 0.5, 1 - spread);
+      if (spread > 0 && spread < 1) add(KIND.ripple, x, y, z - 0.18, 0.4, 1 - spread);
     }
     flats.visible = flats.count > 0;
     flats.instanceMatrix.needsUpdate = true;

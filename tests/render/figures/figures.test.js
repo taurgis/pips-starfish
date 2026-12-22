@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { distance } from '../../../src/core/shape.js';
 import { createPieces, createStars, ringDepth, starDepth, pieceDepth, THICK, STAR_BACK } from '../../../src/render/figures/index.js';
 import { HOLE, localShape, outlineOf } from '../../../src/render/figures/piece-outline.js';
+import { pieceParts } from '../../../src/render/figures/piece-shape.js';
 import { fullBoard, PIECES, workload } from './scene.js';
 
 /** Calls, and triangles on High; Balanced has half of those and Battery saver a fifth. */
@@ -111,13 +112,36 @@ test('the pieces of the next level can be made ahead, and are then taken', () =>
   const pieces = createPieces(8);
   pieces.load(PIECES);
   const next = [PIECES[0]];
-  pieces.ahead(next);
-  assert.equal(geometries(pieces.group).length, 4);
+  const steps = pieces.ahead(next);
+  assert.equal(steps.length, 2, 'one for the piece, one to join');
+  assert.equal(geometries(pieces.group).length, 4, 'the level on show stays');
+  steps[0]();
+  // A tap on Next before it is ready builds the rest at once.
   pieces.load(next);
   assert.equal(geometries(pieces.group).length, 2);
   pieces.setPreset('high');
   assert.equal(geometries(pieces.group).length, 2);
   pieces.dispose();
+});
+
+test('a kind of piece can bring a look of its own', () => {
+  let asked = 0;
+  const pieces = createPieces(8, {
+    looks: { float: (piece, preset) => { asked++; return pieceParts(piece, preset); } },
+  });
+  pieces.load([{ kind: 'float', holes: [[0, 0], [1, 0]] }]);
+  assert.equal(asked, 1);
+  assert.equal(geometries(pieces.group).length, 2);
+  pieces.dispose();
+});
+
+test('the starfish can be built ahead in small steps', () => {
+  const stars = createStars(12);
+  const steps = [...stars.prepare()];
+  assert.ok(steps.length >= 3);
+  for (const step of steps) step();
+  assert.equal(geometries(stars.group).length, 3);
+  stars.dispose();
 });
 
 test('a sleeping starfish turns blue and back without new geometry', () => {

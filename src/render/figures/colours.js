@@ -11,7 +11,7 @@ export const STARS = Object.freeze([
 export const ASLEEP = '#8490e6';
 
 export const WOOD = Object.freeze({
-  face: '#f3c57c', side: '#c98f4c', grain: '#cf9552', shine: '#ffdfa8', weed: '#3f9f76', weedTip: '#74d3a0',
+  face: '#f3c57c', side: '#c98f4c', grain: '#bd8244', shine: '#ffdfa8', weed: '#3f9f76', weedTip: '#74d3a0',
 });
 export const IRON = Object.freeze({
   face: '#8c9fc0', side: '#5d6f92', rim: '#4d5d7d', rivet: '#dce5f5', rivetFoot: '#465673',

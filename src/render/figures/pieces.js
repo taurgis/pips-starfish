@@ -15,57 +15,85 @@ import { bindTo, createBones, inkOf, skinned } from './rig.js';
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 /** @typedef {import('../../contracts.js').Piece} Piece */
 /** @typedef {import('../../contracts.js').Pose} Pose */
+/**
+ * A look of its own for a kind of piece, as an idea brings one: the parts of `pieceParts`, painted,
+ * with the first hole at the origin. It is drawn in the mesh of the wood.
+ * @typedef {Record<string, (piece: Piece, preset: QualityPreset) => import('three').BufferGeometry[]>} Looks
+ */
 
 /**
- * The meshes of one set of pieces, not yet shown.
- * @param {Piece[]} pieces @param {QualityPreset} preset
+ * The meshes of one set of pieces, not yet shown, made in small steps: one for each piece and one to
+ * put them together. `made` is there once all steps have run.
+ * @param {Piece[]} pieces @param {QualityPreset} preset @param {Looks} looks
  */
-function build(pieces, preset) {
+function builder(pieces, preset, looks) {
   const bones = createBones();
   const sets = { wood: [], iron: [] };
-  const each = pieces.map((piece, i) => {
+  const each = [];
+  const geometries = [];
+  const group = new Group();
+  let skeleton = null;
+
+  function add(piece, i) {
     const body = bones.add({ at: [0, 0, pieceDepth(i)] });
     const set = piece.kind === 'iron' ? sets.iron : sets.wood;
     // Built as deep as it lies, where its bone stands.
-    set.push(merge(pieceParts(piece, preset).map((part) => bindTo(part, body))).translate(0, 0, pieceDepth(i)));
-    if (piece.kind !== 'wood') return { body, weed: -1 };
+    set.push(merge((looks[piece.kind] ?? pieceParts)(piece, preset).map((part) => bindTo(part, body))).translate(0, 0, pieceDepth(i)));
+    if (piece.kind !== 'wood') {
+      each.push({ body, weed: -1 });
+      return;
+    }
     const [x, y] = weedSpot(localShape(piece));
     const tuft = bones.add({ parent: body, at: [x, y, THICK] });
     // Built at its place, so that the bone turns it about its root.
     set.push(merge(weed(preset).map((part) => bindTo(part.translate(x, y, pieceDepth(i) + THICK), tuft))));
-    return { body, weed: tuft };
-  });
-  const skeleton = bones.skeleton();
-  const group = new Group();
-  const geometries = [];
-  for (const [kind, parts] of Object.entries(sets)) {
-    if (!parts.length) continue;
-    const geometry = mergeGeometries(parts, false);
-    for (const part of parts) part.dispose();
-    const mesh = skinned(geometry, plainMaterial, kind);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    geometries.push(geometry);
-    group.add(mesh, inkOf(mesh, actorInk));
+    each.push({ body, weed: tuft });
   }
-  if (group.children.length) group.children[0].add(...bones.roots);
-  for (const mesh of group.children) /** @type {any} */ (mesh).bind(skeleton, mesh.matrixWorld);
+
+  function join() {
+    skeleton = bones.skeleton();
+    for (const [kind, parts] of Object.entries(sets)) {
+      if (!parts.length) continue;
+      const geometry = mergeGeometries(parts, false);
+      for (const part of parts) part.dispose();
+      const mesh = skinned(geometry, plainMaterial, kind);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      geometries.push(geometry);
+      group.add(mesh, inkOf(mesh, actorInk));
+    }
+    if (group.children.length) group.children[0].add(...bones.roots);
+    for (const mesh of group.children) /** @type {any} */ (mesh).bind(skeleton, mesh.matrixWorld);
+  }
+
+  const steps = [...pieces.map((piece, i) => () => add(piece, i)), join];
+  let done = 0;
+  const step = () => { if (done < steps.length) steps[done++](); };
+
   return {
+    pieces,
+    preset,
     group,
     bones: bones.bones,
     each,
+    /** The steps that are left. */
+    get steps() { return Array.from({ length: steps.length - done }, () => step); },
+    finish() {
+      while (done < steps.length) step();
+    },
     dispose() {
       for (const geometry of geometries) geometry.dispose();
-      skeleton.dispose();
+      for (const parts of Object.values(sets)) for (const part of parts) part.dispose();
+      skeleton?.dispose();
     },
   };
 }
 
 /**
  * @param {number} max the most pieces of a level
- * @param {{ preset?: QualityPreset }} [options]
+ * @param {{ preset?: QualityPreset, looks?: Looks }} [options]
  */
-export function createPieces(max, { preset = 'balanced' } = {}) {
+export function createPieces(max, { preset = 'balanced', looks = {} } = {}) {
   const group = new Group();
   group.name = 'pieces';
   let quality = preset;
@@ -75,10 +103,13 @@ export function createPieces(max, { preset = 'balanced' } = {}) {
   let shown = [];
   /** @type {(Pose|null)[]} */
   const poses = [];
-  /** @type {ReturnType<typeof build>|null} */
+  /** @type {ReturnType<typeof builder>|null} */
   let made = null;
   /** The next level's, made while the card is up. */
   let next = null;
+  /** @param {Piece[]} pieces */
+  const start = (pieces) => builder(pieces.slice(0, max), quality, looks);
+  const isNext = (pieces) => next?.source === pieces && next.built.preset === quality;
 
   function free() {
     group.clear();
@@ -110,23 +141,36 @@ export function createPieces(max, { preset = 'balanced' } = {}) {
     made.bones[spec.weed].rotation.z = -pose[0] + (calm ? 0 : Math.sin(time * 1.6 + i * 2.1) * 0.12);
   }
 
-  /** @param {Piece[]} pieces */
+  function drop() {
+    next?.built.dispose();
+    next = null;
+  }
+
+  /** The finished meshes of these pieces, those made ahead if they are. @param {Piece[]} pieces */
   function take(pieces) {
-    if (next?.pieces === pieces && next.preset === quality) {
-      const ready = next.made;
+    let built;
+    if (isNext(pieces)) {
+      built = next.built;
       next = null;
-      return ready;
-    }
-    return build(pieces.slice(0, max), quality);
+    } else built = start(pieces);
+    built.finish();
+    return built;
   }
 
   return {
     group,
-    /** Build the pieces of a level that is to come, without showing them. @param {Piece[]} pieces */
+    /**
+     * The pieces of a level that is to come, built without showing them, one small step at a time.
+     * A `load` of the same list takes what is there and does the rest.
+     * @param {Piece[]} pieces @returns {(() => void)[]}
+     */
     ahead(pieces) {
-      if (pieces === shown || (next?.pieces === pieces && next.preset === quality)) return;
-      next?.made.dispose();
-      next = { pieces, preset: quality, made: build(pieces.slice(0, max), quality) };
+      if (pieces === shown) return [];
+      if (!isNext(pieces)) {
+        drop();
+        next = { source: pieces, built: start(pieces) };
+      }
+      return next.built.steps;
     },
     /** A new level. Every piece stands as it hangs at the start. @param {Piece[]} pieces */
     load(pieces) {
@@ -153,19 +197,17 @@ export function createPieces(max, { preset = 'balanced' } = {}) {
     setPreset(value) {
       if (value === quality) return;
       quality = value;
-      next?.made.dispose();
-      next = null;
+      drop();
       if (!made) return;
       const keep = poses.slice();
       free();
-      made = build(shown.slice(0, max), quality);
+      made = take(shown);
       group.add(made.group);
       keep.forEach((pose, i) => set(i, pose));
     },
     dispose() {
       free();
-      next?.made.dispose();
-      next = null;
+      drop();
     },
   };
 }
