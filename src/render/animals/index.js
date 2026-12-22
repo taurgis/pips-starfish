@@ -4,7 +4,11 @@
  * made yet shows the octopus.
  */
 
+import { anglerfish } from './anglerfish.js';
 import { crab } from './crab.js';
+import { jellyfish } from './jellyfish.js';
+import { lobster } from './lobster.js';
+import { moray } from './moray.js';
 import { octopus } from './octopus.js';
 import { puffer } from './puffer.js';
 import { buildShape, createRigged, shaping, wetAnimalMaterial } from './rig.js';
@@ -17,6 +21,10 @@ export const KINDS = {
   crab,
   turtle,
   puffer,
+  moray,
+  lobster,
+  jellyfish,
+  anglerfish,
 };
 
 /** Shapes made ahead and not yet asked for: at most one of each. */
