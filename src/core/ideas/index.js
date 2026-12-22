@@ -1,0 +1,21 @@
+/**
+ * @file The ideas in the rules (docs/architecture.md section 3). Adding one is its file and its own
+ * two lines here. The order counts for `wants` alone, where the first answer wins.
+ */
+
+import { current } from './current.js';
+import { bubble } from './bubble.js';
+import { sleeper } from './sleeper.js';
+
+/** @typedef {import('../../contracts.js').Level} Level */
+/** @typedef {import('../../contracts.js').RuleIdea} RuleIdea */
+
+/** @type {RuleIdea[]} */
+export const IDEAS = [
+  current,
+  bubble,
+  sleeper,
+];
+
+/** The ideas that this level uses. @param {Level} level */
+export const ideasOf = (level) => IDEAS.filter((idea) => idea.uses(level));
