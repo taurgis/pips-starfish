@@ -269,14 +269,15 @@
 /**
  * Made by `ui/play/index.js`: `createPlayUi(root, callbacks)`.
  * The coach (`ui/play/coach.js`) decides what Pip says and when he helps. `onHelp` asks the game for
- * the next step of help, shows it and gives it back. `known(idea)` says how often an idea went well
+ * the next step of help, shows it and gives it back, or null when there is nothing to help with
+ * (the level is just being won). `known(idea)` says how often an idea went well
  * without help, 0 to 9 (from 2 on it is known), and `onKnown` stores it. `onHand` shows where a
  * finger can tap. `onRestart` puts the level back to its start, `onAgain` plays a solved one again.
  * `skip` is asked first at a tap on Pip or the bubble: true when the tap ended the
  * animal's way out, and then it does nothing else.
  */
 /** @typedef {{
- *   onUndo(): void, onRestart(): void, onMoon(): void, onHelp(): Help, onHand(at: Target|null): void,
+ *   onUndo(): void, onRestart(): void, onMoon(): void, onHelp(): Help|null, onHand(at: Target|null): void,
  *   onNext(): void, onOther(): void, onAgain(): void, onHome(): void, onMap(): void,
  *   onMoreTime(granted: () => void): void,
  *   known(idea: string): number, onKnown(idea: string, times: number): void,
@@ -317,8 +318,58 @@
  *   onSettled?(): void
  * }} HomeCallbacks */
 
-/* `SettingsCallbacks`, `PromptCallbacks`, `Prompts`, `Screen`, `Reader` and `InstallWay` are the same
- * in every Pip game: A0 brings them over from Pip's Fireflies, together with the code that uses them. */
+/**
+ * What `ui/settings/` asks of `app/`. `getSave` is read on every redraw, `onChange` applies and
+ * stores a patch at once. `onImport` answers 'ok', 'invalid' or 'storage_failed'. `privacyPage`
+ * is the address of the privacy page, absent or '' while there is none: then no link is shown.
+ *
+ * @typedef {{
+ *   getSave(): Record<string, any>,
+ *   onChange(patch: Record<string, any>): void,
+ *   onReset(): void,
+ *   onExport(): string,
+ *   onImport(text: string): 'ok'|'invalid'|'storage_failed',
+ *   storageWorks(): boolean,
+ *   hasVoice(): boolean,
+ *   onVoices(listener: () => void): void,
+ *   onSfx(name: SoundName): void,
+ *   installWay(): InstallWay,
+ *   offlineReady(): boolean,
+ *   onInstall(): void,
+ *   onInstallChange(listener: () => void): void,
+ *   crashAvailable(): boolean,
+ *   privacyPage?(): string,
+ *   onExtraTime(): void,
+ *   onLayer(kind: string, onBack: () => void): () => void,
+ *   onClose(): void
+ * }} SettingsCallbacks */
+
+/** What `ui/prompts/` asks of `app/`. `privacyPage` as for the settings. */
+/**
+ * @typedef {{
+ *   onLayer(kind: string, onBack: () => void): () => void,
+ *   onReadAloud(text: string): void, canReadAloud(): boolean, privacyPage?(): string
+ * }} PromptCallbacks */
+
+/**
+ * Made by `ui/prompts/index.js`: `createPrompts(callbacks)`, what lies over the start screen.
+ * `tired`: today's time is up; `onMoreTime` leads to the sum. `added`: more time was given.
+ * `askGrownUp` runs `onPass` only after the right answer. `crash`: the question after a crash.
+ *
+ * @typedef {{
+ *   askGrownUp(onPass: () => void): void,
+ *   tired(actions: { onMoreTime(): void }): void,
+ *   added(actions: { onPlay(): void }): void,
+ *   crash(answers?: { onGrownups(): void, onNo(): void }): void
+ * }} Prompts */
+
+/** Made by `ui/settings/index.js`: `createSettings(root, callbacks)`; `open('settings'|'grownups'|'language')`.
+ *  `open('grownups', { part })` asks the sum, then opens 'time', 'game', 'saves', 'access' or 'about'. */
+/** @typedef {{ open(name: string, options?: { part?: string }): void, close(): void }} Screen */
+
+/** The device's own way to install the game (`platform/install.js`). */
+/** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay */
+
 
 /* ---------------------------------------------------------------- sound */
 
