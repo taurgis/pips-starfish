@@ -3,7 +3,7 @@
 Eight themes for the music engine that Pip's Wind-Ups and Pip's Fireflies share (`src/audio/music/`). **The owner has listened to all eight and approved them on 2026-12-22. Change no note without a reason.** `tunes.js` and `themes.js` take the place of those files in the engine; the engine itself stays as it is. `tests/` goes to `tests/audio/`; correct the import paths.
 
 - **Origin.** The tunes come from tracks generated with Google Flow Music (AI). They were arranged for this game with software and by AI. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings. The README and `THIRD_PARTY_NOTICES.txt` must keep saying this.
-- **Write a real `themeForScene`.** The one here is a stand-in.
+- **Built in:** `src/audio/music/tunes.js` and `themes.js`, with the notes unchanged and a real `themeForScene`. The tests live in `tests/audio/`. Correct a note there, not in this folder.
 
 | Theme | Where | Mood | Beats a minute | Key |
 | --- | --- | --- | --- | --- |

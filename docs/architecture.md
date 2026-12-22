@@ -109,7 +109,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 | `src/render/scene/ideas/<idea>.js` | What the board shows for it: a `BoardIdea` with `name`, `uses(level)`, and as far as needed `props(level, preset)` for things of its own, `dress(picture, state)` to change figures, `turn(turn, timeline)` for its own moments. B1 writes the exact form here |
 | `src/render/figures/<idea>.js` | A new figure, when it has one |
 | `src/ui/play/ideas/<idea>.js` | Pip's words and help: a `CoachIdea`, the form of Fireflies |
-| `src/audio/ideas/<idea>.js` | Its sounds |
+| `src/audio/ideas/<idea>.js` | Its sounds: an object with each sound by name, in the form written at the top of `audio/sounds/board.js` (recipe, loudness target, limits). `audio/ideas/index.js` lists it |
 | `tools/levels/ideas/<idea>.js` | How the finder puts it on a board, and how the check plays without it |
 
 The hooks were laid beside the tested sketch rules of all nine ideas. This is how each fits:
