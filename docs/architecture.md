@@ -109,7 +109,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 
 ### An animal
 
-A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. A kind is `{ long, sounds, back, shape(detail), moves(at, floor) }`:
+A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). A kind is `{ long, sounds, back, shape(detail), moves(at, floor) }`:
 
 | | |
 | --- | --- |
@@ -125,6 +125,8 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 - **`at` is the middle of a porthole of radius 1, on the glass** (`DEPTH.glass` of `places/anchors.js`): nothing goes further back. `floor` is the sand, or the stone it sits on. `sit` rests on `floor` under `at`; `swim` goes round `at`, within about 3 sideways and 2.5 up and down. To make one small, make it at `[0, 0, 0]` and scale a group around it.
 - **On a board with a sea** call `soakAnimal(animal)`: it has a material of its own, which `soak` does not know.
 - **Turning takes time.** Follow the way a route goes with `lag`, or a place where it doubles back makes the body flip.
+- **While it is flat, turn it only in the plane of the glass** (`rotation.z`). A turn round the upright puts one side through the glass.
+- **A long body never heads straight for the viewer:** there it has no side, and its shape flips. Let its way come forward and aside together.
 - **The ink line of the figures** keeps above the ground for whoever stands on it. `rig.js` rests the ink far below 0, or everything below the porthole would be drawn up to its middle.
 - **Test every moment.** `tests/render/animals/animals.test.js` moves every vertex through the whole way out from six portholes: nothing through the glass or the sand or out of view, and nothing jumps.
 - **Look at it** on `tools/animals.html`.

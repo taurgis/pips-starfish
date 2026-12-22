@@ -198,6 +198,7 @@ export const jellyfish = {
     }
     yield;
     const face = eyes(detail, 0.17, 0, 0, 0.11, 0.015);
+    yield;
     const front = (a, b, inset = 0) => surfaceZ({ c: [0, 0, 0], r: SIZE }, a, b, inset);
     // Its four rings, the mark of a moon jelly.
     const clover = [[-0.19, 0.3], [-0.065, 0.39], [0.065, 0.39], [0.19, 0.3]].map(([a, b]) => ring({
@@ -208,12 +209,14 @@ export const jellyfish = {
       const angle = (k / 11) * Math.PI * 2;
       return ball(detail, [Math.sin(angle) * 0.56, -0.13, Math.cos(angle) * 0.4], [0.1, 0.085, 0.08], '#d99ae9', { size: 'small' });
     });
+    yield;
+    const top = blob({ c: [0, 0, 0], r: SIZE, seg: detail.big, shape: dome }, soft(BELL), 0);
     return {
       parts: [
         {
           name: 'bell',
           at: [0, 0, 0],
-          shapes: [blob({ c: [0, 0, 0], r: SIZE, seg: detail.big, shape: dome }, soft(BELL), 0), ...scallops],
+          shapes: [top, ...scallops],
           details: [
             ...clover,
             ...both((s) => ball(detail, [0.33 * s, -0.04, front(0.33, -0.04)], [0.065, 0.042, 0.025], '#ff86b8', { size: 'small' })),

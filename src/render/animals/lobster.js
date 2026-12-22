@@ -170,7 +170,7 @@ function moves(at, floor) {
   return (bone, moment) => does[moment.what](bone, moment);
 }
 
-function arm(detail, s) {
+function clawArm(detail, s) {
   return [
     {
       name: claw(s),
@@ -192,7 +192,7 @@ function arm(detail, s) {
   ];
 }
 
-function leg(detail, s, k) {
+function walkingLeg(detail, s, k) {
   return {
     name: legName(s, k),
     in: 'all',
@@ -205,7 +205,7 @@ function leg(detail, s, k) {
 }
 
 /** A feeler in three lengths, each on the end of the one before. */
-function feelers(detail, s) {
+function feelerParts(detail, s) {
   return [0, 1, 2].map((k) => ({
     name: feeler(s, k),
     in: k === 0 ? 'head' : feeler(s, k - 1),
@@ -224,17 +224,22 @@ export const lobster = {
     [FLICKS[0], 'push'], [FLICKS[1], 'push'], [LONG - 0.25, 'step'],
   ],
   *shape(detail) {
-    const arms = SIDES.flatMap((s) => arm(detail, s));
+    const arms = SIDES.flatMap((s) => clawArm(detail, s));
     yield;
-    const limbs = SIDES.flatMap((s) => LEGS.map((k) => leg(detail, s, k)));
+    const limbs = SIDES.flatMap((s) => LEGS.map((k) => walkingLeg(detail, s, k)));
+    yield;
+    const antennae = SIDES.flatMap((s) => feelerParts(detail, s));
     yield;
     const face = eyes(detail, 0.13, 0, 0, 0.11, 0.01);
+    yield;
     const segment = (k) => ({
       name: `tail${k}`,
       in: k === 0 ? 'all' : `tail${k - 1}`,
       at: k === 0 ? [0, 0, -0.27] : [0, 0, -0.23],
       shapes: [form(detail, [0, 0, -0.12], [0.24 - k * 0.035, 0.19 - k * 0.03, 0.17], k % 2 ? darker(BLUE, 0.9) : BLUE)],
     });
+    const tails = [segment(0), segment(1), segment(2)];
+    yield;
     return {
       parts: [
         { name: 'all', at: [0, 0, 0] },
@@ -253,12 +258,10 @@ export const lobster = {
           ],
         },
         { name: 'eyes', in: 'head', at: [0, 0.34, 0.17], shapes: face.shapes, details: face.details },
-        ...SIDES.flatMap((s) => feelers(detail, s)),
+        ...antennae,
         ...arms,
         ...limbs,
-        segment(0),
-        segment(1),
-        segment(2),
+        ...tails,
         {
           name: 'fan',
           in: 'tail2',

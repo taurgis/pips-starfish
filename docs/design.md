@@ -147,6 +147,8 @@ At ebb each place shows its other face: wet sand, pools, the moon in a pale sky.
 
 The first four are made and approved in movement. The others are our proposal. Levels of a place show its own animals, and now and then one from before.
 
+Made, and not yet judged by the owner: moray eel, lobster, jellyfish and anglerfish. The moray and the anglerfish are friendly ones, with big eyes, a smile and no teeth.
+
 - **At ebb the water comes back first,** so that the animal can swim.
 - **It takes at most five seconds. A tap ends it,** and the card is there.
 - **Calm:** the water is there and the animal is out, without the way there. It only sways a little.
