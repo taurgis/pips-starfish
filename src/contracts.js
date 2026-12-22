@@ -158,11 +158,11 @@
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
  * level to level. `front` gives what belongs to one level: the holes and the porthole in the wall.
- * `sea` says how its water looks. `steps` does ahead what `build` needs, in small pieces.
+ * `sea`: how its water looks (`sky`, `far`: upper sky and far land). `steps`: `build`, in pieces.
  */
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(level: Level, preset: QualityPreset): any,
- *              sea: { deep: number, shallow: number, air: number, tides: boolean },
+ *              sea: { deep: number, shallow: number, air: number, tides: boolean, sky?: number, far?: number },
  *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
 
 /** The water of every place (`render/sea/index.js`): `createSea(preset)`. `set` puts the waterline at
