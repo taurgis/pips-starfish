@@ -254,10 +254,10 @@
  *  `showPip`: Pip in the colours of `place`, with up to three animals that live in the pool. `showPool`:
  *  all of them, sitting at ebb and swimming at flood. `at`: the animal or treasure under a finger.
  *  `update` makes what a screen needs, one small step at a time, before anything moves; `settled`
- *  says that everything has come in. */
+ *  says that everything has come in. `setQuality`: the quality chosen in the settings. */
 /** @typedef {{ showPip(place: PlaceName, animals?: AnimalName[]): void,
  *              showPool(pool: { animals: AnimalName[], treasures: string[], sea: 'flood'|'ebb' }): void,
- *              at(x: number, y: number): string | null, dance(key?: string): void,
+ *              at(x: number, y: number): string | null, dance(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
  *              setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
 
@@ -314,7 +314,8 @@
  *  `onSettled`: the figures of the start screen have all come in, so heavy work may start. */
 /** @typedef {{
  *   getState(): { solved: number[], feats: string[], newest: Earned|null, muted: boolean,
- *                 soundChosen: boolean, updateReady: boolean, levels: Pick<Level, 'id'|'place'|'dots'>[] },
+ *                 soundChosen: boolean, updateReady: boolean, levels: Pick<Level, 'id'|'place'|'dots'>[],
+ *                 quality?: 'auto'|QualityPreset },
  *   onPlay(levelId: number): void, onSettings(): void, onLanguage(): void, onSound(muted: boolean): void,
  *   onUpdate(): void, onSfx(name: SoundName): void, onReadAloud(text: string): void, canReadAloud(): boolean,
  *   onLayer(kind: string, onBack: () => void): () => void, createStage(canvas: HTMLCanvasElement): StageView,
