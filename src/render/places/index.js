@@ -4,6 +4,8 @@
  * `PLACES`. The tests then hold it to the budgets.
  */
 
+import deep from './deep.js';
+import grotto from './grotto.js';
 import harbour from './harbour.js';
 import ice from './ice.js';
 import kelp from './kelp.js';
@@ -19,16 +21,12 @@ export { freeScenery } from './kit.js';
 const PLACES = { reef };
 PLACES.wreck = wreck;
 PLACES.kelp = kelp;
+PLACES.grotto = grotto;
+PLACES.deep = deep;
 PLACES.ice = ice;
 PLACES.harbour = harbour;
 
-/** Places that are not built yet look like the reef, under a sea of their own. */
-const WAITING = {
-  grotto: { deep: 0x1c2752, shallow: 0x3c5a93, air: 0xd9cfae, tides: true },
-  deep: { deep: 0x0b1430, shallow: 0x1c3160, air: 0x1c3160, tides: false },
-};
-
-/** @param {PlaceName} name @returns {Place} */
+/** A name without a place of its own looks like the reef. @param {PlaceName} name @returns {Place} */
 export function placeFor(name) {
-  return PLACES[name] ?? { ...reef, name, sea: WAITING[name] ?? reef.sea };
+  return PLACES[name] ?? { ...reef, name };
 }
