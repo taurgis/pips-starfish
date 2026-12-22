@@ -276,7 +276,7 @@ The page is built like that of Wind-Ups, from what the build really does. It nee
 | When | What |
 | --- | --- |
 | Now | Switch on GitHub Pages: [Settings, Pages](https://github.com/taurgis/pips-starfish/settings/pages), Source: **GitHub Actions**. Then [Settings, Environments](https://github.com/taurgis/pips-starfish/settings/environments), `github-pages`, Deployment branches: add `develop`, because GitHub normally allows only the default branch. If `github-pages` is not in the list yet, it appears after the first deploy |
-| After A2 | Listen to the effects. The music has been approved |
+| After A2 | Done on 2026-12-22: the effects are approved, as is the music |
 | After D1 | Play levels 1 to 10 on a real phone or tablet, then the child test |
 | During BR | Choose the icon |
 | After Z1 | X1: the privacy page, and only then, if wanted, an address for crash reports as repository variable `VITE_SENTRY_DSN`. Then when `main` takes over |
