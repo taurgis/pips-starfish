@@ -44,10 +44,11 @@ export function createFriend() {
       clear();
       porthole = level.window;
       const [x, y, r] = porthole;
-      // Made for a porthole of radius 1 at the origin; the group puts it at this one.
-      object.position.set(x, y, DEPTH.glass);
+      // Made for a porthole of radius 1, and told where on the board it is, so that its way out
+      // stays on the screen. The group only scales that to this porthole.
+      object.position.set(0, 0, DEPTH.glass);
       object.scale.set(r, r, 1);
-      animal = soakAnimal(createAnimal(level.animal, { preset, at: [0, 0, 0], floor: (FLOOR - y) / r }));
+      animal = soakAnimal(createAnimal(level.animal, { preset, at: [x / r, y / r, 0], floor: FLOOR / r }));
       object.add(animal.object);
       animal.pose('wait', 0, false);
     },

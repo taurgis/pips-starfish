@@ -3,6 +3,8 @@
  * and the shader programs that draw them, so that no tap has to wait for them.
  */
 
+import { pipSteps } from '../pip/Pip.js';
+
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Place} Place */
 
@@ -19,9 +21,17 @@ export function compiler(engine, { safely }) {
     object.traverse((node) => {
       if (node.material && !meshes.has(node.material)) meshes.set(node.material, node);
     });
-    return [...meshes.values()].map((mesh) => () => safely('compile', () => renderer.compile(mesh, engine.camera, engine.scene)));
+    return [...meshes.values()].map((mesh) => () => safely('compile', () => {
+      // Ask for its uniforms too: that waits for the program to be linked, here and not in a frame.
+      for (const material of renderer.compile(mesh, engine.camera, engine.scene)) {
+        /** @type {any} */ (renderer.properties.get(material)).currentProgram?.getUniforms();
+      }
+    }));
   };
 }
+
+/** Room for the programs of Pip, the sea and the effects: one a step. */
+const PROGRAMS = 10;
 
 /**
  * The first level: everything it needs and nothing shown (contracts.js, `Board.prepare`).
@@ -35,7 +45,15 @@ export function* prepareSteps({ host, scenery, cast, friend, compile, extras }, 
   yield* cast.steps(level, compile);
   yield* friend.steps(level.animal, preset);
   // Read only now: the sea may be another one by the time this step runs.
-  yield () => extras().flatMap(compile).forEach((step) => step());
+  const rest = () => [host.object, ...extras()].filter(Boolean).flatMap(compile);
+  /** @type {(() => void)[]|null} */
+  let programs = null;
+  for (let i = 0; i < PROGRAMS; i += 1) {
+    yield () => {
+      programs ??= rest();
+      programs.shift()?.();
+    };
+  }
 }
 
 /**
@@ -44,7 +62,9 @@ export function* prepareSteps({ host, scenery, cast, friend, compile, extras }, 
  * @param {Place} place @param {Level|undefined} level @param {string} preset
  * @yields {() => unknown}
  */
-export function* aheadSteps({ scenery, cast, friend }, place, level, preset) {
+export function* aheadSteps({ scenery, cast, friend, made }, place, level, preset) {
+  // The quality went down or up in this level: Pip too is made again at the next one.
+  if (preset !== made) yield* pipSteps(/** @type {any} */ (preset));
   yield* scenery.steps(place, level, preset);
   if (!level) return;
   yield* cast.pieces.ahead(level.pieces);

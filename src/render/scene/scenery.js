@@ -8,6 +8,8 @@ import { freeScenery } from '../places/index.js';
 /** @typedef {import('../../contracts.js').Place} Place */
 /** @typedef {import('../../contracts.js').Level} Level */
 
+const FRONTS = 3;
+
 /**
  * @param {any} root what the place is added to
  * @param {(object: any) => (() => void)[]} compile steps that make the shader programs of `object`
@@ -19,10 +21,29 @@ export function createScenery(root, compile) {
   let next = null;
   /** @type {any} */
   let front = null;
-  /** @type {{ level: Level, preset: string, object: any }|null} */
-  let nextFront = null;
+  /** The holes and portholes made ahead: the next level may be one of two. */
+  /** @type {{ level: Level, preset: string, object: any }[]} */
+  const fronts = [];
 
   const matches = (made, place, preset) => made?.name === place.name && made.preset === preset;
+
+  /**
+   * The shader programs of an object that a step before makes, one a step.
+   * @param {() => any} made
+   * @yields {() => void}
+   */
+  function* programs(made) {
+    /** @type {(() => void)[]|null} */
+    let left = null;
+    for (let i = 0; i < 6; i += 1) {
+      yield () => {
+        const object = made();
+        if (!object) return;
+        left ??= compile(object);
+        left.shift()?.();
+      };
+    }
+  }
 
   function build(place, preset) {
     return { name: place.name, preset, object: place.build(preset) };
@@ -33,9 +54,12 @@ export function createScenery(root, compile) {
     next = null;
   }
 
-  function dropNextFront() {
-    if (nextFront) freeScenery(nextFront.object);
-    nextFront = null;
+  const made = (/** @type {Level} */ level, /** @type {string} */ preset) => fronts.findIndex(
+    (one) => one.level === level && one.preset === preset,
+  );
+
+  function dropFronts() {
+    for (const one of fronts.splice(0)) freeScenery(one.object);
   }
 
   function dropFront() {
@@ -57,10 +81,8 @@ export function createScenery(root, compile) {
         root.add(here.object);
       }
       dropFront();
-      if (nextFront?.level === level && nextFront.preset === preset) {
-        front = nextFront.object;
-        nextFront = null;
-      } else front = place.front(level, /** @type {any} */ (preset));
+      const at = made(level, preset);
+      front = at < 0 ? place.front(level, /** @type {any} */ (preset)) : fronts.splice(at, 1)[0].object;
       root.add(front);
     },
     /**
@@ -72,19 +94,20 @@ export function createScenery(root, compile) {
         dropNext();
         yield* place.steps?.(/** @type {any} */ (preset)) ?? [];
         yield () => { if (!matches(next, place, preset)) next = build(place, preset); };
-        yield () => next && compile(next.object).forEach((step) => step());
+        yield* programs(() => next?.object);
       }
-      if (level && !(nextFront?.level === level && nextFront.preset === preset)) {
+      if (level && made(level, preset) < 0) {
         yield () => {
-          dropNextFront();
-          nextFront = { level, preset, object: place.front(level, /** @type {any} */ (preset)) };
+          if (made(level, preset) >= 0) return;
+          if (fronts.length >= FRONTS) freeScenery(fronts.shift().object);
+          fronts.push({ level, preset, object: place.front(level, /** @type {any} */ (preset)) });
         };
       }
     },
     dispose() {
       dropFront();
       dropNext();
-      dropNextFront();
+      dropFronts();
       if (here) freeScenery(here.object);
       here = null;
     },

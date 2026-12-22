@@ -10,7 +10,7 @@ import { soak } from '../sea/index.js';
 import { clamp01 } from './motion.js';
 
 /** Left of the wall, clear of the lowest holes: the button for help lies over him. */
-export const PIP_AT = Object.freeze(/** @type {[number, number, number]} */ ([-2.6, FLOOR, PIP_SPOT[2]]));
+export const PIP_AT = Object.freeze(/** @type {[number, number, number]} */ ([-2.5, FLOOR, PIP_SPOT[2]]));
 /** His middle above the sand, for the finger and the button. */
 export const PIP_MIDDLE = 0.55;
 const SIZE = 0.55;

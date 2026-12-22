@@ -100,9 +100,15 @@ export function createCast(root, preset) {
       yield () => soak(stars.group);
       yield () => marks.prepare();
       yield* pieces.ahead(next.pieces);
-      // Read only now, when the steps before have run.
-      yield () => compile(stars.group).forEach((step) => step());
-      yield () => compile(marks.group).forEach((step) => step());
+      // Read only now, when the steps before have run: one program a step.
+      /** @type {(() => void)[]|null} */
+      let programs = null;
+      for (let i = 0; i < 6; i += 1) {
+        yield () => {
+          programs ??= [stars.group, pieces.group, marks.group].flatMap(compile);
+          programs.shift()?.();
+        };
+      }
     },
     dispose() {
       pieces.dispose();

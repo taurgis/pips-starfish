@@ -21,6 +21,21 @@ import { createScenery } from './scenery.js';
 const BREATH_S = 0.9;
 
 /**
+ * The first drawing of a skinned figure measures it bone by bone, which takes long on an old iPad.
+ * All of them are always in view, so the size of the shape at rest does: it only orders the drawing.
+ * @param {any} root
+ */
+function measured(root) {
+  root.traverse((/** @type {any} */ node) => {
+    if (!node.isSkinnedMesh) return;
+    node.frustumCulled = false;
+    if (node.boundingSphere) return;
+    if (!node.geometry.boundingSphere) node.geometry.computeBoundingSphere();
+    node.boundingSphere = node.geometry.boundingSphere.clone();
+  });
+}
+
+/**
  * @param {import('../../contracts.js').Engine} engine @param {any} root
  * @param {ReturnType<typeof import('./guard.js').createGuard>} guard
  */
@@ -52,6 +67,7 @@ export function createModels(engine, root, guard) {
     safely('friend', () => friend.load(level, preset));
     safely('host', () => host.ready(preset));
     props.load(level, preset);
+    safely('measure', () => measured(root));
   }
 
   /** The quality may have changed: what was made in another one is made again. */
@@ -93,7 +109,8 @@ export function createModels(engine, root, guard) {
       { host, scenery, cast, friend, compile, extras: () => [sea.object, effects.object] }, next, where_, preset,
     ),
     /** @param {Place} where_ @param {Level} [next] */
-    ahead: (where_, next) => aheadSteps({ scenery, cast, friend }, where_, next, preset),
+    // At the quality of the engine: that is the one the next level is loaded in.
+    ahead: (where_, next) => aheadSteps({ scenery, cast, friend, made: preset }, where_, next, engine.preset),
     /**
      * Wood that is under water gives off a small bubble now and then.
      * @param {number} dt @param {State} state

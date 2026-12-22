@@ -4,7 +4,7 @@
  */
 
 import { smooth } from './motion.js';
-import { paint, stir } from './picture.js';
+import { middleOf, paint, stir } from './picture.js';
 import { RISE_S } from './friend.js';
 
 /** @typedef {import('./picture.js').Picture} Picture */
@@ -27,10 +27,17 @@ export function createFrame(now, { picture, guard, glide, fingers, leaving, prop
   /** What moves and is watched, or null. @type {import('../../contracts.js').Point | null} */
   let watched = null;
 
-  /** Everyone looks at the starfish that is up, at what moves, or at the animal. */
+  /** Where help points, or null. @returns {[number, number] | null} */
+  function hinted() {
+    if (picture.halo) return [picture.halo.x, picture.halo.y];
+    if (picture.glow === null) return null;
+    return middleOf(now.level, picture.glow, picture.pieces[picture.glow].pose);
+  }
+
+  /** Everyone looks at the starfish that is up, at what moves, at the animal, or at the hint. */
   function attend() {
     const held = fingers.held;
-    const at = held ? /** @type {[number, number]} */ ([held.x, held.y]) : friend.spot ?? watched;
+    const at = held ? /** @type {[number, number]} */ ([held.x, held.y]) : friend.spot ?? watched ?? hinted();
     for (let i = 0; i < picture.stars.length; i += 1) {
       const star = picture.stars[i];
       if (star.asleep || held?.star === i || !at) continue;
