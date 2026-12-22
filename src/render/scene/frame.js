@@ -1,0 +1,65 @@
+/**
+ * @file The picture of one frame: the state is painted, what moves is laid over it in a fixed order,
+ * and everyone looks at what happens.
+ */
+
+import { smooth } from './motion.js';
+import { paint, stir } from './picture.js';
+import { RISE_S } from './friend.js';
+
+/** @typedef {import('./picture.js').Picture} Picture */
+
+/**
+ * What the board is doing now, in one object that the board and this file share.
+ * @typedef {{ level: import('../../contracts.js').Level | null, shown: import('../../contracts.js').State | null,
+ *             turning: ReturnType<typeof import('./turning.js').createTurning> | null,
+ *             rise: { from: number, to: number, t: number } | null,
+ *             hanging: (import('../../contracts.js').Point | null)[], calmed: number, calm: boolean,
+ *             clock: number, flash: [number, number] | null }} Now
+ */
+
+/**
+ * @param {Now} now
+ * @param {Object} parts
+ */
+export function createFrame(now, { picture, guard, glide, fingers, leaving, props, help, teach, targets, fit, friend, host, cast, sea }) {
+  const { safely } = guard;
+  /** What moves and is watched, or null. @type {import('../../contracts.js').Point | null} */
+  let watched = null;
+
+  /** Everyone looks at the starfish that is up, at what moves, or at the animal. */
+  function attend() {
+    const held = fingers.held;
+    const at = held ? /** @type {[number, number]} */ ([held.x, held.y]) : friend.spot ?? watched;
+    for (let i = 0; i < picture.stars.length; i += 1) {
+      const star = picture.stars[i];
+      if (star.asleep || held?.star === i || !at) continue;
+      // Not at herself.
+      if (Math.hypot(star.x - at[0], star.y - at[1]) > 0.3) star.look = at;
+    }
+    safely('host', () => {
+      host.water(picture.sea);
+      host.look(at);
+    });
+  }
+
+  return function compose() {
+    const { level, shown, turning, rise, calm } = now;
+    if (!level || !shown) return;
+    paint(level, shown, picture);
+    watched = null;
+    if (turning) safely('turning', () => { watched = turning.apply(picture); });
+    else if (!calm) stir(level, shown, now.hanging, now.clock, smooth(now.calmed), picture);
+    glide.apply(picture, fit.top + 0.25);
+    if (rise) picture.sea = rise.from + (rise.to - rise.from) * smooth(rise.t / RISE_S);
+    fingers.apply(picture, now.clock, calm);
+    leaving.apply(picture);
+    props.dress(picture, shown);
+    safely('help', () => help.apply(level, picture, fit.aspect));
+    safely('teach', () => teach.apply(picture, targets.spot));
+    if (now.flash) picture.halo = { x: now.flash[0], y: now.flash[1] };
+    attend();
+    cast.write(picture);
+    sea().set(picture.sea);
+  };
+}

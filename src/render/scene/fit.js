@@ -1,57 +1,97 @@
 /**
- * @file Stand-in camera fit: it looks straight at the board, with the room of the
- * buttons kept free, and turns a finger into a point of the board and back.
+ * @file The camera: it looks straight at the board and keeps the room of the buttons free. When
+ * that room changes, as when a card comes up, it glides there. It turns a finger into a point of the
+ * board and back.
  */
 
-/** The part of the world that has to be in view: the holes, Pip and the sand. */
-const VIEW = { left: -2.9, right: 2.9, bottom: -4.5, top: 3.3 };
+/** The part of the world that has to be in view: the holes, Pip, the animal's way and the sand. */
+export const VIEW = Object.freeze({ left: -3.05, right: 3.05, bottom: -4.45, top: 3.5 });
+/** How fast the camera closes in on where it should be, a second. */
+const GLIDE = 9;
 
 /** @param {import('../../contracts.js').Engine} engine */
 export function createFit(engine) {
   const { camera, canvas } = engine;
   let insets = { top: 0, right: 0, bottom: 0, left: 0 };
-  /** CSS pixels for one world unit, at the board. */
-  let scale = 1;
+  /** Where the camera should be: the middle of the picture, and CSS pixels for one unit. */
+  const goal = { x: 0, y: 0, scale: 1 };
+  const now = { x: 0, y: 0, scale: 1 };
   let fitted = '';
+  let moving = false;
 
-  function place() {
+  function aim() {
     const { width, height } = engine;
     const roomX = Math.max(1, width - insets.left - insets.right);
     const roomY = Math.max(1, height - insets.top - insets.bottom);
-    scale = Math.min(roomX / (VIEW.right - VIEW.left), roomY / (VIEW.top - VIEW.bottom));
-    const distance = height / scale / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    const x = (VIEW.left + VIEW.right) / 2 - (insets.left - insets.right) / 2 / scale;
-    const y = (VIEW.top + VIEW.bottom) / 2 + (insets.top - insets.bottom) / 2 / scale;
-    camera.position.set(x, y, distance);
-    camera.lookAt(x, y, 0);
-    fitted = `${width}x${height}`;
+    goal.scale = Math.min(roomX / (VIEW.right - VIEW.left), roomY / (VIEW.top - VIEW.bottom));
+    goal.x = (VIEW.left + VIEW.right) / 2 - (insets.left - insets.right) / 2 / goal.scale;
+    goal.y = (VIEW.top + VIEW.bottom) / 2 + (insets.top - insets.bottom) / 2 / goal.scale;
   }
 
+  function write() {
+    const distance = engine.height / now.scale / (2 * Math.tan((camera.fov * Math.PI) / 360));
+    camera.position.set(now.x, now.y, distance);
+    camera.lookAt(now.x, now.y, 0);
+  }
+
+  function snap() {
+    aim();
+    Object.assign(now, goal);
+    moving = false;
+    write();
+    fitted = `${engine.width}x${engine.height}`;
+  }
+
+  const box = () => canvas.getBoundingClientRect();
+
   return {
-    get scale() { return scale; },
+    /** CSS pixels for one world unit, at the board. */
+    get scale() { return goal.scale; },
+    /** The upper edge of the picture, in world units. */
+    get top() { return goal.y + engine.height / 2 / goal.scale; },
+    get aspect() { return engine.width / Math.max(1, engine.height); },
+    get moving() { return moving; },
+    snap,
     /** @param {import('../../contracts.js').Insets} next */
     setInsets(next) {
-      insets = next;
-      place();
+      if (next.top === insets.top && next.right === insets.right && next.bottom === insets.bottom && next.left === insets.left) return;
+      insets = { ...next };
+      aim();
+      if (fitted) moving = true;
+      else snap();
     },
-    /** Fit again after a resize. */
+    /** Fit again after a resize, at once. */
     check() {
-      if (fitted !== `${engine.width}x${engine.height}`) place();
+      if (fitted !== `${engine.width}x${engine.height}`) snap();
     },
-    /** @returns {[number, number]} */
+    /** @param {number} dt */
+    update(dt) {
+      if (!moving) return;
+      const k = 1 - Math.exp(-GLIDE * dt);
+      now.x += (goal.x - now.x) * k;
+      now.y += (goal.y - now.y) * k;
+      now.scale += (goal.scale - now.scale) * k;
+      if (Math.abs(goal.scale - now.scale) < 0.05 && Math.abs(goal.y - now.y) < 0.005 && Math.abs(goal.x - now.x) < 0.005) {
+        Object.assign(now, goal);
+        moving = false;
+      }
+      write();
+    },
+    /** A finger on the glass as a point of the board, as it is seen now. @returns {[number, number]} */
     toBoard(x, y) {
-      const box = canvas.getBoundingClientRect();
+      const rect = box();
       return [
-        camera.position.x + (x - box.left - engine.width / 2) / scale,
-        camera.position.y - (y - box.top - engine.height / 2) / scale,
+        now.x + (x - rect.left - engine.width / 2) / now.scale,
+        now.y - (y - rect.top - engine.height / 2) / now.scale,
       ];
     },
-    /** @returns {import('../../contracts.js').ScreenPoint} */
+    /** Where a point of the board is on the screen, once the camera has arrived.
+     * @returns {import('../../contracts.js').ScreenPoint} */
     toScreen(x, y) {
-      const box = canvas.getBoundingClientRect();
+      const rect = box();
       return {
-        x: box.left + engine.width / 2 + (x - camera.position.x) * scale,
-        y: box.top + engine.height / 2 - (y - camera.position.y) * scale,
+        x: rect.left + engine.width / 2 + (x - goal.x) * goal.scale,
+        y: rect.top + engine.height / 2 - (y - goal.y) * goal.scale,
       };
     },
   };

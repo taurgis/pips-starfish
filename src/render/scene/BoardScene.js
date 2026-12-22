@@ -1,329 +1,397 @@
 /**
- * @file Stand-in board until package B1: boxes and discs, moved in straight
- * lines. It keeps the calls of `Board` in contracts.js, so that the game around
- * it is already the real one.
+ * @file The board (contracts.js, `Board`). It only connects its parts: each frame the picture of the
+ * state is painted, what moves is laid over it, and the figures are set from it
+ * (docs/architecture.md, "The board"). The rules are ahead of the picture, so ending a movement early
+ * is only dropping what lies over it.
  */
 
 import { Group } from 'three';
-import { createAnimal } from '../animals/index.js';
-import { createPip } from '../pip/Pip.js';
-import { freeScenery } from '../places/index.js';
-import { createSea } from '../sea/index.js';
-import { createFit } from './fit.js';
-import { freeShapes, pieceShape, ringShape, starShape } from './shapes.js';
-import { createTween } from './tween.js';
+import { TIDE } from '../sea/index.js';
+import { createFingers } from './fingers.js';
+import { createFit, VIEW } from './fit.js';
+import { createFrame } from './frame.js';
+import { RISE_S } from './friend.js';
+import { createGlide, ARRIVE_S } from './glide.js';
+import { createGuard } from './guard.js';
+import { createHelp } from './help.js';
+import { createLeaving } from './leaving.js';
+import { createModels } from './models.js';
+import { createPicture, freeHanging, middleOf, seaHeight } from './picture.js';
+import { createTargets } from './targets.js';
+import { createTeach } from './teach.js';
+import { createTurning, tideRange } from './turning.js';
+import { createWaiting } from './waiting.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').State} State */
 /** @typedef {import('../../contracts.js').Turn} Turn */
 /** @typedef {import('../../contracts.js').Target} Target */
+/** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
+/** @typedef {(cue: import('../../contracts.js').Cue, detail?: import('../../contracts.js').CueDetail) => void} OnCue */
 
-const TURN_S = 0.6;
-const CALM_S = 0.25;
-/** The waterline above everything, and below the sand. */
-const HIGH = 5;
-const LOW = -5;
-const FLOOR = -4;
-const PIP_AT = [-2.45, FLOOR, 0.8];
-/** How near a finger has to be, in CSS pixels, and never less than half a step. */
-const REACH = 30;
-const AWAY = { up: [0, 9], down: [0, -9], left: [-8, 0], right: [8, 0] };
+/** Seconds the end of a finished part takes. */
+const REST_S = 1.2;
 
-/** @param {import('../../contracts.js').Engine} engine @returns {import('../../contracts.js').Board} */
+/**
+ * @param {import('../../contracts.js').Engine} engine
+ */
 export function createBoard(engine) {
-  const fit = createFit(engine);
   const root = new Group();
-  const level3d = new Group();
-  const tween = createTween();
-  const sea = createSea(engine.preset);
-  const pip = createPip({ preset: engine.preset });
-  pip.group.position.set(PIP_AT[0], PIP_AT[1], PIP_AT[2]);
-  pip.group.scale.setScalar(0.6);
-  root.add(level3d, sea.object, pip.group);
   engine.scene.add(root);
 
-  /** @type {Level|null} */
-  let level = null;
-  /** @type {State|null} */
-  let state = null;
-  /** @type {import('../../contracts.js').Place|null} */
-  let place = null;
-  let scenery = null;
-  let stars = [];
-  let pieces = [];
-  let rings = [];
-  let hand = null;
-  /** @type {import('../../contracts.js').Animal|null} */
-  let animal = null;
-  let lifted = null;
-  let calm = false;
+  /** @type {import('./frame.js').Now} */
+  const now = {
+    level: null, shown: null, turning: null, rise: null, hanging: [], calmed: 0, calm: false, clock: 0, flash: null,
+  };
   let stirring = 0;
+  let resting = 0;
+  /** What is heard of the turn that plays. @type {OnCue} */
+  let heard = () => {};
+  const turned = createWaiting();
+  const arrived = createWaiting();
+  const rested = createWaiting();
 
-  const holeAt = (hole) => level.holes[hole];
-  const seaHeight = (sea_) => (sea_ === 'flood' ? HIGH : LOW);
-  const background = (sea_) => engine.setBackground(sea_ === 'flood' ? place.sea.deep : place.sea.air);
+  const guard = createGuard();
+  const { safely } = guard;
+  /** @type {OnCue} */
+  const cue = (name, detail) => { safely('sound', () => heard(name, detail)); };
 
-  /** Everything where this state says it is. @param {State} next */
-  function show(next) {
-    tween.stop();
-    state = next;
-    lifted = null;
-    next.stars.forEach((hole, i) => {
-      const [x, y] = holeAt(hole);
-      stars[i].position.set(x, y, 0.5);
-      stars[i].scale.setScalar(1);
-      stars[i].userData.sleep(next.asleep.includes(hole));
-    });
-    next.pieces.forEach((pose, i) => {
-      pieces[i].visible = Boolean(pose);
-      if (!pose) return;
-      pieces[i].position.set(pose[1], pose[2], 0.08 * i);
-      pieces[i].rotation.z = pose[0];
-    });
-    rings.forEach((ring) => { ring.visible = false; });
-    hand.visible = false;
-    sea.set(seaHeight(next.sea));
-    background(next.sea);
-    pip.wet(next.sea === 'flood' ? 1 : 0);
-    stir(0.1);
-  }
+  const fit = createFit(engine);
+  const models = createModels(engine, root, guard);
+  const { cast, friend, host, effects, props } = models;
 
-  function clear() {
-    animal?.dispose();
-    animal = null;
-    freeShapes(level3d);
-    level3d.clear();
-  }
-
-  function load(next, loaded, where) {
-    tween.stop();
-    clear();
-    level = next;
-    if (place?.name !== where.name) {
-      if (scenery) {
-        root.remove(scenery);
-        freeScenery(scenery);
-      }
-      scenery = where.build(engine.preset);
-      root.add(scenery);
-    }
-    place = where;
-    sea.look(where);
-    const [wx, wy] = next.window;
-    animal = createAnimal(next.animal, { preset: engine.preset, at: [wx, wy, -0.1], floor: FLOOR });
-    animal.pose('wait', 0, calm);
-    stars = loaded.stars.map((_, i) => starShape(i));
-    pieces = next.pieces.map(pieceShape);
-    rings = next.holes.map(([x, y]) => {
-      const ring = ringShape();
-      ring.position.set(x, y, 0.45);
-      return ring;
-    });
-    hand = ringShape();
-    hand.position.z = 0.7;
-    level3d.add(where.front(next, engine.preset), animal.object, ...pieces, ...stars, ...rings, hand);
-    show(loaded);
-  }
-
-  /** @param {Turn} turn @param {(cue: import('../../contracts.js').Cue, detail?: import('../../contracts.js').CueDetail) => void} [onCue] */
-  function play(turn, onCue = (_cue, _detail) => {}) {
-    const { before, state: after, move } = turn;
-    show(before);
-    const kind = (i) => level.pieces[i].kind;
-    if ('moon' in move) onCue(after.sea === 'ebb' ? 'ebb' : 'flood');
-    else if ('pop' in move) onCue('pop', { piece: move.pop });
-    else onCue('land', { hole: move.to });
-    for (const { piece } of turn.swings) onCue('swing', { kind: kind(piece), piece });
-    return tween.run(calm ? CALM_S : TURN_S, (k) => {
-      after.stars.forEach((hole, i) => {
-        const [fx, fy] = holeAt(before.stars[i]);
-        const [x, y] = holeAt(hole);
-        stars[i].position.set(fx + (x - fx) * k, fy + (y - fy) * k, 0.5);
-      });
-      for (const { piece, about, by } of turn.swings) {
-        const [ax, ay] = holeAt(about);
-        const [angle, x, y] = before.pieces[piece];
-        const turned = by * k;
-        const dx = x - ax;
-        const dy = y - ay;
-        pieces[piece].position.set(ax + dx * Math.cos(turned) - dy * Math.sin(turned), ay + dx * Math.sin(turned) + dy * Math.cos(turned), 0.08 * piece);
-        pieces[piece].rotation.z = angle + turned;
-      }
-      for (const { piece, to } of turn.freed) {
-        const [, x, y] = before.pieces[piece];
-        pieces[piece].position.set(x + AWAY[to][0] * k * k, y + AWAY[to][1] * k * k, 1);
-      }
-      const from = seaHeight(before.sea);
-      sea.set(from + (seaHeight(after.sea) - from) * k);
-    }, () => {
-      show(after);
-      for (const { piece, hits } of turn.swings) if (hits !== null) onCue('knock', { kind: kind(piece), piece });
-      for (const { piece, to } of turn.freed) {
-        const fell = after.sea === 'ebb' && to === 'down' ? 'sand' : to === 'down' ? 'down' : 'up';
-        onCue(fell, { kind: kind(piece), piece });
-      }
-      for (const hole of turn.woken) onCue('wake', { hole });
-    });
-  }
-
-  /** @param {(cue: import('../../contracts.js').Cue, detail?: import('../../contracts.js').CueDetail) => void} [onCue] */
-  function free(onCue = (_cue, _detail) => {}) {
-    const wasOut = state.sea === 'ebb';
-    if (wasOut) onCue('flood');
-    const rise = wasOut ? 0.4 : 0;
-    const long = calm ? 0.3 : animal.long + rise;
-    const left = [...animal.sounds];
-    return tween.run(long, (k) => {
-      const t = k * long;
-      if (wasOut) {
-        sea.set(LOW + (HIGH - LOW) * Math.min(1, t / rise));
-        background('flood');
-      }
-      animal.pose('out', Math.max(0, t - rise), calm);
-      while (left.length && left[0][0] <= t - rise) onCue('out', { sound: left.shift()[1] });
-    }, () => animal.pose('out', animal.long, calm));
-  }
-
-  /** @returns {[number, number]} where a target is, in the world */
-  function placeOf(what) {
-    if (what === 'pip') return [PIP_AT[0], PIP_AT[1] + 0.8];
-    if ('star' in what) return holeAt(what.star);
-    if ('hole' in what) return holeAt(what.hole);
-    const pose = state.pieces[what.bubble];
-    return [pose[1], pose[2]];
-  }
-
-  /** @returns {Target|null} the nearest thing within reach */
-  function at(x, y) {
-    if (!level) return null;
-    const [bx, by] = fit.toBoard(x, y);
-    /** @type {Target[]} */
-    const targets = level.holes.map((_, hole) => (state.stars.includes(hole) ? { star: hole } : { hole }));
-    state.air.forEach((air, piece) => { if (air && state.pieces[piece]) targets.push({ bubble: piece }); });
-    targets.push('pip');
-    let best = null;
-    let near = Math.max(REACH / fit.scale, 0.5);
-    for (const target of targets) {
-      const [tx, ty] = placeOf(target);
-      const off = Math.hypot(tx - bx, ty - by);
-      if (off <= near) {
-        near = off;
-        best = target;
-      }
-    }
-    return best;
-  }
-
-  function drop() {
-    if (lifted === null) return;
-    const i = state.stars.indexOf(lifted);
-    const [x, y] = holeAt(lifted);
-    stars[i]?.position.set(x, y, 0.5);
-    stars[i]?.scale.setScalar(1);
-    rings.forEach((ring) => { ring.visible = false; });
-    lifted = null;
-    stir(0.1);
-  }
+  const picture = createPicture();
+  const fingers = createFingers();
+  const help = createHelp();
+  const teach = createTeach();
+  const glide = createGlide();
+  const leaving = createLeaving({ cue, effect: (what, x, y) => safely('effects', () => effects.burst(what, x, y)) });
+  const targets = createTargets({ level: () => now.level, state: () => now.shown, fit, fingers, picture });
+  const compose = createFrame(now, {
+    picture, guard, glide, fingers, leaving, props, help, teach, targets, fit, friend, host, cast, sea: () => models.sea,
+  });
 
   function stir(seconds = 0.5) {
     stirring = Math.max(stirring, seconds);
   }
 
-  return {
+  function endTurn() {
+    const ended = now.turning;
+    if (ended) {
+      now.turning = null;
+      safely('turning', () => ended.finish());
+      cast.stars.settle();
+    }
+    turned.done();
+  }
+
+  /** What hangs free in the state that is shown now; the water takes it up again after a while. */
+  function still() {
+    if (!now.level || !now.shown) return;
+    now.hanging = freeHanging(now.level, now.shown);
+    now.calmed = 0;
+  }
+
+  /** Forget everything that lies over the picture. */
+  function clear() {
+    endTurn();
+    arrived.done();
+    rested.done();
+    glide.stop();
+    fingers.clear();
+    leaving.clear();
+    effects.clear();
+    help.show(null);
+    teach.hand(null);
+    now.rise = null;
+    now.flash = null;
+  }
+
+  /* ---------------------------------------------------------------- loading */
+
+  /** @param {Level} level @param {State} state @param {import('../../contracts.js').Place} place */
+  function load(level, state, place) {
+    clear();
+    guard.reset();
+    now.level = level;
+    now.shown = state;
+    fingers.load(level);
+    teach.load(level);
+    models.load(level, place, now.calm);
+    models.sea.set(seaHeight(state.sea));
+    fit.snap();
+    still();
+    compose();
+    cast.stars.settle();
+    stir(0.3);
+  }
+
+  /** Another position, without a story. @param {State} state */
+  function show(state) {
+    if (!now.level) return;
+    endTurn();
+    arrived.done();
+    glide.from(picture, now.calm, fit.top + 0.25);
+    fingers.clear();
+    leaving.clear();
+    help.show(null);
+    teach.hand(null);
+    now.rise = null;
+    now.flash = null;
+    now.shown = state;
+    still();
+    compose();
+    stir(0.3);
+  }
+
+  /* ---------------------------------------------------------------- a turn */
+
+  /** @param {Turn} turn @param {OnCue} [onCue] */
+  function play(turn, onCue = () => {}) {
+    const { level, calm } = now;
+    if (!level) return Promise.resolve();
+    endTurn();
+    arrived.done();
+    glide.stop();
+    heard = onCue;
+    help.show(null);
+    now.flash = null;
+    let from = null;
+    if ('to' in turn.move) from = fingers.take(turn.before.stars.indexOf(turn.move.from));
+    else fingers.drop();
+    now.shown = turn.state;
+    still();
+    safely('turning', () => {
+      now.turning = createTurning({
+        level, turn, calm, from, cue,
+        top: fit.top,
+        depart: (piece, to) => leaving.start(level, piece, /** @type {any} */ (turn.before.pieces[piece]), to,
+          { water: turn.state.sea === 'flood', calm, top: fit.top }),
+        bump: (star) => cast.stars.bump(star),
+        burst: (piece) => {
+          const [x, y] = picture.bubbles[piece] ?? middleOf(level, piece, /** @type {any} */ (turn.before.pieces[piece]));
+          safely('effects', () => effects.burst('pop', x, y));
+        },
+      });
+    });
+    const turning = now.turning;
+    safely('teach', () => teach.turn(turn));
+    if (!turning) return Promise.resolve();
+    const line = turning.timeline;
+    props.turn(turn, { lands: turning.lands, calm, at: line.at, span: line.span, cue });
+    // What is due at once happens now, and the first picture is the one before the move.
+    safely('turning', () => turning.update(0));
+    compose();
+    return turned.wait();
+  }
+
+  /** Everything where the state says, at once. */
+  function finish() {
+    arrived.done();
+    glide.stop();
+    endTurn();
+    compose();
+    stir(0.1);
+  }
+
+  /* ---------------------------------------------------------------- fingers */
+
+  /** @param {number} hole @param {number[]} open */
+  function lift(hole, open) {
+    if (!now.level) return;
+    const star = now.shown.stars.indexOf(hole);
+    if (star < 0) return;
+    fingers.lift(star, hole, open);
+    now.calmed = 0;
+    compose();
+    stir(0.3);
+  }
+
+  /** @param {number} x @param {number} y */
+  function carry(x, y) {
+    if (!now.level) return null;
+    const over = fingers.carry(...fit.toBoard(x, y));
+    stir(0.3);
+    return over;
+  }
+
+  /** @param {{ star: number } | { piece: number }} what */
+  function refuse(what) {
+    if (!now.level) return;
+    if ('star' in what) cast.stars.wiggle(now.shown.stars.indexOf(what.star));
+    else {
+      fingers.shake(what.piece);
+      // Without the shake, a ring shows what lies in the way.
+      const pose = now.shown.pieces[what.piece];
+      if (now.calm && pose) now.flash = middleOf(now.level, what.piece, pose);
+    }
+    stir(0.7);
+  }
+
+  /* ---------------------------------------------------------------- the end of a level */
+
+  /** The sea is back and stays. */
+  function flooded() {
+    if (!now.rise) return;
+    now.rise = null;
+    now.shown = { ...now.shown, sea: 'flood' };
+    still();
+  }
+
+  /** @param {OnCue} [onCue] */
+  function free(onCue = () => {}) {
+    if (!now.level) return Promise.resolve();
+    endTurn();
+    heard = onCue;
+    fingers.clear();
+    help.show(null);
+    teach.hand(null);
+    const dry = now.shown.sea === 'ebb';
+    if (dry) {
+      const [from, to] = tideRange(TIDE.ebb, TIDE.flood, fit.top);
+      now.rise = { from, to, t: 0 };
+      cue('flood');
+    }
+    stir(0.5);
+    return safely('friend', () => friend.free(cue, { calm: now.calm, dry })) ?? Promise.resolve();
+  }
+
+  function party() {
+    safely('host', () => host.mood('cheer'));
+    for (let i = 0; i < picture.stars.length; i += 1) cast.stars.cheer(i);
+    safely('effects', () => effects.confetti(VIEW.left, VIEW.right, fit.top));
+    stir(2);
+  }
+
+  function arrive() {
+    arrived.done();
+    safely('host', () => host.mood(null));
+    stir(ARRIVE_S);
+    if (now.calm || !now.level) return Promise.resolve();
+    glide.arrive();
+    compose();
+    return arrived.wait();
+  }
+
+  function rest() {
+    safely('host', () => host.mood('wave'));
+    resting = now.calm ? 0.3 : REST_S;
+    stir(resting);
+    return rested.wait();
+  }
+
+  /* ---------------------------------------------------------------- every frame */
+
+  /** @param {number} dt */
+  function update(dt) {
+    const { calm } = now;
+    fit.check();
+    fit.update(dt);
+    now.clock += dt;
+    stirring = Math.max(0, stirring - dt);
+    fingers.update(dt, calm);
+    glide.update(dt);
+    leaving.update(dt);
+    if (now.turning) {
+      safely('turning', () => now.turning.update(dt));
+      if (guard.broken('turning') || now.turning.done) endTurn();
+    } else now.calmed = Math.min(1, now.calmed + dt / 1.5);
+    if (now.rise) {
+      now.rise.t += dt;
+      if (now.rise.t >= RISE_S) flooded();
+    }
+    if (arrived.open && !glide.busy) arrived.done();
+    if (rested.open) {
+      resting -= dt;
+      if (resting <= 0) rested.done();
+    }
+    if (stirring <= 0) now.flash = null;
+    compose();
+    props.update(picture, now.shown, dt, calm);
+    cast.update(dt);
+    safely('friend', () => friend.update(dt, now.clock, calm));
+    safely('host', () => host.update(dt));
+    safely('effects', () => {
+      if (!calm) models.breathe(dt, now.shown);
+      effects.update(dt);
+    });
+    safely('teach', () => { if (teach.update(dt, calm)) stir(0.1); });
+    models.sea.update(dt, calm);
+  }
+
+  const board = {
     load,
     show,
     play,
-    finish: () => tween.finish(),
-    lift(hole, open) {
-      drop();
-      lifted = hole;
-      const star = stars[state.stars.indexOf(hole)];
-      star.scale.setScalar(1.35);
-      star.position.z = 0.9;
-      rings.forEach((ring, i) => { ring.visible = open.includes(i); });
-      stir(0.1);
+    finish,
+    lift,
+    carry,
+    drop() {
+      fingers.drop();
+      stir(0.3);
     },
-    carry(x, y) {
-      if (lifted === null) return null;
-      const [bx, by] = fit.toBoard(x, y);
-      stars[state.stars.indexOf(lifted)].position.set(bx, by, 0.9);
-      const target = at(x, y);
-      stir(0.1);
-      return target && target !== 'pip' && 'hole' in target && rings[target.hole].visible ? target.hole : null;
+    refuse,
+    at: targets.at,
+    /** @param {import('../../contracts.js').Help|null} next */
+    help(next) {
+      help.show(next);
+      stir(0.3);
     },
-    drop,
-    refuse(what) {
-      const shaken = 'star' in what ? stars[state.stars.indexOf(what.star)] : pieces[what.piece];
-      if (!shaken || calm || tween.running) return;
-      const from = shaken.position.x;
-      tween.run(0.3, (k) => { shaken.position.x = from + Math.sin(k * Math.PI * 6) * 0.08; }, () => { shaken.position.x = from; });
-    },
-    at,
-    help(help) {
-      rings.forEach((ring) => { ring.visible = false; });
-      pieces.forEach((piece) => piece.scale.setScalar(1));
-      stir(0.1);
-      if (!help || 'back' in help) return;
-      if (help.step === 1) pieces[help.piece].scale.setScalar(1.08);
-      else if (help.step === 2 && 'from' in help.move) rings[help.move.from].visible = true;
-    },
+    /** @param {Target|null} target */
     hand(target) {
-      // The game clears the hand before the first level too.
-      if (!hand) return;
-      hand.visible = Boolean(target);
-      if (target) {
-        const [x, y] = placeOf(target);
-        hand.position.set(x, y, 0.7);
-      }
-      stir(0.1);
+      safely('teach', () => teach.hand(target));
+      stir(0.3);
     },
     free,
-    skip: () => tween.finish(),
-    party() {
-      pip.setPose('cheer');
-      stir(1.5);
+    skip() {
+      flooded();
+      safely('friend', () => friend.skip());
+      stir(0.3);
     },
-    arrive() {
-      pip.setPose(null);
-      stir(0.1);
-      return Promise.resolve();
+    party,
+    arrive,
+    rest,
+    /** @param {Target} what */
+    screenOf: (what) => fit.toScreen(...targets.spot(what)),
+    prepare: models.prepare,
+    ahead: models.ahead,
+    /** @param {boolean} calm */
+    setCalm(calm) {
+      now.calm = calm;
+      cast.setCalm(calm);
+      host.setCalm(calm);
+      effects.setCalm(calm);
+      stir(0.2);
     },
-    rest: () => Promise.resolve(),
-    screenOf: (what) => fit.toScreen(...placeOf(what)),
-    prepare: () => [],
-    ahead: () => [],
-    setCalm(next) {
-      calm = next;
-      pip.setCalm(next);
-      stir(0.1);
+    /** @param {QualityPreset} next */
+    setQuality(next) {
+      models.setQuality(next, now.calm);
+      stir(0.3);
     },
-    setQuality(preset) {
-      engine.setQuality(preset);
-      stir(0.1);
-    },
+    /** @param {import('../../contracts.js').Insets} insets */
     setInsets(insets) {
       fit.setInsets(insets);
       stir(0.1);
     },
+    /** @param {import('../../contracts.js').PipMood} mood */
     pipMood(mood) {
-      pip.setPose(mood);
+      safely('host', () => host.mood(mood));
       stir(1);
     },
-    update(dt) {
-      fit.check();
-      tween.update(dt);
-      stirring = Math.max(0, stirring - dt);
-      pip.update(dt);
-      sea.update(dt, calm);
+    update,
+    get lively() {
+      return stirring > 0 || now.turning !== null || now.rise !== null || rested.open || glide.busy || fingers.busy
+        || leaving.busy || effects.busy || props.busy || friend.moving || host.busy || fit.moving || cast.marks.moving;
     },
-    get lively() { return tween.running || stirring > 0 || lifted !== null; },
-    get calm() { return calm; },
+    get calm() { return now.calm; },
     stir,
     dispose() {
       clear();
-      pip.dispose();
-      sea.dispose();
+      models.dispose();
       engine.scene.remove(root);
     },
+    /** For tests: what is on the screen. */
+    get picture() { return picture; },
   };
+  return board;
 }

@@ -1,0 +1,124 @@
+/**
+ * @file What a level is made of on the screen: the place, the sea, the figures, the animal, Pip and
+ * the things of ideas, all at the engine's quality, and made again when that changes.
+ */
+
+import { samePlace, where } from '../../core/shape.js';
+import { createSea } from '../sea/index.js';
+import { createCast } from './cast.js';
+import { createEffects } from './effects.js';
+import { createFriend } from './friend.js';
+import { createHost } from './host.js';
+import { aheadSteps, compiler, prepareSteps } from './prepare.js';
+import { createProps } from './props.js';
+import { createScenery } from './scenery.js';
+
+/** @typedef {import('../../contracts.js').Level} Level */
+/** @typedef {import('../../contracts.js').State} State */
+/** @typedef {import('../../contracts.js').Place} Place */
+
+/** A bubble rises from a piece of wood about this often, in seconds. */
+const BREATH_S = 0.9;
+
+/**
+ * @param {import('../../contracts.js').Engine} engine @param {any} root
+ * @param {ReturnType<typeof import('./guard.js').createGuard>} guard
+ */
+export function createModels(engine, root, guard) {
+  const { safely } = guard;
+  let preset = engine.preset;
+  let sea = createSea(preset);
+  const cast = createCast(root, preset);
+  const friend = createFriend();
+  const host = createHost();
+  const effects = createEffects();
+  const props = createProps(root, guard);
+  const compile = compiler(engine, guard);
+  const scenery = createScenery(root, compile);
+  root.add(sea.object, friend.object, effects.object);
+  host.attach(root);
+
+  /** @type {Level|null} */
+  let level = null;
+  /** @type {Place|null} */
+  let place = null;
+  let breath = 0;
+
+  /** The models of this level at the engine's quality. */
+  function dress() {
+    scenery.load(place, level, preset);
+    sea.look(place);
+    cast.load(level);
+    safely('friend', () => friend.load(level, preset));
+    safely('host', () => host.ready(preset));
+    props.load(level, preset);
+  }
+
+  /** The quality may have changed: what was made in another one is made again. */
+  function follow(calm) {
+    if (engine.preset === preset) return false;
+    preset = engine.preset;
+    root.remove(sea.object);
+    sea.dispose();
+    sea = createSea(preset);
+    root.add(sea.object);
+    cast.setPreset(preset);
+    cast.setCalm(calm);
+    safely('host', () => host.ready(preset));
+    return true;
+  }
+
+  return {
+    cast,
+    friend,
+    host,
+    effects,
+    props,
+    get sea() { return sea; },
+    /** @param {Level} next @param {Place} where_ @param {boolean} calm */
+    load(next, where_, calm) {
+      /** @type {any} */ (engine).nextLevel?.();
+      follow(calm);
+      level = next;
+      place = where_;
+      dress();
+    },
+    /** @param {import('../../contracts.js').QualityPreset} next @param {boolean} calm */
+    setQuality(next, calm) {
+      engine.setQuality(next);
+      if (follow(calm) && level) dress();
+    },
+    /** @param {Level} next @param {Place} where_ */
+    prepare: (next, where_) => prepareSteps(
+      { host, scenery, cast, friend, compile, extras: () => [sea.object, effects.object] }, next, where_, preset,
+    ),
+    /** @param {Place} where_ @param {Level} [next] */
+    ahead: (where_, next) => aheadSteps({ scenery, cast, friend }, where_, next, preset),
+    /**
+     * Wood that is under water gives off a small bubble now and then.
+     * @param {number} dt @param {State} state
+     */
+    breathe(dt, state) {
+      breath -= dt;
+      if (breath > 0 || !level || !state) return;
+      breath = BREATH_S * (0.6 + Math.random() * 0.8);
+      if (state.sea !== 'flood') return;
+      const wood = level.pieces.flatMap((piece, i) => (piece.kind === 'wood' && state.pieces[i] ? [i] : []));
+      if (!wood.length) return;
+      const i = wood[Math.floor(Math.random() * wood.length)];
+      const piece = level.pieces[i];
+      const point = where(piece, state.pieces[i], piece.holes[Math.floor(Math.random() * piece.holes.length)]);
+      // Not over a face.
+      if (!state.stars.some((hole) => samePlace(point, level.holes[hole]))) effects.breath(point[0], point[1] + 0.2);
+    },
+    dispose() {
+      props.drop();
+      friend.dispose();
+      host.dispose();
+      effects.dispose();
+      scenery.dispose();
+      cast.dispose();
+      sea.dispose();
+    },
+  };
+}
