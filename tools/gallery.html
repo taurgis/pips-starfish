@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure gallery</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d6f91; font: 13px system-ui, sans-serif; color: #173f45; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  body.grey canvas { filter: grayscale(1); }
+  nav { position: fixed; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+  nav a { padding: 3px 7px; border: 2px solid #173f45; border-radius: 8px; background: #fffbf1; color: inherit; text-decoration: none; }
+  body.bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="?view=states">States</a>
+  <a href="?view=states&ebb">At ebb</a>
+  <a href="?view=states&grey">Grey</a>
+  <a href="?view=level">Level</a>
+  <a href="?view=level&ebb">Level, ebb</a>
+  <a href="?view=poses">Poses</a>
+  <a href="?view=moves">Moves</a>
+  <a href="?view=moves&calm">Moves, calm</a>
+  <a href="?view=level&q=saver">Saver</a>
+</nav>
+<canvas id="scene"></canvas>
+<script type="module">
+// Run with `npm run dev` and open /tools/gallery.html.
+// ?view=states|level|moves|poses  &ebb  &q=high|balanced|saver  &grey  &calm  &bare (no links)  &t=seconds (stands still there)
+import { createEngine } from '../src/render/engine/Engine.js';
+import { createMarks, createPieces, createStars, starDepth } from '../src/render/figures/index.js';
+import { placeFor } from '../src/render/places/index.js';
+import { createSea } from '../src/render/sea/index.js';
+
+const query = new URLSearchParams(location.search);
+const view = query.get('view') ?? 'states';
+const ebb = query.has('ebb');
+const calm = query.has('calm');
+const still = query.has('t') ? Number(query.get('t')) : null;
+document.body.classList.toggle('grey', query.has('grey'));
+document.body.classList.toggle('bare', query.has('bare'));
+
+const engine = createEngine(document.getElementById('scene'), { quality: query.get('q') ?? 'high' });
+const place = placeFor('reef');
+engine.setBackground(ebb ? place.sea.air : place.sea.deep);
+
+const sea = createSea(engine.preset);
+sea.look(place);
+sea.set(ebb ? -9 : 9);
+if (query.has('sea')) engine.scene.add(sea.object);
+const pieces = createPieces(8, { preset: engine.preset });
+const stars = createStars(12, { preset: engine.preset });
+const marks = createMarks({ preset: engine.preset });
+engine.scene.add(pieces.group, stars.group, marks.group);
+for (const part of [pieces, stars, marks]) part.setCalm(calm);
+
+/** So many units across, and at least so many down, seen straight on. */
+function look(width, height) {
+  const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
+  const distance = Math.max((width * engine.height) / engine.width, height) / (2 * tan);
+  engine.camera.position.set(0, 0, distance);
+  engine.camera.lookAt(0, 0, 0);
+}
+
+const piece = (kind, ...holes) => ({ kind, holes });
+const poseOf = (p) => [0, p.holes[0][0], p.holes[0][1]];
+
+/** The level of the sketch and the wall it hangs on. */
+function wall(level) {
+  engine.scene.add(place.build(engine.preset), place.front(level, engine.preset));
+}
+
+/** Every state side by side, at the size of a phone 375 wide. */
+function states() {
+  const list = [
+    piece('wood', [-2, 2.7], [-1, 2.7], [0, 2.7]),
+    piece('iron', [1, 2.7], [2, 2.7]),
+    { kind: 'iron', holes: [[-2, 0.4], [-1.2, 1.2]], body: { line: [[-2, 0.4], [-1.2, 1.2], [-0.4, 0.6]] } },
+    { kind: 'wood', holes: [[1.2, 1]], body: { line: [[1.2, 1]], r: 0.75 } },
+    piece('wood', [-2, -1.1], [-1, -1.1]),
+  ];
+  wall({ holes: [[-1.5, -1.1], [0, -1.1], [1, -1.1], [2, -1.1]], window: [2.6, -3.9, 0.1] });
+  pieces.load(list);
+  stars.load(10, list.length);
+  marks.load(list.length);
+  const x = (i) => -2 + i * 1;
+  const row = (y, i) => ({ x: x(i), y });
+  stars.set(0, { x: -2, y: 2.7 });
+  stars.set(1, { x: 1, y: 2.7 });
+  stars.set(2, { ...row(-2.3, 0) });
+  stars.set(3, { ...row(-2.3, 1), asleep: true });
+  stars.set(4, { ...row(-2.3, 2), lift: 1, z: starDepth(list.length) });
+  stars.set(5, { ...row(-2.3, 3), lift: 1, reach: [2, -1.1] });
+  stars.set(6, { ...row(-2.3, 4) });
+  stars.set(7, { x: -2, y: -3.5, look: [0, -2] });
+  stars.set(8, { x: -0.8, y: -3.5 });
+  stars.set(9, { x: 0.4, y: -3.5 });
+  marks.set({
+    rings: [{ x: 0, y: -1.1 }, { x: 1, y: -1.1 }, { x: 2, y: -1.1, over: true }],
+    halo: { x: 0.4, y: -3.5 },
+    glow: { piece: list[4], pose: poseOf(list[4]), index: 4 },
+    hand: { x: 1.6, y: -3.4 },
+  });
+  look(6, 8.6);
+  return (t) => {
+    if (Math.abs(t % 1.4 - 0.2) < 0.02) stars.bump(8);
+  };
+}
+
+/** Level 6 of the reference: wood, iron, the moon, and a piece over a hole. */
+function level() {
+  const holes = [[0, -0.5], [0, 0.5], [-2, 1.5], [-2, 2.5], [2, -0.5], [-2, -0.5]];
+  const list = [
+    piece('wood', [0, -0.5], [0, 0.5], [0, 1.5], [0, 2.5]),
+    piece('iron', [-2, 1.5], [-2, 2.5]),
+    piece('wood', [-1, -0.5], [0, -0.5], [1, -0.5], [2, -0.5]),
+  ];
+  wall({ holes, window: [-1, -1.6, 1] });
+  pieces.load(list);
+  stars.load(5, list.length);
+  marks.load(list.length);
+  for (let i = 0; i < 5; i++) stars.set(i, { x: holes[i][0], y: holes[i][1] });
+  marks.set({ rings: [{ x: -2, y: -0.5 }] });
+  look(5.8, 8);
+  return () => {};
+}
+
+/** One starfish for each moment of her movement, large. */
+function poses() {
+  stars.load(6, 1);
+  marks.load(1);
+  const at = [[-1.1, 1.25], [0.15, 1.25], [-1.1, 0], [0.15, 0], [-1.1, -1.25], [0.15, -1.25]];
+  const set = (i, more, dx = 0) => stars.set(i, { x: at[i][0] + dx, y: at[i][1], ...more });
+  look(2.7, 3.9);
+  engine.camera.position.x = -0.475;
+  return (t) => {
+    set(0, {});
+    set(1, { lift: 0.55 });
+    // Carried to the right at a steady pace, and drawn at the same spot every time.
+    set(2, { lift: 1 }, (t % 0.5) * 3 - 0.9);
+    set(3, { lift: 1, reach: [at[3][0] + 1, at[3][1] + 0.5] });
+    set(4, {});
+    set(5, { asleep: true });
+    if (t % 1 < 0.02) stars.bump(4);
+  };
+}
+
+/** She is taken up, carried to a hole and set down, over and over. */
+function moves() {
+  const holes = [[-1.5, 1.5], [1.5, -0.5], [-1.5, -1.5]];
+  const list = [piece('wood', [-1.5, 1.5], [-0.5, 1.5], [0.5, 1.5])];
+  wall({ holes, window: [0.8, 1.6, 0.1] });
+  pieces.load(list);
+  stars.load(2, list.length);
+  marks.load(list.length);
+  const ease = (k) => k * k * (3 - 2 * k);
+  let landed = false;
+  look(5, 5.4);
+  return (t) => {
+    const s = t % 5;
+    const up = ease(Math.min(1, Math.max(0, (s - 0.6) / 0.6)));
+    const way = ease(Math.min(1, Math.max(0, (s - 1.7) / 0.9)));
+    const down = ease(Math.min(1, Math.max(0, (s - 3) / 0.6)));
+    const x = -1.5 + 3 * way;
+    const y = 1.5 - 2 * way;
+    const lift = up - down;
+    stars.set(0, { x, y, lift, reach: s > 2.2 && s < 3 ? [1.5, -0.5] : null, look: s > 1.2 && s < 3 ? [1.5, -0.5] : null });
+    stars.set(1, { x: -1.5, y: -1.5, look: [x, y] });
+    marks.set({ rings: s > 0.8 && s < 3 ? [{ x: 1.5, y: -0.5, over: s > 2.3 }, { x: -0.2, y: -1.4 }] : [] });
+    if (s > 3.6 && !landed) stars.bump(0);
+    landed = s > 3.6;
+  };
+}
+
+const step = { states, level, moves, poses }[view]();
+let last = performance.now();
+let clock = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (still === null) {
+    clock += dt;
+    step(clock);
+    for (const part of [pieces, stars, marks]) part.update(dt);
+  }
+  engine.render(true);
+  requestAnimationFrame(frame);
+}
+if (still !== null) {
+  for (let t = 0; t < still; t += 1 / 60) {
+    step(t);
+    for (const part of [pieces, stars, marks]) part.update(1 / 60);
+  }
+}
+step(still ?? 0);
+for (const part of [pieces, stars, marks]) part.update(0);
+window.addEventListener('resize', () => location.reload());
+requestAnimationFrame(frame);
+window.ready = true;
+</script>
+</body>
+</html>
