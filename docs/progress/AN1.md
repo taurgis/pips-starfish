@@ -67,7 +67,6 @@ In calm motion each is out at once and only sways.
   - `soakAnimal(animal)` (`render/animals/index.js`) after `createAnimal`, in place of `soak`: the water then colours it. Compile its program ahead with the other wet twins.
   - The animals need room to 3.05 to each side and up to 3.7. The stand-in view is 2.9 and 3.3.
   - Ahead of a level run `animalSteps` one step at a time.
-- **B1 and U1:** on a 375x667 screen the solved card covers the crab on the sand. The board should give the animal room above the card.
 - **D1:** nothing to wire beyond what B1 does.
 - **R1:** the pool stays dry unless `soakAnimal` is called. `pose('sit' | 'swim', t, calm)` takes `floor` as the ground under `at`. A loop stays within about 3 to the sides and 2.5 up. For a small one make it at `[0, 0, 0]` and scale a group round it. The crab swims by running over the floor.
 - **AN2 to AN4:** follow [architecture.md](../architecture.md), "An animal": one file and one line in `KINDS`. The tests pick it up. A name without a file shows the octopus. An animal behind glass is flat (`FLAT`), and grows round on its way out. Set `back`; the test of the waiting animal tells when it is wrong.
