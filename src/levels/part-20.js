@@ -71,19 +71,20 @@ export const LEVELS = [
     animal: 'dolphin',
     plan: [{ from: 2, to: 4 }, { from: 3, to: 5 }, { from: 0, to: 2 }, { from: 1, to: 0 }, { from: 4, to: 1 }],
   },
-  // The two channel markers: one floats away, and the other rings the bell when its bubble bursts.
+  // The little boat at its bell: burst the bubble under the mast, and it sails home.
   {
     id: 195, place: 'harbour', role: 'breather', dots: 1,
-    holes: [[-1.5, -0.5], [1, 1.5], [1, -0.5], [-1, 0.5]],
-    stars: [0, 1, 2],
+    holes: [[0, -1.5], [-1, -1.5], [1, -0.5], [0, 0.5], [-2, 0.5]],
+    stars: [0, 1, 2, 3],
     pieces: [
-      { kind: 'wood', holes: [[-2, -1.5], [-1.5, -0.5], [-1, 0.5]] },
-      { kind: 'iron', holes: [[1, -0.5], [1, 0.5], [1, 1.5]], air: true },
+      { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
+      { kind: 'iron', holes: [[0, -1.5], [0, -0.5], [0, 0.5]], air: true },
+      { kind: 'wood', holes: [[0, 0.5], [1, -0.5]] },
     ],
-    bell: [0, 1],
-    window: [-0.25, -1.5, 1],
-    animal: 'puffer',
-    plan: [{ from: 0, to: 3 }, { from: 3, to: 0 }, { from: 1, to: 3 }, { pop: 1 }, { from: 2, to: 1 }],
+    bell: [-2, -0.75],
+    window: [1.5, 1, 1],
+    animal: 'flounder',
+    plan: [{ from: 2, to: 4 }, { from: 3, to: 2 }, { pop: 1 }, { from: 0, to: 3 }, { from: 1, to: 0 }],
   },
   // The harbour gate: one post sinks at once, the beam waits for the flood, the lamp post stays.
   {

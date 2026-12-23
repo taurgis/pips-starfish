@@ -93,20 +93,20 @@ export const LEVELS = [
     animal: 'turtle',
     plan: [{ from: 0, to: 5 }, { from: 1, to: 0 }, { from: 3, to: 1 }, { from: 2, to: 3 }],
   },
-  // The anchor: its shank is a float, and the sleeper sits on its crossbar.
+  // The parasol somebody lost overboard: its stick is a float, and she sleeps on its foot.
   {
     id: 117, place: 'deep', role: 'mix', dots: 2,
-    holes: [[0, 1.5], [1, 0.5], [-1, 0.5], [0, -0.5], [1, 2.5], [-2, 1.5]],
+    holes: [[0, -0.5], [0, -1.5], [1, 0.5], [0, 1.5], [2, 0.5], [-2, -2.5]],
     stars: [0, 1, 2, 3],
     pieces: [
-      { kind: 'float', holes: [[0, -0.5], [0, 0.5], [0, 1.5]] },
-      { kind: 'iron', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]] },
-      { kind: 'wood', holes: [[-1, 0.5], [0, -0.5], [1, 0.5]] },
+      { kind: 'float', holes: [[0, -1.5], [0, -0.5], [0, 0.5], [0, 1.5]] },
+      { kind: 'iron', holes: [[-1, 0.5], [0, 1.5], [1, 0.5]], body: { line: [[-1, 0.5], [0, 1.5], [1, 0.5]] } },
+      { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
     ],
-    asleep: [2],
-    window: [-1.5, -1, 1],
+    asleep: [1],
+    window: [-1.5, 2, 1],
     animal: 'anglerfish',
-    plan: [{ from: 0, to: 4 }, { from: 1, to: 0 }, { from: 3, to: 5 }, { from: 2, to: 1 }],
+    plan: [{ from: 0, to: 4 }, { from: 3, to: 5 }, { from: 1, to: 3 }, { from: 2, to: 0 }],
   },
   // The rope ladder: two floats as its sides, one rung between them.
   {

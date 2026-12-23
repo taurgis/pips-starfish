@@ -53,17 +53,17 @@ export const LEVELS = [
   // The quay crane: the boom and the hook go, and the mast with the lamp stays.
   {
     id: 174, place: 'harbour', role: 'stretch', dots: 2,
-    holes: [[-1, 0.5], [-1, -2.5], [0, 1.5], [0, -0.5], [1, 0.5], [-2, -0.5], [2, 0.5], [2, -1.5]],
-    stars: [0, 1, 2, 3, 4],
+    holes: [[-1, 0.5], [-1, -2.5], [1, 1.5], [1, -0.5], [-1, 1.5]],
+    stars: [0, 1, 2, 3],
     pieces: [
-      { kind: 'iron', holes: [[-1, -2.5], [-1, -1.5], [-1, -0.5], [-1, 0.5]] },
-      { kind: 'iron', holes: [[-1, 0.5], [0, 1.5], [1, 1.5]] },
-      { kind: 'iron', holes: [[1, 1.5], [1, 0.5], [1, -0.5], [0, -0.5]], body: { line: [[1, 1.5], [1, -0.5], [0, -0.5]] } },
+      { kind: 'wood', holes: [[-1, -2.5], [-1, -1.5], [-1, -0.5], [-1, 0.5]] },
+      { kind: 'iron', holes: [[-1, 0.5], [0, 1.5], [1, 1.5]], body: { line: [[-1, 0.5], [0, 1.5], [1, 1.5]] } },
+      { kind: 'wood', holes: [[1, 1.5], [1, 0.5], [1, -0.5], [0, -0.5]], body: { line: [[1, 1.5], [1, -0.5], [0, -0.5]] } },
     ],
     lamp: 0,
     window: [0.5, -2, 1],
     animal: 'flounder',
-    plan: [{ from: 0, to: 5 }, { from: 2, to: 6 }, { from: 3, to: 0 }, { from: 4, to: 2 }],
+    plan: [{ from: 3, to: 4 }, { from: 2, to: 3 }, { from: 0, to: 2 }],
   },
   // The lock gates: the two gates swing apart, one floats off and one sinks, and the walkway goes last.
   {
