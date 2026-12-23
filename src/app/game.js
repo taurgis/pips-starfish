@@ -81,7 +81,7 @@ export function createGame({
     lifting: () => sound('lift'),
     refused(why, what) {
       if (what) guard(() => board.refuse(what));
-      sound('no');
+      sound(why === 'asleep' ? 'snore' : 'no');
       ui.refused(why);
     },
   });
