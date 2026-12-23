@@ -150,7 +150,7 @@ export const LEVELS = [
       { kind: 'wood', holes: [[-2, -1.5], [-1, -1.5], [0, -1.5], [1, -1.5]] },
       { kind: 'iron', holes: [[2, -1.5], [2, -0.5], [2, 0.5]] },
     ],
-    window: [1.5, -2, 1],
+    window: [1, -2.75, 1],
     animal: 'jellyfish',
     plan: [{ from: 0, to: 7 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 4, to: 3 }, { from: 5, to: 4 }, { from: 6, to: 5 }],
   },
