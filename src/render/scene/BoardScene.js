@@ -340,6 +340,8 @@ export function createBoard(engine) {
       safely('teach', () => teach.hand(target));
       stir(0.3);
     },
+    /** @param {number[]} pieces */
+    sag(pieces) { help.sag(pieces); stir(0.7); },
     free,
     skip() {
       flooded();

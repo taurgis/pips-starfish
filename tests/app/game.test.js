@@ -240,9 +240,12 @@ test('it says once that the level cannot be won any more, and takes it back', as
   for (let n = 0; n < 200; n++) t.game.update(0.02);
   assert.deepEqual(t.of('ui.hopeless'), [[true, null]]);
   assert.equal(t.sounds().filter((name) => name === 'stuck').length, 1);
+  assert.equal(t.of('board.sag').length, 1, 'the piece that will not leave sags, told once');
+  assert.ok(t.of('board.sag')[0][0].length > 0);
   t.callbacks().onUndo();
   t.game.update(0.02);
   assert.deepEqual(t.of('ui.hopeless').at(-1), [false, null]);
+  assert.equal(t.of('board.sag').length, 1);
 });
 
 test('a level that is left goes on where it was, until progress is reset', async () => {

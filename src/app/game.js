@@ -13,6 +13,7 @@ import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { guard, waited } from './guard.js';
 import { createPlaceAhead } from './place-ahead.js';
+import { createSag } from './sag.js';
 import { createTouch } from './touch.js';
 
 /** Thinking between two frames, in milliseconds: less while something moves. */
@@ -72,6 +73,7 @@ export function createGame({
   const sound = (name, detail) => guard(() => audio.sfx(name, detail));
   /** What the board reports while it moves is heard at that moment. */
   const cue = (name, detail) => sound(name === 'out' ? `animal-${detail?.sound ?? 'step'}` : name, detail);
+  const sag = createSag((pieces) => guard(() => board.sag?.(pieces)));
   const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
   const touch = createTouch({
     board,
@@ -316,6 +318,7 @@ export function createGame({
     // The picture first, then the words.
     if (turning) return;
     const stuck = session.hopeless === true;
+    sag(session, stuck);
     if (stuck === told) return;
     told = stuck;
     // A level that was left stuck does not count as stuck again.

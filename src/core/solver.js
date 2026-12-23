@@ -179,6 +179,31 @@ export function createStudy(level, options = {}) {
     /** There are more positions than the cap: whether it can be won stays unknown. */
     get over() { return over; },
     run,
+    /**
+     * The pieces that will not leave from here: what is left in the positions with the fewest pieces
+     * that can still be reached. Null until every position has been looked at.
+     */
+    stays(/** @type {State} */ state) {
+      if (!done || over) return null;
+      const queue = [add(state)];
+      const seen = new Set(queue);
+      let least = Infinity;
+      /** @type {number[]} */
+      let stay = [];
+      for (let q = 0; q < queue.length; q += 1) {
+        const node = nodes[queue[q]];
+        const here = node.state.pieces.flatMap((pose, i) => (pose ? [i] : []));
+        const both = here.filter((i) => stay.includes(i));
+        if (here.length < least) [least, stay] = [here.length, here];
+        else if (here.length === least && both.length) stay = both;
+        for (const j of node.next ?? []) {
+          if (seen.has(j)) continue;
+          seen.add(j);
+          queue.push(j);
+        }
+      }
+      return stay;
+    },
     /** A shortest way from here, or null when there is none. It may look ahead for a while. */
     plan(/** @type {State} */ state) {
       const i = add(state);

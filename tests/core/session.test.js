@@ -184,3 +184,23 @@ test('hopeless is true when it cannot be won, and help is then a step back', () 
   assert.deepEqual(session.help(), { back: true });
   assert.equal(session.helped, 0, 'a step back is not counted as help');
 });
+
+test('where a level cannot be won, it names the pieces that will not leave', () => {
+  const session = think(createSession(FIRST[2]));
+  assert.equal(session.stays(), null, 'nothing sags while it can be won');
+  let found = 0;
+  const next = random(3);
+  for (let game = 0; game < 200; game += 1) {
+    while (session.canUndo) session.undo();
+    for (let i = 0; i < 8 && !session.solved && !session.hopeless; i += 1) {
+      const move = pick(next, moves(FIRST[2], session.state));
+      if (!move) break;
+      session.play(move);
+    }
+    if (session.hopeless !== true) continue;
+    found += 1;
+    const stays = session.stays();
+    assert.ok(stays.length > 0 && stays.every((piece) => session.state.pieces[piece]), JSON.stringify(stays));
+  }
+  assert.ok(found > 0, 'level 3 can get stuck');
+});

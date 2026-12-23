@@ -62,7 +62,7 @@ export function createFrame(now, { picture, guard, glide, fingers, leaving, prop
     fingers.apply(picture, now.clock, calm);
     leaving.apply(picture);
     props.dress(picture, shown);
-    safely('help', () => help.apply(level, picture, fit.aspect));
+    safely('help', () => { help.droop(picture, now.clock, calm); help.apply(level, picture, fit.aspect); });
     safely('teach', () => teach.apply(picture, targets.spot));
     if (now.flash) picture.halo = { x: now.flash[0], y: now.flash[1] };
     attend();

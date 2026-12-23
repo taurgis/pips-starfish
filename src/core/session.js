@@ -67,6 +67,7 @@ export function createSession(level) {
       return true;
     },
     think: (ms) => study.run(ms),
+    stays: () => (study.hopeless(state) === true ? study.stays(state) : null),
     get hopeless() { return study.hopeless(state); },
     get because() {
       if (study.hopeless(state) !== true) return null;
