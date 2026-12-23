@@ -113,7 +113,7 @@ test('the pieces of the next level can be made ahead, and are then taken', () =>
   pieces.load(PIECES);
   const next = [PIECES[0]];
   const steps = pieces.ahead(next);
-  assert.equal(steps.length, 2, 'one for the piece, one to join');
+  assert.equal(steps.length, 3, 'two for the piece, one to join');
   assert.equal(geometries(pieces.group).length, 4, 'the level on show stays');
   steps[0]();
   // A tap on Next before it is ready builds the rest at once.

@@ -22,7 +22,7 @@ import { bindTo, createBones, inkOf, skinned } from './rig.js';
  */
 
 /**
- * The meshes of one set of pieces, not yet shown, made in small steps: one for each piece and one to
+ * The meshes of one set of pieces, not yet shown, made in small steps: two for each piece and one to
  * put them together. `made` is there once all steps have run.
  * @param {Piece[]} pieces @param {QualityPreset} preset @param {Looks} looks
  */
@@ -33,12 +33,20 @@ function builder(pieces, preset, looks) {
   const geometries = [];
   const group = new Group();
   let skeleton = null;
+  /** The shapes of the piece that is being made. */
+  let drawn = [];
+
+  /** The shapes of one piece, then glued to the rest: two steps, as each takes long on an old iPad. */
+  function shape(piece) {
+    drawn = (looks[piece.kind] ?? pieceParts)(piece, preset);
+  }
 
   function add(piece, i) {
     const body = bones.add({ at: [0, 0, pieceDepth(i)] });
     const set = piece.kind === 'iron' ? sets.iron : sets.wood;
     // Built as deep as it lies, where its bone stands.
-    set.push(merge((looks[piece.kind] ?? pieceParts)(piece, preset).map((part) => bindTo(part, body))).translate(0, 0, pieceDepth(i)));
+    set.push(merge(drawn.map((part) => bindTo(part, body))).translate(0, 0, pieceDepth(i)));
+    drawn = [];
     if (piece.kind !== 'wood') {
       each.push({ body, weed: -1 });
       return;
@@ -66,7 +74,7 @@ function builder(pieces, preset, looks) {
     for (const mesh of group.children) /** @type {any} */ (mesh).bind(skeleton, mesh.matrixWorld);
   }
 
-  const steps = [...pieces.map((piece, i) => () => add(piece, i)), join];
+  const steps = [...pieces.flatMap((piece, i) => [() => shape(piece), () => add(piece, i)]), join];
   let done = 0;
   const step = () => { if (done < steps.length) steps[done++](); };
 
@@ -84,6 +92,7 @@ function builder(pieces, preset, looks) {
     dispose() {
       for (const geometry of geometries) geometry.dispose();
       for (const parts of Object.values(sets)) for (const part of parts) part.dispose();
+      for (const part of drawn) part.dispose();
       skeleton?.dispose();
     },
   };

@@ -4,6 +4,7 @@
  * on Play if that comes first.
  */
 
+import { createSession } from '../core/session.js';
 import { createTapInput } from '../input/TapInput.js';
 import { placeFor } from '../render/places/index.js';
 import { createEngine } from '../render/engine/Engine.js';
@@ -74,6 +75,8 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
     const id = nextLevel(state().save.solved, levels.length);
     const level = levels.find((candidate) => candidate.id === id) ?? levels[0];
     yield* stage.board.prepare(level, placeFor(level.place));
+    // Once drawn behind the start screen, so that the first picture on Play has nothing left to make.
+    yield* stage.board.rehearse?.(level, createSession(level).state, placeFor(level.place)) ?? [];
     // The sea map can open a level of any place the child has reached.
     yield* stage.game.mapAhead(level.place);
   });

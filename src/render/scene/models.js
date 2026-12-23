@@ -58,6 +58,8 @@ export function createModels(engine, root, guard) {
   /** @type {Place|null} */
   let place = null;
   let breath = 0;
+  /** The level hangs on the board and nothing has happened on it: loading it again has nothing to do. */
+  let untouched = false;
 
   /** The models of this level at the engine's quality. */
   function dress() {
@@ -93,14 +95,19 @@ export function createModels(engine, root, guard) {
     get sea() { return sea; },
     /** @param {Level} next @param {Place} where_ @param {boolean} calm */
     load(next, where_, calm) {
-      follow(calm);
-      level = next;
-      place = where_;
-      dress();
+      const changed = follow(calm);
+      if (changed || !untouched || next !== level || where_ !== place) {
+        level = next;
+        place = where_;
+        dress();
+      }
+      untouched = false;
       // Only after: the picture may go up now, and the figures at the next level, when `ahead`
       // has made them for it.
       /** @type {any} */ (engine).nextLevel?.();
     },
+    /** What was just loaded was only drawn behind another screen (`rehearse.js`). */
+    keep() { untouched = true; },
     /** @param {import('../../contracts.js').QualityPreset} next @param {boolean} calm */
     setQuality(next, calm) {
       engine.setQuality(next);

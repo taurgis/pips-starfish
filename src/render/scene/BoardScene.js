@@ -16,6 +16,7 @@ import { createGuard } from './guard.js';
 import { createHelp } from './help.js';
 import { createLeaving } from './leaving.js';
 import { createModels } from './models.js';
+import { rehearseSteps } from './rehearse.js';
 import { createPicture, freeHanging, middleOf, seaHeight } from './picture.js';
 import { createTargets } from './targets.js';
 import { createTeach } from './teach.js';
@@ -326,10 +327,7 @@ export function createBoard(engine) {
     finish,
     lift,
     carry,
-    drop() {
-      fingers.drop();
-      stir(0.3);
-    },
+    drop() { fingers.drop(); stir(0.3); },
     refuse,
     at: targets.at,
     /** @param {import('../../contracts.js').Help|null} next */
@@ -354,6 +352,7 @@ export function createBoard(engine) {
     /** @param {Target} what */
     screenOf: (what) => fit.toScreen(...targets.spot(what)),
     prepare: models.prepare,
+    rehearse: (level, state, place) => rehearseSteps(engine, root, () => { load(level, state, place); models.keep(); }),
     ahead: models.ahead,
     /** @param {boolean} calm */
     setCalm(calm) {
@@ -369,10 +368,7 @@ export function createBoard(engine) {
       stir(0.3);
     },
     /** @param {import('../../contracts.js').Insets} insets */
-    setInsets(insets) {
-      fit.setInsets(insets);
-      stir(0.1);
-    },
+    setInsets(insets) { fit.setInsets(insets); stir(0.1); },
     /** @param {import('../../contracts.js').PipMood} mood */
     pipMood(mood) {
       safely('host', () => host.mood(mood));
