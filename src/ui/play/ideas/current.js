@@ -34,7 +34,7 @@ export const current = {
     },
     it: {
       say: 'Qui l’acqua scorre di lato.',
-      win: 'Il legno va con lei.',
+      win: 'Il legno va con la corrente.',
     },
     pl: {
       say: 'Tu woda płynie w bok.',

@@ -92,7 +92,7 @@ export default {
     title: 'بركة بيب', ebb: 'اسحب الماء', flood: 'أعد الماء',
     newHere: 'ضيف جديد في بركة بيب!', treasure: 'كنز للبركة!', done: 'يكفي الآن',
     on: 'واصل على الساحل', everyone: 'لقد حررت كل الحيوانات!', animalFor: '{name}: من أجل المستويات من {from} إلى {to}.',
-    little: '{name}، صغير',
+    little: 'صغير {name}',
     animal: {
       octopus: 'الأخطبوط', crab: 'السلطعون', turtle: 'السلحفاة البحرية', puffer: 'السمكة المنتفخة',
       seahorse: 'فرس البحر', ray: 'سمكة الراي', otter: 'قضاعة البحر', cuttlefish: 'الحبّار',

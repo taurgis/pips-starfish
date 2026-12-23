@@ -42,7 +42,7 @@ export default {
   },
   it: {
     name: 'Pip’s Starfish', play: 'Gioca', level: 'Livello {number}', map: 'Mappa', pool: 'Pozza',
-    readAloud: 'Leggi per me', mapTitle: 'Lungo la costa', back: 'Indietro', soundOn: 'Attiva audio', askSound: 'Accendo l’audio?',
+    readAloud: 'Leggimelo', mapTitle: 'Lungo la costa', back: 'Indietro', soundOn: 'Attiva audio', askSound: 'Accendo l’audio?',
     language: 'Lingua', settings: 'Impostazioni', update: 'Aggiorna',
     levels: 'Livelli da {from} a {to}', levelDone: 'Livello {number}, finito',
     place: {

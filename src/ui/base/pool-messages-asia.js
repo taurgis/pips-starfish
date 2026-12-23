@@ -4,7 +4,7 @@ export default {
     title: 'पिप का ताल', ebb: 'पानी हटाओ', flood: 'पानी लाओ',
     newHere: 'पिप के ताल में नया दोस्त!', treasure: 'ताल के लिए एक खज़ाना!', done: 'अभी के लिए बस',
     on: 'किनारे-किनारे आगे', everyone: 'तुमने सारे जानवर आज़ाद कर दिए!', animalFor: '{name}: लेवल {from} से {to} के लिए।',
-    little: '{name}, एक नन्हा',
+    little: '{name} का बच्चा',
     animal: {
       octopus: 'ऑक्टोपस', crab: 'केकड़ा', turtle: 'समुद्री कछुआ', puffer: 'पफ़र मछली',
       seahorse: 'समुद्री घोड़ा', ray: 'रे मछली', otter: 'समुद्री ऊदबिलाव', cuttlefish: 'कटलफ़िश',

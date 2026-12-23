@@ -4,7 +4,7 @@ export default {
     title: 'Pips Tümpel', ebb: 'Wasser weg', flood: 'Wasser zurück',
     newHere: 'Neu in Pips Tümpel!', treasure: 'Ein Schatz für den Tümpel!', done: 'Genug für jetzt',
     on: 'Weiter an der Küste', everyone: 'Du hast alle Tiere befreit!', animalFor: '{name}: für Level {from} bis {to}.',
-    little: '{name}, ein kleines',
+    little: '{name}, ein Junges',
     animal: {
       octopus: 'Der Krake', crab: 'Die Krabbe', turtle: 'Die Schildkröte', puffer: 'Der Kugelfisch',
       seahorse: 'Das Seepferdchen', ray: 'Der Rochen', otter: 'Der Seeotter', cuttlefish: 'Die Sepia',

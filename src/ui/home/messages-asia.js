@@ -32,7 +32,7 @@ export default {
   },
   ko: {
     name: 'Pip’s Starfish', play: '놀이 시작', level: '{number}단계', map: '지도', pool: '웅덩이',
-    readAloud: '읽어 줘', mapTitle: '바닷가를 따라', back: '뒤로', soundOn: '소리 켜기', askSound: '소리를 켤까요?',
+    readAloud: '읽어 주세요', mapTitle: '바닷가를 따라', back: '뒤로', soundOn: '소리 켜기', askSound: '소리를 켤까요?',
     language: '언어', settings: '설정', update: '업데이트',
     levels: '{from}단계부터 {to}단계', levelDone: '{number}단계, 완료',
     place: {
