@@ -40,7 +40,6 @@ test('after the last level the way on is the sea map', () => {
   assert.equal(at.find('other'), null);
   at.find('next').click();
   assert.equal(at.called('map').length, 1);
-  assert.match(at.words(card(solved({ last: true, more: true }))), /More is coming/);
 });
 
 test('a break is a nudge: playing goes on', () => {

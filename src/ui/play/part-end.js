@@ -49,8 +49,8 @@ function treasureCard(result, feat, words, callbacks, onChange) {
 function partCard(result, part, callbacks, onChange) {
   const animal = animalOfPart(part);
   const name = animalName(animal?.name ?? 'octopus', animal?.small);
-  // Nothing is left to solve, and nothing comes in a later version.
-  const end = result.last && !result.more;
+  // Nothing is left to solve.
+  const end = result.last;
   const title = t(end ? 'play.allDone' : 'pool.newHere');
   const line = end ? t('pool.everyone') : name;
   const picture = el('div', { class: 'play-pool', 'aria-hidden': 'true' });

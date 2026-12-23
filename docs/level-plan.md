@@ -107,7 +107,7 @@ The sizes in 10 are the ones to change first when a real small phone shows that 
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
 - **A level number never changes its level** once it is online.
-- After the last part that is live, the card says that more is coming, and offers the map. All twenty parts are live, so the card of the last part to be finished ends the journey instead ([design.md](design.md) section 9).
+- All twenty parts are live, so the card of the last part to be finished ends the journey, and offers the map ([design.md](design.md) section 9).
 
 ## 6. Tests that grow with the levels
 

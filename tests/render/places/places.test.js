@@ -97,7 +97,7 @@ test('a hole has a pale rim and is dark inside, over the porthole too', () => {
   freeScenery(front);
 });
 
-test('a place that is not built yet keeps its own name and sea', () => {
+test('the deep sea keeps its own name and sea, without tides', () => {
   const deep = placeFor('deep');
   assert.equal(deep.name, 'deep');
   assert.equal(deep.sea.tides, false);

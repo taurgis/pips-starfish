@@ -36,7 +36,7 @@ export function createCard(result, words, callbacks, onChange = () => {}) {
     if (words.line && !tired) nodes.push(createText(words.line, callbacks));
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());
-    else if (result.last) nodes.push(createText(t(result.more ? 'play.more' : 'play.allDone'), callbacks));
+    else if (result.last) nodes.push(createText(t('play.allDone'), callbacks));
 
     // When the day is used up there is only the way home. `next` is the way on,
     // which after the last level leads to the sea map.

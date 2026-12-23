@@ -51,16 +51,16 @@ test('the end of a part: its animal swims to the pool, and two ways on of one ki
   assert.equal(at.pictures[0].stopped, true);
 });
 
-test('after the last live part the way on is the sea map, and a second of a kind is little', () => {
-  const at = solved({ earned: { part: 11 }, last: true, more: true });
+test('the card of a later part travels on, and a second of a kind is little', () => {
+  const at = solved({ earned: { part: 11 } });
   assert.match(at.words(card(at)), /little one/i);
   assert.match(at.words(card(at)), /along the coast/i);
   at.find('next').click();
-  assert.equal(at.called('map').length, 1);
+  assert.deepEqual([at.called('next').length, at.called('map').length], [1, 0]);
 });
 
 test('the end of the journey: the whole coast is free, everybody is in the picture, and no way onward', async () => {
-  const at = solved({ earned: { part: 20 }, last: true, more: false });
+  const at = solved({ earned: { part: 20 }, last: true });
   await tick();
   assert.match(at.words(card(at)), /whole coast is free/i);
   assert.match(at.words(card(at)), /all the animals/i);

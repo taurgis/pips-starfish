@@ -8,7 +8,7 @@
 
 import { createVisit } from '../core/feats.js';
 import { createSession } from '../core/session.js';
-import { isOpen, levelAt, LEVELS_PER_PART, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
+import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { guard, waited } from './guard.js';
@@ -299,7 +299,6 @@ export function createGame({
       rest,
       last: count >= levels.length - 1 && solved().length >= levels.length,
       other: otherLevel(solved(), levels.length),
-      more: levels.length < LEVELS_PER_PART * PARTS.length,
     });
     fit();
     guard(() => ahead.ready(level, comingUp()));

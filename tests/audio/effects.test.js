@@ -15,9 +15,6 @@ import { VoiceBudget } from '../../src/audio/music/sequencer.js';
 import { root } from '../helpers/files.mjs';
 import { FakeContext } from './fake-audio.js';
 
-/** Sounds of ideas that are still to be built, each by the package of its idea. */
-const STILL_TO_COME = ['bell', 'anemone'];
-
 const themes = Object.values(THEMES);
 /** The ways a sound can be asked for that change what it plays. */
 const detailsFor = (name) => (SOUNDS[name].by === 'kind' ? [{ kind: 'wood' }, { kind: 'iron' }, { kind: 'float' }] : [{}]);
@@ -39,12 +36,12 @@ function contractNames() {
   return [...listOf('SoundName'), ...listOf('AnimalSound').map((sound) => `animal-${sound}`)];
 }
 
-test('every sound name of the contract has a sound, but for ideas that are still to come', () => {
+test('every sound name of the contract has a sound', () => {
   const names = contractNames();
   assert.ok(names.includes('knock') && names.includes('animal-grip'), 'the contract was read');
   assert.deepEqual(SOUND_NAMES.filter((name) => !names.includes(name)), [], 'no sound without a name in the contract');
   const missing = names.filter((name) => !SOUND_NAMES.includes(name));
-  assert.deepEqual(missing.filter((name) => !STILL_TO_COME.includes(name)), []);
+  assert.deepEqual(missing, []);
 });
 
 test('every file of an idea is in the list, and no two give one name', () => {
