@@ -175,11 +175,12 @@
  * One animal (`render/animals/<name>.js`): `createAnimal(name, { preset, at, floor })`, with `at` the
  * middle of its porthole and `floor` the height of the sand. `pose` sets every part from the time
  * alone, so it can be stopped, skipped and replayed. 'wait': behind the glass. 'out': `t` seconds
- * after it was freed, ready at `long`. 'sit' and 'swim': in the tide pool. `sounds`: when it makes
- * which sound on the way out. With `calm` it does not travel: it is simply there.
+ * after it was freed, ready at `long`. 'sit' and 'swim': in the tide pool. 'pass': going by on the start
+ * screen, in place, to the right or with `dir` -1 to the left; not every kind has it. `sounds`: when it
+ * makes which sound on the way out. With `calm` it does not travel: it is simply there.
  */
 /** @typedef {{ object: any, long: number, sounds: [number, AnimalSound][],
- *              pose(what: 'wait'|'out'|'sit'|'swim', t: number, calm?: boolean): void,
+ *              pose(what: 'wait'|'out'|'sit'|'swim'|'pass', t: number, calm?: boolean, dir?: number): void,
  *              dispose(): void }} Animal */
 
 /** Space in CSS pixels that the buttons take, which the camera keeps free. */
@@ -255,13 +256,15 @@
  *  all of them, sitting at ebb and swimming at flood, and the treasures (names of core/feats.js). The
  *  second, small animal of a kind is `name:small`; `arriving` swims in from the side. Called again with
  *  the same things, only the sea changes, slowly. `at`: the animal or `treasure:name` under a finger.
- *  `dance`: that one does something of its own.
+ *  `dance`: that one does something of its own. `resize(room)`: with `room`, in CSS pixels of the canvas,
+ *  the canvas is the whole start screen: Pip keeps to `room` and animals pass by in the open water.
  *  `update` makes what a screen needs, one small step at a time, before anything moves; `settled`
  *  says that everything has come in. `setQuality`: the quality chosen in the settings. */
 /** @typedef {{ showPip(place: PlaceName, animals?: AnimalName[]): void,
  *              showPool(pool: { animals: string[], treasures: string[], sea: 'flood'|'ebb', arriving?: string }): void,
  *              at(x: number, y: number): string | null, dance(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
- *              setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
+ *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void,
+ *              resize(room?: { x: number, y: number, width: number, height: number } | null): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
 
 /* ---------------------------------------------------------------- the screens */
