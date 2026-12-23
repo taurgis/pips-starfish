@@ -31,6 +31,7 @@ The starfish were the measure. All of them have rounder large forms and eyes now
 | --- | --- |
 | Inside the rim while waiting | `tests/render/animals/porthole.test.js`: every vertex of the animal and its ink line, in three qualities, on both sides, over 20 seconds |
 | In front of the rim, and through no starfish, on the way out | The same test, in all 200 levels, each played to its end by its own plan, 20 times a second |
+| Feet in the picture on a screen on its side | The same test. The crab and the lobster stood too near to the camera at the end, and their feet sank under the picture |
 | Out of the rock in the pool | `tests/render/stage/pool.test.js`: every vertex of all twenty, at ebb and at flood |
 | No jumps, not through the glass or the sand, in view, calm motion | `tests/render/animals/animals.test.js`, as it was |
 | Within the budget | The same test: at most 18,612 triangles on High, 11,552 on Balanced and 1,820 on saver, of 24,000, 12,000 and 4,800. Three draw calls an animal, as before |

@@ -123,7 +123,7 @@ function moves(at, floor) {
     const thick = mix(FLAT, 1, ease(span(f, 0.9, 1.5)));
     const climbing = span(f, 0.8, 1) * (1 - span(f, OUT - 0.2, OUT));
     place(
-      bone, [px, py + Math.abs(Math.sin(f * 22)) * run * 0.08, 0.03 + up + fall * 1.1], size, land, thick,
+      bone, [px, py + Math.abs(Math.sin(f * 22)) * run * 0.08, 0.03 + up + fall * 0.2], size, land, thick,
       Math.sin(f * 22) * run * 0.04 + Math.sin(f * 14) * 0.08 * climbing,
     );
     const glance = clamp((px - along(f - 0.03).px) * 40 + 0.5) * 2 - 1;

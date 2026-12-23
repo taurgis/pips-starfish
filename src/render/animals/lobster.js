@@ -107,7 +107,8 @@ function moves(at, floor) {
     // Each flap throws it back a good way, and off the sand.
     const thrown = ease(span(f, FLICKS[0], FLICKS[0] + 0.3)) * 0.7 + ease(span(f, FLICKS[1], FLICKS[1] + 0.3)) * 0.7;
     const hop = arch(f, FLICKS[0], FLICKS[0] + FLICK) * 0.55 + arch(f, FLICKS[1], FLICKS[1] + FLICK) * 0.45;
-    const stand = ground + FEET * BIG;
+    // It stands nearer to the camera, where the sand shows lower: a little up keeps its feet in view.
+    const stand = ground + FEET * BIG + 0.14;
     const settle = f > LAND ? Math.exp(-(f - LAND) * 9) * Math.sin((f - LAND) * 22) * 0.07 : 0;
     const px = mix(0, land, ease(fall)) - walked * 0.7 + thrown;
     const py = f < OUT
@@ -116,7 +117,7 @@ function moves(at, floor) {
     const walking = span(f, 0.85, 1) * (1 - span(f, OUT - 0.1, OUT)) + span(f, TURN - 0.05, TURN + 0.1) * (1 - span(f, WALKED - 0.1, WALKED));
     const turning = arch(f, LAND, TURN);
     place(
-      bone, [px, py + Math.abs(Math.sin(f * 17)) * walking * 0.04, 0.06 + walkOut * 1.2 + ease(fall) * 0.8], size, thick,
+      bone, [px, py + Math.abs(Math.sin(f * 17)) * walking * 0.04, 0.06 + walkOut * 1.2 + ease(fall) * 0.35], size, thick,
       mix(SIDEWAYS * turned, ASKEW, askew), mix(0, 0.28, turned), flap * 0.04,
     );
     const alert = span(f, WALKED, FLICKS[0]) * (1 - span(f, FLICKS[0], FLICKS[0] + 0.2));

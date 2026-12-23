@@ -8,6 +8,7 @@ import { Vector3 } from 'three';
 import { createAnimal, KINDS } from '../../../src/render/animals/index.js';
 import { starDepth } from '../../../src/render/figures/layout.js';
 import { DEPTH, FLOOR } from '../../../src/render/places/anchors.js';
+import { VIEW } from '../../../src/render/scene/fit.js';
 import { createFriend } from '../../../src/render/scene/friend.js';
 import { LEVELS } from '../../../src/levels/index.js';
 
@@ -16,6 +17,10 @@ const PRESETS = /** @type {const} */ (['high', 'balanced', 'saver']);
 const RIM = 0.93;
 /** How much of a starfish is solid, from her middle: her body and the root of her arms. */
 const STAR = { r: 0.32, back: 0.07, front: 0.1 };
+
+/** The camera of a board that just fits (scene/fit.js, engine/Engine.js): how far away it is, and at what height. */
+const AWAY = (VIEW.top - VIEW.bottom) / 2 / Math.tan((22 / 2) * (Math.PI / 180));
+const MIDDLE = (VIEW.top + VIEW.bottom) / 2;
 
 const point = new Vector3();
 
@@ -86,7 +91,7 @@ for (const name of Object.keys(KINDS)) {
     });
   });
 
-  test(`the ${name} touches no starfish on its way, in every level it is in`, () => {
+  test(`the ${name} touches no starfish on its way and keeps its feet in the picture, in every level it is in`, () => {
     for (const level of LEVELS.filter((l) => l.animal === name)) {
       const stars = [...level.stars];
       for (const { from, to } of /** @type {any[]} */ (level.plan)) {
@@ -100,6 +105,9 @@ for (const name of Object.keys(KINDS)) {
       for (let t = 0; friend.moving; t += 0.05) {
         friend.update(0.05, t, false);
         vertices(friend.object, ['animal'], (p) => {
+          // What is nearer to the camera shows lower.
+          const low = MIDDLE + (p.y - MIDDLE) * (AWAY / (AWAY - p.z));
+          assert.ok(low > VIEW.bottom, `level ${level.id}, ${t.toFixed(2)} s: at ${low.toFixed(2)} under the picture`);
           if (p.z < z - STAR.back || p.z > z + STAR.front) return;
           for (const [x, y] of spots) {
             assert.ok(Math.hypot(p.x - x, p.y - y) > STAR.r, `level ${level.id}, ${t.toFixed(2)} s: through the one at ${x}, ${y}`);
