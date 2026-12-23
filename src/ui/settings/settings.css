@@ -132,7 +132,13 @@
   user-select: text;
 }
 
+/* Japanese for a child has a space between its phrases: break there, not inside a word. */
+.settings-toggle-label:lang(ja) { word-break: keep-all; overflow-wrap: break-word; }
+
 @media (max-width: 359px) {
+  /* A long title ("wiederherstellen", "Восстановить") stays whole. */
+  .settings-head h2 { font-size: 18px; }
+  :root:lang(ko) .settings-tile small { font-size: 11px; }
   /* The long words ("leworęcznych") stay whole. */
   .settings-grid .settings-toggle { padding: var(--space-1) 2px; font-size: 14px; }
   .settings-tile { padding: var(--space-1); }

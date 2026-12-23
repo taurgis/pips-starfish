@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlayTime } from '../../src/app/play-time.js';
 import { createState } from '../../src/app/state.js';
+import { grantExtraTime } from '../../src/platform/play-limits.js';
 import { loadStore, saveStore } from '../../src/platform/store.js';
 import { EXTRA_MINUTES, limitReached } from '../../src/shared/play-time.js';
 import { installBrowser } from './fake-browser.js';
@@ -90,9 +91,11 @@ test('play time survives a choice made in between', () => {
 });
 
 test('more time from a grown-up is what the card promises, also after a long level', () => {
-  const { playTime } = setUp({ limitMin: 15, breakEvery: 0 });
+  const { state, playTime } = setUp({ limitMin: 15, breakEvery: 0 });
   for (let second = 0; second < 40 * 60; second++) playTime.add(1);
-  playTime.moreTime();
+  // What app/menus.js does after the sum.
+  state.keep({ playToday: grantExtraTime(state.save) });
+  state.store();
   assert.equal(limitReached(loadStore()), false, 'stored at once');
   let passed = 0;
   for (let second = 0; second < EXTRA_MINUTES * 60 - 1; second++) if (playTime.add(1)) passed += 1;
