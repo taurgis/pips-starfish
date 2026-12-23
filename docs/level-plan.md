@@ -30,9 +30,9 @@ A part is one file: `src/levels/part-01.js` to `part-20.js`.
 | 12 | 111-120 | `deep` | Float (111) | Lamp |
 | 13 | 121-130 | `deep` | | Float with lamp, bubble with bell |
 | 14 | 131-140 | `deep` | | Crab with sleeper, hooks |
-| 15 | 141-150 | `ice` | Anemone (141) | Moon |
+| 15 | 141-150 | `ice` | Anemone (141) | Moon, and lamp, hook, bell, sleeper once or twice |
 | 16 | 151-160 | `ice` | | Anemone with sleeper, anemone with lamp |
-| 17 | 161-170 | `ice` | | Bell, crab |
+| 17 | 161-170 | `ice` | | Bell, crab, and anemone, sleeper, a wheel |
 | 18 | 171-180 | `harbour` | | All of them, two at a time |
 | 19 | 181-190 | `harbour` | | Two or three at a time |
 | 20 | 191-200 | `harbour` | | Everything, and a feast at 200 |
