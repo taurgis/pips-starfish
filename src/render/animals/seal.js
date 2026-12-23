@@ -10,7 +10,7 @@ import { blob, soft, tube } from '../engine/geo.js';
 import { INK } from '../../shared/colors.js';
 import { Color } from 'three';
 import { aside, layBody, path, pin } from './long-body.js';
-import { arch, blink, clamp, ease, mix, span } from './motion.js';
+import { arch, away, blink, clamp, ease, mix, span } from './motion.js';
 import { ball, both, eyes, form, lighter, limb } from './parts.js';
 
 const GREY = '#97a9bd';
@@ -35,7 +35,7 @@ function moves(at, floor) {
   const [x, y] = at;
   const ground = floor - y;
   // Away from the nearer side of the picture.
-  const dir = x > 0.2 ? -1 : 1;
+  const dir = away(x);
   const far = (wx, wy, z = 1.9) => [wx * dir - x, Math.max(wy - y, floor - y + 0.8), z];
   // Out to one side, then a long round: downwards from a high porthole, upwards from a low one.
   const round = y > 0.2
@@ -59,26 +59,28 @@ function moves(at, floor) {
 
   /** Its flippers, its head and its face, on a body laid along `spine`. */
   function dress(bone, spine, size, o) {
-    const { sweep = 0, reach = 0, flat = 0, wave = 0, lying = false, tilt, gaze = 0, t, sway, shut = 1 } = o;
-    layBody(bone, 'spine', BONES, spine, { size, radius });
+    const { sweep = 0, reach = 0, flat = 0, wave = 0, lying = false, tilt, gaze = 0, snug = 0, loose = false, t, sway, shut = 1 } = o;
+    layBody(bone, 'spine', BONES, spine, { size, radius, loose });
     const tail = spine(0);
     for (const s of SIDES) {
-      pin(bone[hind(s)], tail, { side: 0.04 * s, size, half: 0.08, turn: s * (0.42 - flat * 0.15) + sweep });
+      pin(bone[hind(s)], tail, { side: 0.04 * s, size, half: 0.08, loose, turn: s * (0.42 - flat * 0.15 - Math.abs(snug) * 0.14) + sweep + snug * 0.95 });
       const chest = spine(0.7);
       let turn = s * mix(mix(0.62, 2.5, reach), 0.28, flat) + Math.sin(t * 2 + s) * 0.08 * sway;
+      // Curled up behind the glass, the one on the outside lies along its body.
+      turn *= 1 - Math.abs(snug) * (s === -Math.sign(snug) ? 0.9 : 0.2);
       // Lying on its side of a stone, both flippers are under it, and one lifts to scratch.
       if (lying) turn = 2.75 + s * 0.08;
       if (s > 0) turn = mix(turn, (lying ? 4.1 : 2.3) + Math.sin(t * 9) * 0.35 * sway, wave);
       const side = radius(0.7) * (lying ? 0.35 : s * 0.82);
-      pin(bone[fore(s)], chest, { side, front: lying ? s * 0.3 : 0.2 + reach * 0.15, size, half: 0.25, turn });
+      pin(bone[fore(s)], chest, { side, front: lying ? s * 0.3 : 0.2 + reach * 0.15, size, half: 0.25, loose, turn });
     }
     const neck = spine(1);
     const head = { p: [...neck.p], a: tilt ?? Math.sin(neck.a) * 0.9 };
     head.p[0] -= Math.sin(neck.a) * 0.14 * size;
     head.p[1] += Math.cos(neck.a) * 0.14 * size;
-    pin(bone.head, head, { front: 0.08, size, half: 0.45, turn: gaze });
+    pin(bone.head, head, { front: 0.08, size, half: 0.45, loose, turn: gaze });
     // The head's own parts move with it, as it sits on the root.
-    const stuck = (node, dx, dy, dz) => pin(node, head, { side: dx, ahead: dy, front: 0.08 + dz, size, half: 0.45, turn: gaze });
+    const stuck = (node, dx, dy, dz) => pin(node, head, { side: dx, ahead: dy, front: 0.08 + dz, size, half: 0.45, loose, turn: gaze });
     stuck(bone.eyes, 0, 0.08, 0);
     bone.eyes.scale.y *= shut;
     stuck(bone.muzzle, 0, -0.13, 0);
@@ -116,6 +118,7 @@ function moves(at, floor) {
       flat: swimming * (1 - settled),
       wave: ease(span(f, LONG - 0.5, LONG)),
       gaze: Math.sin(span(f, 0.1, 0.9) * Math.PI * 2) * 0.22,
+      snug: dir * (1 - ease(span(f, 0.15, 0.6))),
       t,
       sway,
       shut: f > 0 && f < LONG ? 1 - 0.7 * arch(f, 0.85, 1.15) : blink(t),
@@ -132,6 +135,7 @@ function moves(at, floor) {
     };
     const scratch = Math.max(0, Math.sin(t * 0.7 + 2)) ** 6 * sway;
     dress(bone, spine, BIG, {
+      loose: true,
       sweep: Math.sin(t * 3) * 0.12 * sway, flat: 0.4, lying: true, wave: scratch * 0.7, tilt: -0.15, gaze: Math.sin(t * 0.6) * 0.2 * sway, t, sway, shut: blink(t),
     });
   }
@@ -142,7 +146,7 @@ function moves(at, floor) {
     const long = body * BIG * 0.9;
     const phase = t * 6.5;
     const spine = (k) => aside(pool.at(d - (1 - k) * long), Math.sin(phase - (1 - k) * 3) * (1 - k) ** 1.5 * 0.26 * sway);
-    dress(bone, spine, BIG, { sweep: Math.sin(phase - 3.6) * 0.55 * sway, flat: 0.8, t, sway, shut: blink(t) });
+    dress(bone, spine, BIG, { loose: true, sweep: Math.sin(phase - 3.6) * 0.55 * sway, flat: 0.8, t, sway, shut: blink(t) });
   }
 
   /** Passing by, sweeping with its hind flippers. */
@@ -152,7 +156,7 @@ function moves(at, floor) {
     const line = straight[dir > 0 ? 0 : 1];
     const nose = (line.total + long) / 2;
     const spine = (k) => aside(line.at(nose - (1 - k) * long), Math.sin(phase - (1 - k) * 3) * (1 - k) ** 1.5 * 0.26 * sway);
-    dress(bone, spine, BIG, { sweep: Math.sin(phase - 3.6) * 0.55 * sway, flat: 0.8, t, sway, shut: blink(t) });
+    dress(bone, spine, BIG, { loose: true, sweep: Math.sin(phase - 3.6) * 0.55 * sway, flat: 0.8, t, sway, shut: blink(t) });
   }
 
   const does = { wait: free, out: free, sit, swim, pass };
@@ -212,6 +216,8 @@ function foreFlipper(detail, s) {
 export const seal = {
   long: LONG,
   back: -0.045,
+  fit: [0.89, -0.07, 0.34],
+  mirrors: true,
   sounds: [
     [0.55, 'grip'], [0.75, 'grip'], [0.95, 'puff'], [1.15, 'push'], [1.45, 'push'], [1.75, 'push'],
     [OUT, 'out'], [2.45, 'push'], [3.1, 'push'], [3.75, 'push'],

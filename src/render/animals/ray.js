@@ -8,7 +8,8 @@
 import { Color } from 'three';
 import { layChain, ribbon, settle, turnWithin } from './lay-spine.js';
 import { arch, blink, ease, FLAT, lag, mix, route, span } from './motion.js';
-import { ball, both, form, limb, smile } from './parts.js';
+import { ring } from '../engine/geo.js';
+import { ball, both, form, limb } from './parts.js';
 import { INK } from '../../shared/colors.js';
 
 const BACK = '#5d74c9';
@@ -35,9 +36,10 @@ const trailing = (s) => -0.5 + 0.22 * s ** 0.55;
 
 /**
  * Its wings and tail. `beat` is where in a stroke it is, `flap` how wide the
- * stroke, `fold` how far the wings are rolled up over its back.
+ * stroke, `fold` how far the wings are rolled up over its back, `curl` how far
+ * the tail is laid round to one side.
  */
-function shapeUp(bone, { beat, flap, fold, ripple = 0, sweep = 0, wag, t }) {
+function shapeUp(bone, { beat, flap, fold, ripple = 0, sweep = 0, curl = 0, wag, t }) {
   const step = WING / (BONES - 1);
   for (const s of SIDES) {
     const points = [];
@@ -59,14 +61,15 @@ function shapeUp(bone, { beat, flap, fold, ripple = 0, sweep = 0, wag, t }) {
   }
   const points = [];
   const faces = [];
+  let side = 0;
+  let behind = -0.48;
   for (let i = 0; i < TAIL; i++) {
     const out = i / (TAIL - 1);
-    points.push([
-      Math.sin(wag - out * 2.6) * 0.2 * out,
-      0.02 + out * out * 0.16,
-      -0.48 - out * TAIL_LONG,
-    ]);
+    points.push([side + Math.sin(wag - out * 2.6) * 0.2 * out * (1 - curl * 0.7), 0.02 + out * out * 0.16, behind]);
     faces.push([0, 1, 0]);
+    const bend = (out + 0.5 / (TAIL - 1)) * curl * 2.7;
+    side += (Math.sin(bend) * TAIL_LONG) / (TAIL - 1);
+    behind -= (Math.cos(bend) * TAIL_LONG) / (TAIL - 1);
   }
   layChain(bone, 'tail', points, faces);
 }
@@ -100,7 +103,9 @@ function moves(at, floor) {
     shapeUp(bone, {
       beat: mix(idle, beat, flying * (1 - settled)),
       flap: mix(0.13 * sway, 0.62, flying * (1 - settled * 0.65)) * (1 - rolled) * (1 - bump * 0.6),
-      fold: mix(0.16, 0, ease(span(f, 0, 0.45))) + rolled,
+      // Behind the glass its wings are half rolled up already, and its tail lies round it.
+      fold: mix(0.5, 0, ease(span(f, 0.1, 0.5))) + rolled,
+      curl: 1 - ease(span(f, 0.15, 0.8)),
       sweep: 0.2 * rolled,
       wag: t * 2.3 + beat * 0.5 * sway,
       t,
@@ -210,6 +215,7 @@ function face(detail) {
 export const ray = {
   long: LONG,
   back: -0.05,
+  fit: [0.88, 0, -0.26],
   sounds: [[0.75, 'bump'], [1.75, 'out'], [OUT + 0.15, 'flap'], [OUT + 0.15 + BEAT, 'flap'], [OUT + 0.15 + BEAT * 2, 'flap']],
   *shape(detail) {
     const wings = SIDES.map((s) => wingChain(detail, s));
@@ -243,8 +249,9 @@ export const ray = {
             ball(detail, [0, 0.2, -0.05], [0.055, 0.02, 0.06], SPOT, { size: 'tiny' }),
             ball(detail, [0.12, 0.17, -0.3], [0.045, 0.02, 0.05], SPOT, { size: 'tiny' }),
             ball(detail, [-0.1, 0.18, 0.2], [0.045, 0.02, 0.05], SPOT, { size: 'tiny' }),
-            ...both((s) => ball(detail, [0.19 * s, -0.01, 0.69], [0.055, 0.035, 0.022], '#ff9db8', { size: 'small' })),
-            smile(detail, 0.085, [0, 0, 0.725]),
+            ...both((s) => ball(detail, [0.2 * s, 0.02, 0.685], [0.05, 0.034, 0.022], '#ff9db8', { size: 'small' })),
+            // On top of its snout, where we look: a ray's own mouth is underneath.
+            ring({ c: [0, 0.075, 0.71], radius: 0.07, tube: 0.02, rot: [-0.55, 0, Math.PI], seg: [detail.ring[0], detail.ring[1]], arc: Math.PI }, INK, 0),
           ],
         },
         { name: 'eyes', in: 'body', at: [0, 0.14, 0.62], shapes: look.shapes, details: look.details },

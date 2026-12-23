@@ -36,6 +36,16 @@ export const PIP_DETAIL = Object.freeze({
   saver: DETAIL.saver,
 });
 
+/**
+ * An animal per quality: it looks a child in the eye through the glass, so its large round forms
+ * and its eyes are finer than those of the scenery. It costs hardly more, as only one moves at a time.
+ */
+export const ANIMAL_DETAIL = Object.freeze({
+  high: { ...DETAIL.high, big: [22, 14], mid: [13, 8], small: [10, 6], tiny: [8, 4], ring: [6, 16] },
+  balanced: { ...DETAIL.balanced, big: [18, 11], mid: [10, 6], small: [8, 5], tiny: [7, 4], ring: [5, 12] },
+  saver: DETAIL.saver,
+});
+
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 /** Smooth 0..1 step between the two edges, in either order. */

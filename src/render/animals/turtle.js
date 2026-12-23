@@ -126,7 +126,8 @@ function moves(at, floor) {
     const stir = Math.sin(t * 2.2) * sway;
     const down = stroke(beat, 0.4);
     flippers(bone, {
-      rows: mix(-0.45 + stir * 0.12, 0.65 - down * 1.45, swimming),
+      // Behind the glass they lie along its shell, for there is no room to spread them.
+      rows: mix(mix(-0.98, -0.45, peek) + stir * 0.1, 0.65 - down * 1.45, swimming),
       sweep: (0.35 + (0.5 - down) * 1.1) * swimming * (1 - settled * 0.6),
       pitch: Math.sin(beat * Math.PI * 2) * 0.5 * swimming,
       hold: [0, 1].map((i) => ease(span(f, 1 + i * 0.16, 1.25 + i * 0.16)) * (1 - ease(span(f, 1.85, OUT)))),
@@ -209,6 +210,7 @@ function flipper(detail, s, wide, long) {
 export const turtle = {
   long: LONG,
   back: -0.006,
+  fit: [0.86, 0, 0.21],
   sounds: [[1.05, 'push'], [1.22, 'push'], [2, 'out'], [OUT, 'flap'], [OUT + BEAT, 'flap'], [OUT + BEAT * 2, 'flap']],
   *shape(detail) {
     const fins = [

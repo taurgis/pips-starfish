@@ -178,7 +178,7 @@ function frontGeometry(look, level, d) {
   ]);
   const [wx, wy, r] = level.window;
   const y = wy - FLOOR;
-  const frame = ring({ c: [0, 0, 0], radius: r * 1.07, tube: r * 0.12, seg: [d.ring[0] + 3, d.ring[1] * 3] }, look.frame)
+  const frame = ring({ c: [0, 0, 0], radius: r * 1.07, tube: r * 0.12, seg: [d.ring[0] + 3, d.level ? 40 : d.ring[1] * 3] }, look.frame)
     .scale(1, 1, 0.3 / Math.max(1, r))
     .translate(wx, y, WALL.z);
   const rivets = Array.from({ length: 8 }, (_, k) => {

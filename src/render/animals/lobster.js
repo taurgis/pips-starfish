@@ -157,7 +157,7 @@ function moves(at, floor) {
     const flap = (cycle < 0.07 ? ease(cycle / 0.07) : 1 - ease(span(cycle, 0.07, 0.2))) * sway;
     const hop = arch(cycle, 0, 0.2) * 0.35 * sway;
     place(
-      bone, [Math.sin(beat) * 1.05 * sway, ground + FEET * BIG + hop, 0], BIG, 1, -SIDEWAYS * way, 0.28,
+      bone, [Math.sin(beat) * 0.8 * sway, ground + FEET * BIG + hop, 0], BIG, 1, -SIDEWAYS * way, 0.28,
     );
     bone.eyes.scale.y = blink(t);
     tail(bone, 0.05 + flap * 0.65);
@@ -178,7 +178,7 @@ function clawArm(detail, s) {
       at: [0.26 * s, -0.04, 0.22],
       shapes: [
         cyl({ c: [0, 0.2, 0], r: 0.075, top: 0.065, len: 0.4, sides: detail.sides }, BLUE, 0),
-        form(detail, [0, 0.55, 0], [0.18, 0.23, 0.12], BLUE),
+        ball(detail, [0, 0.55, 0], [0.18, 0.23, 0.12], BLUE),
         ball(detail, [-0.08 * s, 0.82, 0], [0.07, 0.19, 0.08], BLUE, { rot: [0, 0, -0.18 * s] }),
       ],
       details: [ball(detail, [0, 0.55, 0.11], [0.08, 0.1, 0.03], PALE, { size: 'small' })],
@@ -198,8 +198,8 @@ function walkingLeg(detail, s, k) {
     in: 'all',
     at: [0.22 * s, -0.16, 0.2 - k * 0.15],
     shapes: [
-      ball(detail, [0.18 * s, -0.04, 0], [0.19, 0.045, 0.045], darker(BLUE, 0.88), { rot: [0, 0, -0.2 * s], size: 'small' }),
-      ball(detail, [0.36 * s, -0.23, 0], [0.045, 0.17, 0.045], darker(BLUE, 0.8), { rot: [0, 0, 0.25 * s], size: 'small' }),
+      ball(detail, [0.18 * s, -0.04, 0], [0.19, 0.045, 0.045], darker(BLUE, 0.88), { rot: [0, 0, -0.2 * s], size: 'tiny' }),
+      ball(detail, [0.36 * s, -0.23, 0], [0.045, 0.17, 0.045], darker(BLUE, 0.8), { rot: [0, 0, 0.25 * s], size: 'tiny' }),
     ],
   };
 }
@@ -210,7 +210,7 @@ function feelerParts(detail, s) {
     name: feeler(s, k),
     in: k === 0 ? 'head' : feeler(s, k - 1),
     at: k === 0 ? [0.1 * s, 0.24, 0.1] : [0, 0.34, 0],
-    shapes: [cyl({ c: [0, 0.17, 0], r: 0.028 - k * 0.006, top: 0.022 - k * 0.006, len: 0.36, sides: Math.max(4, detail.sides - 4) }, FEELER, 0)],
+    shapes: [cyl({ c: [0, 0.17, 0], r: 0.028 - k * 0.006, top: 0.022 - k * 0.006, len: 0.36, sides: Math.max(4, detail.sides - 4) }, FEELER, 0), ...(k ? [ball(detail, [0, 0, 0], [0.025 - k * 0.004, 0.025, 0.025 - k * 0.004], FEELER, { size: 'tiny' })] : [])],
   }));
 }
 
@@ -218,6 +218,7 @@ function feelerParts(detail, s) {
 export const lobster = {
   long: LONG,
   back: -0.02,
+  fit: [0.835, 0, -0.27],
   sounds: [
     [0.45, 'grip'], [0.75, 'grip'], [1.55, 'out'], [LAND, 'bump'],
     [2.85, 'step'], [3.02, 'step'], [3.2, 'step'],
@@ -236,7 +237,7 @@ export const lobster = {
       name: `tail${k}`,
       in: k === 0 ? 'all' : `tail${k - 1}`,
       at: k === 0 ? [0, 0, -0.27] : [0, 0, -0.23],
-      shapes: [form(detail, [0, 0, -0.12], [0.24 - k * 0.035, 0.19 - k * 0.03, 0.17], k % 2 ? darker(BLUE, 0.9) : BLUE)],
+      shapes: [ball(detail, [0, 0, -0.12], [0.24 - k * 0.035, 0.19 - k * 0.03, 0.17], k % 2 ? darker(BLUE, 0.9) : BLUE)],
     });
     const tails = [segment(0), segment(1), segment(2)];
     yield;

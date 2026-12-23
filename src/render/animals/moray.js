@@ -5,7 +5,7 @@
  * its head went, and swims in waves that run from its head to its tail.
  */
 
-import { CatmullRomCurve3, Vector3 } from 'three';
+import { CatmullRomCurve3, Color, Vector3 } from 'three';
 import { blink, clamp, ease, FLAT, mix, span } from './motion.js';
 import { ball, both, eyes, form, limb } from './parts.js';
 import { layChain } from './ribbon.js';
@@ -149,9 +149,9 @@ function moves(at, floor) {
     bone.eyes.scale.y = blink(t);
     // From the head down to the stone, and round it.
     const curl = measured([
-      [0, ground + 1.2, 0.2], [-0.1, ground + 0.75, -0.05], [-0.45, ground + 0.3, 0.05], [-0.9, ground + 0.2, 0.3],
-      [-0.6, ground + 0.18, 0.75], [0.3, ground + 0.16, 0.85], [1, ground + 0.14, 0.45], [1.1, ground + 0.12, -0.2],
-      [0.6, ground + 0.11, -0.6],
+      [0, ground + 1.2, 0.2], [-0.02, ground + 0.8, -0.05], [-0.25, ground + 0.42, -0.25], [-0.75, ground + 0.24, -0.25],
+      [-1.15, ground + 0.2, 0.15], [-0.9, ground + 0.18, 0.62], [-0.15, ground + 0.16, 0.85], [0.7, ground + 0.14, 0.7],
+      [1.15, ground + 0.12, 0.2],
     ]);
     const long = BODY * BIG;
     layChain(bone, 'body', BONES, (s) => {
@@ -192,20 +192,24 @@ function moves(at, floor) {
 export const moray = {
   long: LONG,
   back: -0.02,
+  fit: [1, 0.13, 0.14],
   sounds: [[0.3, 'grip'], [1.15, 'push'], [1.75, 'push'], [OUT, 'out'], [2.9, 'flap'], [3.6, 'flap']],
   *shape(detail) {
     const rings = [30, 40, 56][detail.level];
     const sides = [6, 8, 12][detail.level];
+    const skinColour = new Color(SKIN);
+    const spotColour = new Color(SPOT);
     const spots = (s, angle, out) => {
       const patch = Math.sin(s * 47 + Math.sin(angle * 3) * 1.4) * Math.sin(angle * 4 + s * 19);
-      out.set(Math.sin(angle) < -0.2 || patch < 0.35 ? SKIN : SPOT);
+      out.copy(skinColour).lerp(spotColour, Math.sin(angle) < -0.2 ? 0 : clamp((patch - 0.2) * 3.5));
     };
     const skin = limb({ length: BODY, rings, sides, radius, colour: spots });
     yield;
     // Its long fin, on its back and belly together, as a moray wears it.
     const fin = limb({
       length: BODY * 1.02, rings, sides: 6,
-      radius: (s) => radius(s) * mix(1.05, 1.75, clamp(s * 5)),
+      // Along its whole back, and round the end of its tail to a point.
+      radius: (s) => radius(s) * mix(1.05, 1.75, clamp(s * 5)) * Math.sqrt(1 - 0.97 * clamp(s) ** 9),
       colour: (s, angle, out) => out.set(FIN),
     }).scale(1, 1, 0.16);
     yield;
@@ -227,12 +231,13 @@ export const moray = {
           ],
         },
         { name: 'eyes', in: 'head', at: [0, 0.13, 0.27], shapes: face.shapes, details: face.details },
-        { name: 'mouth', in: 'head', at: [0, -0.2, 0.27], details: [ball(detail, [0, 0, 0], [0.17, 0.08, 0.07], '#a8435c')] },
+        { name: 'mouth', in: 'head', at: [0, -0.18, 0.28], details: [ball(detail, [0, 0, 0], [0.17, 0.08, 0.08], '#a8435c')] },
         {
           name: 'jaw',
           in: 'head',
-          at: [0, -0.23, 0.22],
-          shapes: [form(detail, [0, -0.02, 0.04], [0.23, 0.08, 0.19], '#d3df72')],
+          at: [0, -0.165, 0.2],
+          // As long as its snout, and closing against it.
+          shapes: [form(detail, [0, -0.02, 0.02], [0.22, 0.12, 0.185], '#c6d660')],
         },
       ],
       chains: [{ name: 'body', bones: BONES, length: BODY, shapes: [skin, fin] }],
