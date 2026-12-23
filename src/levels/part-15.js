@@ -1,0 +1,185 @@
+/**
+ * @file Levels 141 to 150, the icy sea: the anemone (new), with the moon and,
+ * in the thinking places, the lamp, a hook, the bell or the sleeper
+ * (docs/level-plan.md sections 2 and 3). Each board is a shape that was drawn
+ * first; a search then placed the starfish and holes.
+ */
+
+/** @type {import('../contracts.js').Level[]} */
+export const LEVELS = [
+  // The ice peak: the one free hole stands beside it, and the anemone there opens only when the sea comes back.
+  {
+    id: 141, place: 'ice', role: 'show', dots: 1,
+    holes: [[-1, 0.5], [0, 1.5], [1, 0.5], [2, 1.5]],
+    stars: [0, 1, 2],
+    pieces: [
+      { kind: 'wood', holes: [[-1, 0.5], [0, 1.5]] },
+      { kind: 'wood', holes: [[0, 1.5], [1, 0.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [3],
+    window: [0, -1, 1],
+    animal: 'seal',
+    plan: [{ moon: true }, { from: 0, to: 3 }, { from: 1, to: 0 }, { from: 2, to: 1 }],
+    lesson: { idea: 'anemone' },
+  },
+  // Three icicles: two drop straight away, the long one waits for the flood, because an anemone holds its starfish.
+  {
+    id: 142, place: 'ice', role: 'use', dots: 1,
+    holes: [[-1, 1.5], [1, 0.5], [0, 1.5], [1, 1.5], [0, 0.5]],
+    stars: [0, 1, 2],
+    pieces: [
+      { kind: 'iron', holes: [[-1, 1.5], [-1, 0.5], [-1, -0.5]] },
+      { kind: 'iron', holes: [[0, 1.5], [0, 0.5]] },
+      { kind: 'iron', holes: [[1, 1.5], [1, 0.5], [1, -0.5], [1, -1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [1],
+    window: [-0.5, -2, 1],
+    animal: 'penguin',
+    plan: [{ from: 0, to: 3 }, { from: 2, to: 0 }, { from: 3, to: 2 }, { moon: true }, { from: 1, to: 4 }],
+  },
+  // The sledge with a lamp: the wooden sides float off and the iron runner stays, with its light.
+  {
+    id: 143, place: 'ice', role: 'twist', dots: 2,
+    holes: [[1, -1.5], [-1, -1.5], [1, 0.5], [-1, 0.5], [-1, -2.5]],
+    stars: [0, 1, 2, 3],
+    pieces: [
+      { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5], [2, -1.5]] },
+      { kind: 'wood', holes: [[-1, -1.5], [-1, -0.5], [-1, 0.5]] },
+      { kind: 'wood', holes: [[-2, 0.5], [-1, 0.5], [0, 0.5], [1, 0.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [2],
+    lamp: 0,
+    window: [0, 2, 1],
+    animal: 'seal',
+    plan: [{ from: 3, to: 4 }, { from: 4, to: 3 }, { moon: true }, { from: 2, to: 4 }, { from: 1, to: 2 }],
+  },
+  // The snowflake: an anemone at the heart of the three bars holds the middle starfish until the water is back.
+  {
+    id: 144, place: 'ice', role: 'breather', dots: 1,
+    holes: [[1, 1.5], [0, 0.5], [1, -0.5], [-1, -0.5]],
+    stars: [0, 1],
+    pieces: [
+      { kind: 'wood', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]] },
+      { kind: 'iron', holes: [[-1, -0.5], [0, 0.5], [1, 1.5]] },
+      { kind: 'wood', holes: [[1, -0.5], [0, 0.5], [-1, 1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [1],
+    window: [0, -2, 1],
+    animal: 'penguin',
+    plan: [{ moon: true }, { from: 1, to: 2 }, { from: 0, to: 1 }, { from: 2, to: 3 }],
+  },
+  // The ice axe: its iron head hangs from an anemone, so the sea has to be in before it can swing.
+  {
+    id: 145, place: 'ice', role: 'stretch', dots: 2,
+    holes: [[0, 2.5], [1, 0.5], [0, 0.5], [-1, -1.5], [1, -1.5], [2, -1.5]],
+    stars: [0, 1, 2, 3, 4],
+    pieces: [
+      { kind: 'iron', holes: [[0, 2.5], [1, 2.5], [1, 1.5], [1, 0.5], [1, -0.5]], body: { line: [[0, 2.5], [1, 2.5], [1, -0.5]] } },
+      { kind: 'wood', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]] },
+      { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [0],
+    window: [-1.5, 2, 1],
+    animal: 'seal',
+    plan: [{ from: 2, to: 5 }, { from: 3, to: 2 }, { moon: true }, { from: 0, to: 3 }, { from: 1, to: 0 }, { from: 4, to: 1 }],
+  },
+  // The ice bridge: the sea has to go out once more, so that what is left of it swings into the bell.
+  {
+    id: 146, place: 'ice', role: 'sly', dots: 3,
+    holes: [[-1, 1.5], [1, 1.5], [-1, 0.5], [-2, -1.5]],
+    stars: [0, 1, 2],
+    pieces: [
+      { kind: 'wood', holes: [[-1, 1.5], [0, 1.5], [1, 1.5]] },
+      { kind: 'wood', holes: [[-1, -0.5], [-1, 0.5], [-1, 1.5]] },
+      { kind: 'iron', holes: [[1, -0.5], [1, 0.5], [1, 1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [1],
+    bell: [-1.75, 2.25],
+    window: [0, -1.5, 1],
+    animal: 'penguin',
+    plan: [{ from: 2, to: 3 }, { moon: true }, { from: 1, to: 2 }, { from: 2, to: 1 }, { moon: true }, { from: 0, to: 2 }],
+  },
+  // The ski tracks: two slopes side by side, and the middle starfish stays in her anemone until the flood.
+  {
+    id: 147, place: 'ice', role: 'breather', dots: 1,
+    holes: [[-1, 0.5], [-2, -0.5], [0, 0.5], [1, 1.5], [1, -0.5]],
+    stars: [0, 1, 2],
+    pieces: [
+      { kind: 'wood', holes: [[-2, -0.5], [-1, 0.5], [0, 1.5]] },
+      { kind: 'iron', holes: [[-1, -0.5], [0, 0.5], [1, 1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [0],
+    window: [0, -2, 1],
+    animal: 'seal',
+    plan: [{ from: 2, to: 4 }, { from: 1, to: 2 }, { moon: true }, { from: 0, to: 3 }],
+  },
+  // The ledges of ice: the top ledge swings down to wake her, once the sea has gone out again.
+  {
+    id: 148, place: 'ice', role: 'mix', dots: 2,
+    holes: [[-2, -1.5], [0, -1.5], [2, 0.5], [0, 0.5], [2, -1.5]],
+    stars: [0, 1, 2, 3],
+    pieces: [
+      { kind: 'iron', holes: [[-2, -1.5], [-1, -1.5], [0, -1.5]] },
+      { kind: 'iron', holes: [[0, -1.5], [0, -0.5], [0, 0.5]] },
+      { kind: 'wood', holes: [[0, 0.5], [1, 0.5], [2, 0.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [4],
+    asleep: [1],
+    window: [-1.5, 0, 1],
+    animal: 'ray',
+    plan: [{ moon: true }, { from: 0, to: 4 }, { from: 2, to: 0 }, { moon: true }, { from: 3, to: 2 }, { from: 1, to: 3 }],
+  },
+  // The two masts: the bell rings late, when the water leaves and the middle bar swings into it.
+  {
+    id: 149, place: 'ice', role: 'peak', dots: 3,
+    holes: [[-1, -0.5], [0, -0.5], [0, 0.5], [1, 0.5], [0, 2.5]],
+    stars: [0, 1, 2, 3],
+    pieces: [
+      { kind: 'iron', holes: [[-2, -0.5], [-1, -0.5], [0, -0.5], [1, -0.5]] },
+      { kind: 'wood', holes: [[-1, -0.5], [-1, 0.5], [-1, 1.5]] },
+      { kind: 'wood', holes: [[0, -1.5], [0, -0.5], [0, 0.5]] },
+      { kind: 'wood', holes: [[1, -0.5], [1, 0.5], [1, 1.5]] },
+    ],
+    moon: true,
+    anemones: [0],
+    bell: [-2, 0.75],
+    window: [-1.5, -2, 1],
+    animal: 'seal',
+    plan: [{ from: 1, to: 4 }, { from: 0, to: 1 }, { from: 3, to: 0 }, { from: 4, to: 3 }, { moon: true }, { from: 2, to: 4 }],
+  },
+  // The igloo, with a penguin in the doorway: five blocks, and an anemone in the last corner.
+  {
+    id: 150, place: 'ice', role: 'feast', dots: 1,
+    holes: [[-2, 0.5], [-1, 1.5], [2, 0.5], [1, 1.5], [-2, -1.5], [2, -1.5]],
+    stars: [0, 1, 2, 3, 4],
+    pieces: [
+      { kind: 'wood', holes: [[-2, -1.5], [-2, -0.5], [-2, 0.5]] },
+      { kind: 'iron', holes: [[2, -1.5], [2, -0.5], [2, 0.5]] },
+      { kind: 'wood', holes: [[-2, 0.5], [-1, 1.5]] },
+      { kind: 'wood', holes: [[1, 1.5], [2, 0.5]] },
+      { kind: 'iron', holes: [[-1, 1.5], [0, 1.5], [1, 1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    anemones: [4],
+    window: [0, 0, 1],
+    animal: 'penguin',
+    plan: [{ from: 0, to: 5 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 5, to: 2 }, { from: 3, to: 5 }, { moon: true }, { from: 4, to: 3 }],
+  },
+];
