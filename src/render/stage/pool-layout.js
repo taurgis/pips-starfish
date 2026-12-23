@@ -27,8 +27,14 @@ const LOW = 0.15;
 const ROW_HIGH = 2.3;
 /** An animal dips as it swims: it does so this far in front of its rock, and this much above it. */
 const SWIM_OUT = 0.7;
+/** Neighbours swim this much nearer or further than each other, so that they pass and do not touch. */
+const ASIDE = 1.8;
 const SWIM_UP = 0.5;
 const CLOSE_UP = 1.2;
+/** Each row of rocks stands this far behind the one in front of it. */
+const ROW_BACK = 0.4;
+/** The front of the rock behind an animal, from the middle of its own spot, with a little room. */
+export const ROCK_BEHIND = 0.42;
 /** The treasures lie this far in front of the rocks. */
 const TREASURE_Z = 1.5;
 /** What an animal of ordinary size measures, roughly: the columns are chosen for it. */
@@ -77,7 +83,7 @@ export function poolLayout(aspect, animals, treasures, { close = false } = {}) {
   for (let row = 0; spots.length < animals; row++) {
     const count = Math.min(best.columns, animals - spots.length);
     for (let i = 0; i < count; i++) {
-      const z = -row * 0.4;
+      const z = -row * ROW_BACK;
       // Rows stand a little aside of each other, so that nobody stands right behind another.
       const aside = count === best.columns && best.rows > 1 ? (row % 2 ? 0.12 : -0.12) * best.each : 0;
       const x = ((i - (count - 1) / 2) * best.each + aside) * (close ? 0 : 1);
@@ -87,7 +93,7 @@ export function poolLayout(aspect, animals, treasures, { close = false } = {}) {
         x, y, z,
         wide: close ? 2.6 : best.each * 0.92,
         high: close ? 2.2 : Math.min(2.2, best.step * 1.05),
-        swim: [x * 0.92, y + (close ? CLOSE_UP : Math.max(SWIM_UP, lift)), z + SWIM_OUT],
+        swim: [x * 0.92, y + (close ? CLOSE_UP : Math.max(SWIM_UP, lift)), z + SWIM_OUT + ((row + i) % 2 || close ? 0 : ASIDE)],
       });
     }
   }

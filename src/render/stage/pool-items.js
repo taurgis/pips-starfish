@@ -25,6 +25,8 @@ export function createPoolAnimal(key) {
     animal: null,
     /** Its size as it sits, at scale 1. */
     box: { x: 2.6, y: 2 },
+    /** How far it reaches behind its own middle, sitting and swimming, at scale 1. */
+    back: { sit: 0, swim: 0 },
     scale: 1,
     /** Its own clock, so that no two move in step, and the seconds it still does its own thing. */
     clock: 0,
@@ -34,6 +36,28 @@ export function createPoolAnimal(key) {
 }
 
 /** @typedef {ReturnType<typeof createPoolAnimal>} PoolAnimal */
+
+const vertex = new Vector3();
+/** When it is measured, in seconds: spread over its slowest round. */
+const MOMENTS = [0, 1.7, 3.1, 4.7, 6.3, 7.6, 9.2, 10.9, 12.4];
+
+/** How far behind its own middle it reaches while it does this at `t`. Its holder stands at 0. */
+function reachesBack(animal, what, t) {
+  animal.pose(what, t);
+  animal.object.updateMatrixWorld(true);
+  const mesh = /** @type {any} */ (animal.object.getObjectByName('animal'));
+  let most = 0;
+  for (let i = 0; i < mesh.geometry.attributes.position.count; i++) {
+    most = Math.max(most, -mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrix).applyMatrix4(animal.object.matrix).z);
+  }
+  return most;
+}
+
+/**
+ * How far forward of its spot it has to be, so that nothing of it goes into the rock behind.
+ * @param {PoolAnimal} item @param {'sit'|'swim'} what @param {number} wall the front of that rock
+ */
+export const clearOf = (item, what, wall) => wall + item.back[what] * item.scale;
 
 /**
  * The steps that make it, in order: small ones for its shape and then the figure.
@@ -61,6 +85,11 @@ export function animalWork(item, detail) {
       item.animal = animal;
       item.holder.add(animal.object);
     },
+    ...MOMENTS.map((t) => () => {
+      for (const what of /** @type {const} */ (['sit', 'swim'])) {
+        item.back[what] = Math.max(item.back[what], reachesBack(/** @type {any} */ (item.animal), what, t));
+      }
+    }),
   ];
 }
 
@@ -92,6 +121,24 @@ export function poseAnimal(item, afloat, t, calm) {
       bone.scale.lerpVectors(sat[i].s, bone.scale, k);
     });
   }
+}
+
+/**
+ * How far it has wandered from its own middle in this pose: the mean of the bones that carry the rest.
+ * Their places are in the space of its holder, so nothing has to be worked out for it.
+ * @param {PoolAnimal} item @returns {[number, number]}
+ */
+export function wandered(item) {
+  const mesh = /** @type {any} */ (item.animal?.object.getObjectByName('animal'));
+  const { bones } = mesh.skeleton;
+  let [x, y, count] = [0, 0, 0];
+  for (const bone of bones) {
+    if (bone.parent !== bones[0]) continue;
+    x += bone.position.x;
+    y += bone.position.y;
+    count += 1;
+  }
+  return count ? [bones[0].position.x + x / count, bones[0].position.y + y / count] : [0, 0];
 }
 
 const sum = new Vector3();
