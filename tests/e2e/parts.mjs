@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS } from '../../src/levels/index.js';
 import { LEVELS_PER_PART, partOf } from '../../src/shared/campaign.js';
-import { arrived, key, PORTRAIT, serveGame, solve } from './game.mjs';
+import { arrived, key, PORTRAIT, serveGame, shot, solve } from './game.mjs';
 import { playThrough } from './play.mjs';
 
 /** @param {number} first @param {number} last the parts, both counted */
@@ -32,16 +32,18 @@ export function playParts(first, last) {
   }
 }
 
-/** After the last live level the card says that more is coming, and leads to the sea map. */
+/** After the last level of the journey the card ends it, and leads to the sea map. */
 export function playLast() {
   const game = serveGame();
   const last = LEVELS[LEVELS.length - 1];
 
-  test(`level ${last.id}, the last that is live, leads to the sea map`, { timeout: 300_000 }, async () => {
+  test(`level ${last.id}, the last one, ends the journey and leads to the sea map`, { timeout: 300_000 }, async () => {
     const { context, page, problems } = await game.open(PORTRAIT, { solved: LEVELS.slice(0, -1).map((level) => level.id) });
     await page.click(key('play'));
     await arrived(page, last.id);
     await solve(page, last);
+    await page.waitForSelector('.play-card--end');
+    await shot(page, 'the-end');
     await page.click(`.play-card ${key('next')}`);
     await page.waitForSelector(key('back'));
     assert.deepEqual(problems, []);

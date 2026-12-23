@@ -8,8 +8,8 @@ const tick = () => new Promise((resolve) => { setImmediate(resolve); });
 function solved(extra = {}) {
   const at = open();
   const pictures = [];
-  /** @type {any} */ (at.callbacks).showPart = (parent, part) => {
-    const picture = { parent, part, stopped: false };
+  /** @type {any} */ (at.callbacks).showPart = (parent, part, everyone) => {
+    const picture = { parent, part, everyone, stopped: false };
     pictures.push(picture);
     return () => { picture.stopped = true; };
   };
@@ -51,11 +51,25 @@ test('the end of a part: its animal swims to the pool, and two ways on of one ki
   assert.equal(at.pictures[0].stopped, true);
 });
 
-test('after the last part the way on is the sea map, and a second of a kind is little', () => {
-  const at = solved({ earned: { part: 11 }, last: true });
+test('after the last live part the way on is the sea map, and a second of a kind is little', () => {
+  const at = solved({ earned: { part: 11 }, last: true, more: true });
   assert.match(at.words(card(at)), /little one/i);
+  assert.match(at.words(card(at)), /along the coast/i);
   at.find('next').click();
   assert.equal(at.called('map').length, 1);
+});
+
+test('the end of the journey: the whole coast is free, everybody is in the picture, and no way onward', async () => {
+  const at = solved({ earned: { part: 20 }, last: true, more: false });
+  await tick();
+  assert.match(at.words(card(at)), /whole coast is free/i);
+  assert.match(at.words(card(at)), /all the animals/i);
+  assert.doesNotMatch(at.words(card(at)), /along the coast/i);
+  assert.equal(at.pictures[0].everyone, true);
+  assert.equal(at.called('say').at(-1)[1], 'cheer');
+  assert.deepEqual(ways(at).map((node) => node.getAttribute('data-key')), ['home', 'next']);
+  at.find('next').click();
+  assert.deepEqual([at.called('map').length, at.called('next').length], [1, 0]);
 });
 
 test('a used-up day: no way on until a grown-up gives more time', async () => {

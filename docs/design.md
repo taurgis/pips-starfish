@@ -186,6 +186,7 @@ A level that was solved before never counts as the first time. If the idea of a 
 | Game | Top: Home and the level. Bottom, from left to right: a small Again, Step back beside it, and the moon, large, with an arrow that shows where the water goes. Left-handed turns this round; a phone on its side has them in a column, the moon lowest. Pip stands at the edge of the board and is the button for help, with a sign that says so |
 | Solved | Low card at the edge. Pip and the animal stay in view |
 | End of a part | Calm. The animal swims to the pool, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On along the coast" |
+| End of the journey | The card of the last part to be finished: "The whole coast is free!", the whole pool with every animal and treasure, Pip cheers, and "Done for now" beside "Sea map". Nothing says that there is more |
 | Tide pool | The animals and treasures that were earned, and the moon. Tapping one makes it do something and says what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about |
 

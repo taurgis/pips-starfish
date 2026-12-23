@@ -1,7 +1,8 @@
 /**
  * @file What the two lasting rewards look like, instead of the ordinary card. A
  * finished part of ten: a calm card on which its animal swims into the pool, with
- * two ways on of the same size and colour. A treasure: the ordinary card with the
+ * two ways on of the same size and colour. The last part to be finished ends the
+ * journey: the whole pool is on it, and the ways are home and the sea map. A treasure: the ordinary card with the
  * treasure and what the child did. Null gives the ordinary card (`card.js`).
  */
 
@@ -48,7 +49,10 @@ function treasureCard(result, feat, words, callbacks, onChange) {
 function partCard(result, part, callbacks, onChange) {
   const animal = animalOfPart(part);
   const name = animalName(animal?.name ?? 'octopus', animal?.small);
-  const title = t('pool.newHere');
+  // Nothing is left to solve, and nothing comes in a later version.
+  const end = result.last && !result.more;
+  const title = t(end ? 'play.allDone' : 'pool.newHere');
+  const line = end ? t('pool.everyone') : name;
   const picture = el('div', { class: 'play-pool', 'aria-hidden': 'true' });
 
   const way = (key, art, text, onClick) => el('button', { class: 'btn play-way', 'data-key': key, onClick }, [
@@ -63,7 +67,7 @@ function partCard(result, part, callbacks, onChange) {
     else if (added) nodes.push(createAdded());
     const home = way('home', 'home', t(tired ? 'play.home' : 'pool.done'), () => callbacks.onHome());
     // Done for now comes first in reading order; neither is made to look like the thing to do.
-    const on = tired ? null : way('next', result.last ? 'globe' : 'next', t('pool.on'),
+    const on = tired ? null : way('next', result.last ? 'globe' : 'next', t(end ? 'play.map' : 'pool.on'),
       () => (result.last ? callbacks.onMap() : callbacks.onNext()));
     nodes.push(el('div', { class: 'play-ways' }, on ? [home, on] : [home]));
     if (tired) nodes.push(createMoreTime(() => callbacks.onMoreTime(goOn)));
@@ -71,10 +75,11 @@ function partCard(result, part, callbacks, onChange) {
   }
 
   let shown = content(result.rest, false);
-  const node = el('div', { class: 'card play-card play-card--part', role: 'dialog', 'aria-label': title }, [
+  const classes = `card play-card play-card--part${end ? ' play-card--end' : ''}`;
+  const node = el('div', { class: classes, role: 'dialog', 'aria-label': title }, [
     el('h2', { text: title }),
     picture,
-    createText(name, callbacks),
+    createText(line, callbacks),
     ...shown.nodes,
   ]);
 
@@ -83,9 +88,9 @@ function partCard(result, part, callbacks, onChange) {
   const made = {
     node,
     primary: shown.primary,
-    say: `${title} ${name}`,
-    // Pip waves the newcomer in.
-    mood: /** @type {const} */ ('wave'),
+    say: `${title} ${line}`,
+    // Pip waves the newcomer in, and cheers at the end of the journey.
+    mood: /** @type {import('../../contracts.js').PipMood} */ (end ? 'cheer' : 'wave'),
     dispose() {
       gone = true;
       stop?.();
@@ -95,7 +100,7 @@ function partCard(result, part, callbacks, onChange) {
 
   // The picture needs its place on the page first.
   queueMicrotask(() => {
-    if (!gone) stop = callbacks.showPart?.(picture, part) ?? null;
+    if (!gone) stop = callbacks.showPart?.(picture, part, end) ?? null;
   });
 
   /** The same card with the way on back. */

@@ -10,6 +10,7 @@ function setUp(save = {}) {
   const seen = { played: [], tired: 0, opened: [], forgot: 0, home: [], sounds: [], crash: null };
   let home = null;
   let settings = null;
+  const pools = [];
   let data = { solved: [], feats: [], newest: null, muted: true, soundChosen: false, parental: {}, crashReports: false, ...save };
   const state = {
     get save() { return data; },
@@ -23,7 +24,7 @@ function setUp(save = {}) {
     back: { push: () => () => {} },
     reader: { speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} },
     install: {},
-    levels: [{ id: 1, place: 'garden', dots: 1 }],
+    levels: Array.from({ length: 20 }, (_, i) => ({ id: i + 1, place: 'reef', dots: 1 })),
     state: () => state,
     onPlay: (id) => seen.played.push(id),
     playing: () => false,
@@ -35,7 +36,11 @@ function setUp(save = {}) {
     screens: {
       createHome: (_root, callbacks) => {
         home = callbacks;
-        return { open: (name) => seen.home.push(name), close() {}, refresh() {} };
+        const picture = (_parent, setup) => {
+          setup({ showPool: (pool) => pools.push(pool) });
+          return () => {};
+        };
+        return { open: (name) => seen.home.push(name), close() {}, refresh() {}, picture };
       },
       createSettings: (_root, callbacks) => {
         settings = callbacks;
@@ -49,7 +54,7 @@ function setUp(save = {}) {
       }),
     },
   });
-  return { menus, seen, state, home: () => home, settings: () => settings };
+  return { menus, seen, state, pools, home: () => home, settings: () => settings };
 }
 
 test('Play without an answer about sound is a no, and it is asked once', () => {
@@ -87,4 +92,12 @@ test('after a crash a grown-up is asked once, and a no is kept', () => {
   seen.crash = null;
   menus.showHome();
   assert.equal(seen.crash, null);
+});
+
+test('the card of a part shows its animal; at the end of the journey it shows the whole pool', () => {
+  const { menus, pools } = setUp({ solved: Array.from({ length: 20 }, (_, i) => i + 1), feats: ['shortest'] });
+  menus.showPart(null, 2);
+  menus.showPart(null, 2, true);
+  assert.deepEqual(pools[0], { animals: ['crab'], treasures: [], arriving: 'crab', sea: 'flood' });
+  assert.deepEqual(pools[1], { animals: ['octopus', 'crab'], treasures: ['shortest'], sea: 'flood' });
 });

@@ -10,6 +10,7 @@ import { animalOfPart } from '../shared/animals.js';
 import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
+import { poolAnimals } from '../ui/home/pool.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
 
@@ -171,13 +172,18 @@ export function createMenus({
   return {
     moreTime,
     /** The picture on the card at the end of a part: its animal swims into the pool.
-     * @param {HTMLElement} parent on the page @param {number} part
+     * At the end of the journey it is the whole pool, with everybody in it.
+     * @param {HTMLElement} parent on the page @param {number} part @param {boolean} [everyone]
      * @returns {() => void} takes it away */
-    showPart(parent, part) {
+    showPart(parent, part, everyone = false) {
       const animal = animalOfPart(part);
       if (!animal) return () => {};
       const key = animal.small ? `${animal.name}:small` : animal.name;
-      return home.picture(parent, (view) => view.showPool({ animals: [key], treasures: [], sea: 'flood', arriving: key }), state().save.quality);
+      const { solved, feats, quality } = state().save;
+      const pool = everyone
+        ? { animals: poolAnimals([...levels], solved).map((each) => each.key), treasures: [...feats] }
+        : { animals: [key], treasures: [], arriving: key };
+      return home.picture(parent, (view) => view.showPool({ ...pool, sea: 'flood' }), quality);
     },
     /** @param {'start'|'map'} [name] the sea map lies over the start screen */
     showHome(name = 'start') {

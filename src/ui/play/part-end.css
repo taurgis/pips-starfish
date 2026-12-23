@@ -25,15 +25,20 @@
 }
 .play-card .play-way span { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 
+/* The end of the journey: a larger window, for everybody in the pool. */
+.play-card--end .play-pool { height: clamp(170px, 36vh, 380px); }
+
 /* A card beside the board is narrow: the two stand under each other. */
 @media (orientation: landscape) {
   .play-card--part .play-pool { height: clamp(80px, 30vh, 200px); }
+  .play-card--end .play-pool { height: clamp(120px, 38vh, 340px); }
   .play-card .play-ways { flex-direction: column; }
   .play-card .play-ways .play-way { min-height: 56px; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .play-card .play-ways .play-way { flex-direction: row; min-height: 44px; font-size: 13px; }
   .play-card--part .play-pool { height: 76px; }
+  .play-card--end .play-pool { height: 110px; }
   .play-card--part h2 { font-size: 18px; }
 }
 @media (min-width: 700px) and (min-height: 700px) {

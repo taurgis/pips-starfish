@@ -16,6 +16,7 @@ const messages = {
     treasure: 'Een schat voor de poel!',
     done: 'Klaar voor nu',
     on: 'Verder langs de kust',
+    everyone: 'Jij hebt alle dieren bevrijd!',
     animalFor: '{name}: voor level {from} tot en met {to}.',
     little: '{name}, een kleintje',
     animal: {
@@ -47,6 +48,7 @@ const messages = {
     treasure: 'A treasure for the pool!',
     done: 'Done for now',
     on: 'On along the coast',
+    everyone: 'You set all the animals free!',
     animalFor: '{name}: for levels {from} to {to}.',
     little: '{name}, a little one',
     animal: {
