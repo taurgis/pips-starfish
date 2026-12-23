@@ -252,11 +252,14 @@
 
 /** The start screen's Pip and the tide pool, in one canvas (`render/stage/StageView.js`).
  *  `showPip`: Pip in the colours of `place`, with up to three animals that live in the pool. `showPool`:
- *  all of them, sitting at ebb and swimming at flood. `at`: the animal or treasure under a finger.
+ *  all of them, sitting at ebb and swimming at flood, and the treasures (names of core/feats.js). The
+ *  second, small animal of a kind is `name:small`; `arriving` swims in from the side. Called again with
+ *  the same things, only the sea changes, slowly. `at`: the animal or `treasure:name` under a finger.
+ *  `dance`: that one does something of its own.
  *  `update` makes what a screen needs, one small step at a time, before anything moves; `settled`
  *  says that everything has come in. `setQuality`: the quality chosen in the settings. */
 /** @typedef {{ showPip(place: PlaceName, animals?: AnimalName[]): void,
- *              showPool(pool: { animals: AnimalName[], treasures: string[], sea: 'flood'|'ebb' }): void,
+ *              showPool(pool: { animals: string[], treasures: string[], sea: 'flood'|'ebb', arriving?: string }): void,
  *              at(x: number, y: number): string | null, dance(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
  *              setCalm(calm: boolean): void, update(dt: number): void, resize(): void, dispose(): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
