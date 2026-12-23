@@ -179,13 +179,10 @@ function moves(at, floor) {
     }
   }
 
-  /** A slow round of the pool, in pushes. */
-  function swim(bone, { t, sway }) {
-    const round = (t * 0.55) % (Math.PI * 2);
+  /** Pushing itself along head first, its body turned by `head`, the arms trailing. */
+  function jet(bone, place, head, { t, sway }) {
     const push = stroke(t / 0.9, 0.28) * sway;
     const fill = arch((t / 0.9) % 1, 0.68, 1) * sway;
-    const place = [Math.sin(round) * 0.7 * sway, Math.sin(round * 2) * 0.3 * sway, Math.cos(round) * 0.3];
-    const head = -Math.cos(round) * 0.7 * sway;
     body(bone, place, head, BIG, 1 - push * 0.09 + fill * 0.08, 1 + push * 0.12, 1);
     bone.eyes.scale.y = blink(t);
     const dir = [-Math.sin(head), Math.cos(head)];
@@ -195,7 +192,20 @@ function moves(at, floor) {
     }
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by, mantle first. */
+  function pass(bone, moment) {
+    jet(bone, [0, 0, 0], -moment.dir * 1.2, moment);
+  }
+
+  /** A slow round of the pool, in pushes. */
+  function swim(bone, moment) {
+    const { t, sway } = moment;
+    const round = (t * 0.55) % (Math.PI * 2);
+    const place = [Math.sin(round) * 0.7 * sway, Math.sin(round * 2) * 0.3 * sway, Math.cos(round) * 0.3];
+    jet(bone, place, -Math.cos(round) * 0.7 * sway, moment);
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

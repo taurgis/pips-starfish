@@ -154,7 +154,16 @@ function moves(at, floor) {
     ], BIG);
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by in slow strokes, its back to us and its head the way it goes. */
+  function pass(bone, { t, sway, dir }) {
+    const beat = (t / 1.5) * Math.PI * 2;
+    shapeUp(bone, { beat, flap: 0.6 * sway, fold: 0, wag: beat * 0.7, t });
+    bone.eyes.scale.y = blink(t);
+    turnWithin(bone.root, PITCH, dir * 1.25, -dir * 0.22);
+    settle(bone.root, [0, -Math.cos(beat) * 0.09 * sway, 0], BIG);
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

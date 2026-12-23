@@ -174,7 +174,17 @@ function moves(at, floor) {
     body(bone, (behind) => spot(t - behind * 0.9), BIG, { amp: 0.17 * sway, phase: t * 5, thin: () => 1 });
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by, the waves running down it to its tail. */
+  function pass(bone, { t, sway, dir }) {
+    const nose = (BODY * BIG) / 2;
+    const spot = (behind) => [dir * (nose - behind), Math.sin(t * 1.9 - behind * 1.6) * 0.22 * sway, 0];
+    const p = spot(0);
+    head(bone, [p[0], p[1], 0.35], BIG, 1, -dir * 0.15, dir * 1.1, breathe(t, sway) * 0.5);
+    bone.eyes.scale.y = blink(t);
+    body(bone, spot, BIG, { amp: 0.17 * sway, phase: t * 6, thin: () => 1 });
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

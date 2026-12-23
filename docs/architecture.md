@@ -45,7 +45,8 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)` to make his shape ahead, a part a frame |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
-| `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons, and `resize(room)` says which part is Pip's |
+| `render/stage/traffic.js`, `render/stage/fish.js` | What swims past on the start screen: `createTraffic(scene)`, with who comes and how in `SWIMMERS`; the small fish and the school. One passes at a time, is made a step every third update in the quiet before it and drawn once off the canvas. A new swimmer is a `pass` pose and one line in `SWIMMERS` |
 | `render/stage/pool*.js`, `ui/home/pool*.js`, `ui/play/part-end.js` | The tide pool: `createPoolScene` → `PoolScene`, with where things stand in `pool-layout.js` (no Three.js), and `createPoolScreen`. `part-end.js` is the card of a finished part, with its animal swimming in the canvas of the start screen (`PlayCallbacks.showPart`), or of a treasure |
 | `input/TapInput.js` | `createTapInput(canvas, handlers)` → `TapInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
@@ -120,7 +121,7 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 | `long`, `sounds` | Seconds until it is out, at most 4.6, because the water comes back first and all of it may take five. `sounds` are the `AnimalSound`s on the way, in order |
 | `back` | How far behind its own middle it reaches while it waits, negative. A test tells when it is wrong |
 | `shape(detail)` | A generator that gives `{ parts, chains }`, with a `yield` between the parts, so that it can be made ahead. A part is `{ name, in?, at, shapes?, details? }`: a bone, with shapes in its own coordinates. `shapes` get the ink line, `details` (pupils, cheeks, a mouth) do not. A chain is a row of bones that a `limb` bends with: arms, tails, a neck |
-| `moves(at, floor)` | Gives `(bone, moment)`, which places the bones. They are at rest each time, so a pose follows from the moment alone and can be stopped, skipped and replayed. `moment.what` is `wait`, `out`, `sit` or `swim`; `f` the seconds since it was freed; `t` the clock; `sway` how much of the small movements, less in calm motion |
+| `moves(at, floor)` | Gives `(bone, moment)`, which places the bones. They are at rest each time, so a pose follows from the moment alone and can be stopped, skipped and replayed. `moment.what` is `wait`, `out`, `sit`, `swim` or `pass`; `f` the seconds since it was freed; `t` the clock; `sway` how much of the small movements, less in calm motion. `pass` is for the start screen: it moves as it swims, in place, heading right, or left with `moment.dir` -1. Only those in `SWIMMERS` have it |
 
 `rig.js` glues all parts into **one skinned mesh** and its ink line. So an animal costs three draw calls (mesh, ink, shadow) however many parts move, and no geometry changes while it moves. On High it has at most 8,000 triangles, on Balanced 4,000 (the test counts).
 

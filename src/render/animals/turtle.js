@@ -160,6 +160,11 @@ function moves(at, floor) {
     // It leans into the way it goes, and stays the right way up.
     place(bone, position, BIG, 1, 1, -Math.cos(round) * 0.7 * sway, Math.sin(beat * Math.PI) * 0.15 * sway);
     bone.eyes.scale.y = blink(t);
+    row(bone, beat, down, t, sway);
+  }
+
+  /** A stroke of both front flippers together, the small ones steering. */
+  function row(bone, beat, down, t, sway) {
     flippers(bone, {
       rows: 0.5 - down * 1.15,
       sweep: 0.35 + (0.5 - down) * 0.9,
@@ -171,7 +176,15 @@ function moves(at, floor) {
     });
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by, its head first and a little up, rolling with each stroke. */
+  function pass(bone, { t, sway, dir }) {
+    const beat = t / 1.3;
+    place(bone, [0, 0, 0], BIG, 1, 1, -dir * 1.15, Math.sin(beat * Math.PI * 2) * 0.16 * sway * dir);
+    bone.eyes.scale.y = blink(t);
+    row(bone, beat, stroke(beat, 0.4), t, sway);
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

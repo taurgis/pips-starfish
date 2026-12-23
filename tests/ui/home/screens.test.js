@@ -113,9 +113,11 @@ test('with a screen for the pool, its button appears with the first animal and i
 test('a tap on Pip or an animal is answered with a move and a sound', () => {
   const at = open({ solved: upTo(10) });
   at.home.open('start');
-  const [canvas] = at.byClass('home-canvas');
-  canvas.click({ clientX: 50, clientY: 50 });
-  canvas.click({ clientX: 200, clientY: 50 });
+  // The canvas is the whole screen and takes no tap; the room where Pip is does.
+  const [room] = at.byClass('home-stage');
+  room.click({ clientX: 50, clientY: 50 });
+  room.click({ clientX: 200, clientY: 50 });
+  assert.equal(at.byClass('home-canvas')[0].parent, at.byClass('home-open')[0]);
   assert.deepEqual(at.drawn.slice(-2), [['dance', 'octopus'], ['dance', undefined]]);
   assert.deepEqual(at.called('sfx'), [['sfx', 'animal-splash'], ['sfx', 'button']]);
 });

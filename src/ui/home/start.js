@@ -93,8 +93,11 @@ export function createStart({ callbacks, go, hasPool, stage: host, from }) {
   }
 
   const stage = el('div', { class: 'home-stage' });
+  // The whole screen, behind all the rest: what swims past has the room for it.
+  const sea = el('div', { class: 'home-open', 'aria-hidden': 'true' });
   const node = el('main', { class: `home home--start home-at--${place}` }, [
     el('div', { class: 'home-water', 'aria-hidden': 'true' }),
+    sea,
     placeSign(place, 'home-floor home-floor--left'),
     placeSign(place, 'home-floor home-floor--right'),
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
@@ -105,9 +108,8 @@ export function createStart({ callbacks, go, hasPool, stage: host, from }) {
   ]);
   /** Pip in the canvas of the start screen: a tap on him or on an animal is answered. */
   function showPip() {
-    const canvas = host.mount(stage, (view) => view.showPip(place, animals), quality);
-    if (!canvas) return;
-    canvas.onclick = (event) => {
+    if (!host.mount(sea, (view) => view.showPip(place, animals), quality, stage)) return;
+    stage.onclick = (event) => {
       const key = host.at(event.clientX, event.clientY);
       host.dance(key ?? undefined);
       // A sound, so that with calm motion there is still an answer.

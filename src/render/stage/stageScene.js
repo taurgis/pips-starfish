@@ -1,7 +1,8 @@
 /**
  * @file What the canvas of the start screen shows: Pip on a bank of sand, with up
- * to three animals of the pool beside him. Only Three.js objects, so tests can
- * count them; StageView.js draws them.
+ * to three animals of the pool beside him, and what swims past in the water
+ * behind them (traffic.js). Only Three.js objects, so tests can count them;
+ * StageView.js draws them.
  *
  * Every figure is made ahead, far off the canvas and one mesh an update: making a
  * program and sending a shape then never fall together in one picture. Pip comes
@@ -17,6 +18,7 @@ import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
 import { createPip, pipSteps } from '../pip/Pip.js';
 import { framing, ROCK, slotAt, SLOTS, TILT } from './layout.js';
+import { createTraffic } from './traffic.js';
 
 installToonShading();
 
@@ -58,12 +60,17 @@ const pop = (x) => {
   return 1 + 2.7 * k * k * k + 1.7 * k * k;
 };
 
-export function createStageScene() {
+/** @param {{ random?: () => number }} [options] a test passes its own dice */
+export function createStageScene(options) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   addLights(scene);
 
+  const traffic = createTraffic(scene, options);
   let frame = framing(300, 300);
+  /** Where Pip's room lies in the canvas: the whole of it, unless the canvas is the open water. */
+  let corner = { x: 0, y: 0 };
+  let canvas = { width: 300, height: 300 };
   let place = 'reef';
   /** @type {string[]} the animals that should be there, in the order of the slots */
   let wanted = [];
@@ -209,9 +216,19 @@ export function createStageScene() {
     edge.color.copy(lid.material.color);
   }
 
+  /** The edges of the canvas, in Pip's units from the middle of his room. */
+  function edges() {
+    const middle = { x: corner.x + frame.width / 2, y: corner.y + frame.height / 2 };
+    return {
+      left: -middle.x / frame.unit,
+      right: (canvas.width - middle.x) / frame.unit,
+      top: middle.y / frame.unit,
+      bottom: (middle.y - canvas.height) / frame.unit,
+    };
+  }
+
   function aim() {
-    const half = { x: frame.width / frame.unit / 2, y: frame.height / frame.unit / 2 };
-    Object.assign(camera, { left: -half.x, right: half.x, top: half.y, bottom: -half.y });
+    Object.assign(camera, edges());
     camera.position.set(0, frame.look + Math.sin(TILT) * 20, Math.cos(TILT) * 20);
     camera.lookAt(0, frame.look, 0);
     camera.updateProjectionMatrix();
@@ -227,16 +244,27 @@ export function createStageScene() {
     camera,
     /** Something is still being made, comes in, jumps or hops, or Pip asks for every frame. */
     get lively() {
-      return queue.length > 0 || arriving() || jumping > 0 || hopping.size > 0 || Boolean(figures.get('pip')?.figure?.busy);
+      return queue.length > 0 || arriving() || jumping > 0 || hopping.size > 0 || traffic.lively
+        || Boolean(figures.get('pip')?.figure?.busy);
     },
     /** Everything that should be there has come in. */
     get settled() {
       return queue.length === 0 && !arriving() && ['pip', ...wanted].every((name) => figures.get(name)?.since != null);
     },
-    /** @param {number} width @param {number} height in CSS pixels */
-    resize(width, height) {
-      frame = framing(Math.max(1, width), Math.max(1, height));
+    /** For tests: what swims past now. */
+    get passing() { return traffic.passing; },
+    /**
+     * @param {number} width @param {number} height of the canvas, in CSS pixels
+     * @param {{ x: number, y: number, width: number, height: number }|null} [room]
+     *   where Pip's part of it lies, when the rest is open water for passers-by
+     */
+    resize(width, height, room = null) {
+      canvas = { width: Math.max(1, width), height: Math.max(1, height) };
+      const own = room ?? { x: 0, y: 0, ...canvas };
+      corner = { x: own.x, y: own.y };
+      frame = framing(Math.max(1, own.width), Math.max(1, own.height));
       aim();
+      traffic.setRoom(room && { ...edges(), high: frame.height / frame.unit / 2, look: frame.look });
       write();
     },
     /** @param {import('../../contracts.js').PlaceName} [name] @param {string[]} [animals] */
@@ -249,11 +277,12 @@ export function createStageScene() {
       figures.get('pip')?.figure?.setPose(null);
       if (!figures.size) queue.push(...Array.from({ length: WAIT }, () => () => {}));
       for (const each of ['pip', ...wanted]) prepare(each);
+      traffic.setPlace(name, wanted);
       write();
     },
     /** The animal under a finger. @param {number} x @param {number} y in the canvas */
     at(x, y) {
-      const name = wanted[slotAt(frame, wanted.length, x, y)];
+      const name = wanted[slotAt(frame, wanted.length, x - corner.x, y - corner.y)];
       return name !== undefined && figures.get(name)?.since != null ? name : null;
     },
     /** An animal hops; without a key Pip jumps. Nothing moves in calm motion. */
@@ -267,8 +296,13 @@ export function createStageScene() {
       }
       write();
     },
+    /** @param {import('../../contracts.js').QualityPreset} preset */
+    setQuality(preset) {
+      traffic.setPreset(preset);
+    },
     setCalm(next) {
       calm = Boolean(next);
+      traffic.setCalm(calm);
       figures.get('pip')?.figure?.setCalm(calm);
       if (calm) {
         jumping = 0;
@@ -308,6 +342,8 @@ export function createStageScene() {
           }
           dirty = true;
         }
+        // Only when everyone is there: making a passer may not hold them up.
+        if (this.settled && traffic.update(dt, figures.get('pip')?.figure)) dirty = true;
         if (dirty) write();
       }
       const changed = dirty;
@@ -315,6 +351,7 @@ export function createStageScene() {
       return changed;
     },
     dispose() {
+      traffic.dispose();
       for (const { figure, holder, shadow } of figures.values()) {
         figure?.dispose();
         holder.removeFromParent();

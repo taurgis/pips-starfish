@@ -49,6 +49,8 @@ function moves(at, floor) {
     const a = (-i / 8) * Math.PI * 2;
     return [Math.cos(a) * 1.35, Math.sin(a) * 0.85, Math.cos(a) * 0.15];
   }), true);
+  /** A straight way to either side, for passing by. */
+  const straight = [1, -1].map((side) => path([[-4 * side, 0, 0], [-1.3 * side, 0, 0], [1.3 * side, 0, 0], [4 * side, 0, 0]]));
   const rest = path([[-1.35, ground + 0.87, 0], [-0.7, ground + 0.52, 0], [0, ground + 0.58, 0], [0.55, ground + 0.62, 0], [0.95, ground + 0.84, 0]]);
 
   /** Fins, head and breath on a body laid along `spine`. */
@@ -141,7 +143,20 @@ function moves(at, floor) {
     });
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by, its flukes beating up and down. */
+  function pass(bone, { t, sway, dir }) {
+    const phase = t * 7.5;
+    const long = start * BIG * 0.85;
+    const line = straight[dir > 0 ? 0 : 1];
+    const nose = (line.total + long) / 2;
+    const spine = (k) => aside(line.at(nose - (1 - k) * long), Math.sin(phase - (1 - k) * 2.6) * ((1 - k) ** 2 - 0.12 * k) * 0.26 * sway);
+    dress(bone, spine, BIG, {
+      roll: dir > 0 ? 0 : Math.PI,
+      beat: Math.cos(phase - 2.6) * 0.5 * sway * dir, paddle: Math.sin(phase * 0.5) * 0.4 * sway, shut: blink(t),
+    });
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

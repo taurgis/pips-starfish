@@ -27,8 +27,9 @@ import { ease, mix, span } from './motion.js';
 /** @typedef {import('../../contracts.js').Animal} Animal */
 /**
  * `what` is what it does. `f`: seconds since it was freed (0 behind the glass). `t`: the clock for
- * what goes on and on. `sway`: how much of that, less in calm motion.
- * @typedef {{ what: 'wait'|'out'|'sit'|'swim', f: number, t: number, sway: number }} Moment
+ * what goes on and on. `sway`: how much of that, less in calm motion. `dir`: only for `pass`, to
+ * which side it goes by, 1 is to the right.
+ * @typedef {{ what: 'wait'|'out'|'sit'|'swim'|'pass', f: number, t: number, sway: number, dir: number }} Moment
  */
 /** @typedef {{ long: number, sounds: [number, import('../../contracts.js').AnimalSound][], back: number,
  *              shape(detail: typeof DETAIL.high): Generator<void, { parts: any[], chains?: any[] }>,
@@ -198,8 +199,8 @@ export function createRigged(kind, shape, { at, floor }) {
     object,
     long: kind.long,
     sounds: kind.sounds,
-    /** @param {Moment['what']} what @param {number} t */
-    pose(what, t, calm = false) {
+    /** @param {Moment['what']} what @param {number} t @param {number} [dir] for `pass` */
+    pose(what, t, calm = false, dir = 1) {
       for (let i = 0; i < bones.length; i++) {
         const [x, y, z] = shape.bones[i].at;
         bones[i].position.set(x, y, z);
@@ -208,7 +209,7 @@ export function createRigged(kind, shape, { at, floor }) {
       }
       const out = calm ? kind.long : Math.max(0, t);
       const f = what === 'out' ? out : 0;
-      move(bone, { what, f, t, sway: calm ? CALM_SWAY : 1 });
+      move(bone, { what, f, t, sway: calm ? CALM_SWAY : 1, dir });
       const behind = what === 'wait' || what === 'out';
       const unfolded = behind ? ease(span(f, 0, UNFOLD)) : 1;
       object.scale.z = mix(THIN, 1, unfolded);

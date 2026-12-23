@@ -1,7 +1,8 @@
 /**
  * @file Pip on the start screen and the tide pool, in one canvas of their own.
  * What Pip's picture shows is in stageScene.js, the pool's in pool.js. It draws
- * only when the picture changed.
+ * only when the picture changed. On the start screen the canvas is the whole
+ * screen, and `resize` says which part of it is Pip's.
  */
 
 import { WebGLRenderer } from 'three';
@@ -26,19 +27,23 @@ export function createStage(canvas) {
   let lost = false;
   /** How sharp the picture is: the quality that was chosen, or the middle one for 'auto'. */
   let preset = /** @type {import('../../contracts.js').QualityPreset} */ ('balanced');
+  /** Pip's part of a canvas that is the whole screen, or null when it is all his. */
+  let room = null;
 
   function draw() {
     if (!lost) renderer.render(content.scene, content.camera);
   }
 
   /** Only after the canvas has its place: the size of another screen may still be on it. */
-  function resize() {
+  function resize(next) {
+    if (next !== undefined) room = next;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(pixelRatioFor(preset, window.devicePixelRatio, width, height, old));
+    // The open water has little in it, so it may have a quarter more pixels than a board.
+    renderer.setPixelRatio(pixelRatioFor(preset, window.devicePixelRatio, room ? width * 0.8 : width, height, old));
     renderer.setSize(width, height, false);
-    content.resize(width, height);
+    content.resize(width, height, room);
     content.update(0);
     draw();
   }
@@ -56,6 +61,7 @@ export function createStage(canvas) {
     showPip(place, animals) {
       content = pip;
       pip.setCalm(calm);
+      pip.setQuality(preset);
       pip.showPip(place, animals);
     },
     showPool(shown) {
@@ -74,6 +80,7 @@ export function createStage(canvas) {
       const next = choice === 'auto' ? 'balanced' : choice;
       if (next === preset) return;
       preset = next;
+      pip.setQuality(preset);
       resize();
     },
     setCalm(next) {

@@ -128,7 +128,15 @@ function moves(at, floor) {
     bone.eyes.scale.y = blink(t);
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by at its leisure, rowing with all its small fins. */
+  function pass(bone, { t, sway, dir }) {
+    place(bone, [0, 0, 0], dir * 1.05, Math.sin(t * 2) * 0.07 * sway, 1, 1, 1);
+    inflate(bone, 1);
+    paddle(bone, t * 20, { tail: 0.45, t, sway });
+    bone.eyes.scale.y = blink(t);
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

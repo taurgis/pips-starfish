@@ -147,7 +147,16 @@ function moves(at, floor) {
     bone.eyes.scale.y = blink(t);
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Flying by under water, beating its wings. */
+  function pass(bone, { t, sway, dir }) {
+    place(bone, [0, Math.sin(t * 2.2) * 0.12 * sway, 0], BIG, 1, { yaw: dir * 1.15, roll: -dir * (Math.PI / 2) + Math.cos(t * 2.2) * 0.14 * sway });
+    limbs(bone, { spread: [1.4, 1.4], flap: Math.sin(t * 11) * 0.8 * sway, trail: 1 });
+    // Its beak points where it goes, not down at the sand.
+    bone.head.rotation.set(-1.25, 0, 0);
+    bone.eyes.scale.y = blink(t);
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

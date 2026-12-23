@@ -21,6 +21,8 @@ export function createStageHost(createView, onSettled) {
   let failed = false;
   let frame = 0;
   let size = '';
+  /** @type {HTMLElement|null} Pip's part of a canvas that is larger than it */
+  let room = null;
   let told = false;
   const pace = createPace();
 
@@ -32,10 +34,12 @@ export function createStageHost(createView, onSettled) {
   }
 
   function fit() {
-    const next = `${canvas.clientWidth}x${canvas.clientHeight}`;
+    // The canvas and the room share the screen's corner to count from.
+    const own = room && { x: room.offsetLeft, y: room.offsetTop, width: room.offsetWidth, height: room.offsetHeight };
+    const next = `${canvas.clientWidth}x${canvas.clientHeight} ${own ? Object.values(own) : ''}`;
     if (next === size) return;
     size = next;
-    view.resize();
+    view.resize(own);
   }
 
   function tick(now) {
@@ -75,10 +79,12 @@ export function createStageHost(createView, onSettled) {
      * @param {HTMLElement} parent already on the page
      * @param {(view: import('../../contracts.js').StageView) => void} setup says what to show
      * @param {'auto'|import('../../contracts.js').QualityPreset} [quality] the chosen picture quality
+     * @param {HTMLElement|null} [pipRoom] where Pip stays when `parent` is the whole screen
      * @returns {HTMLCanvasElement | null}
      */
-    mount(parent, setup, quality = 'auto') {
+    mount(parent, setup, quality = 'auto', pipRoom = null) {
       stop();
+      room = pipRoom;
       create();
       if (!view) {
         settle();

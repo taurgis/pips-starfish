@@ -151,7 +151,17 @@ function moves(at, floor) {
     ], BIG);
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by upright, the small fin on its back fluttering. */
+  function pass(bone, { t, sway, dir }) {
+    const curl = 4.5 + Math.sin(t * 0.9) * 0.5 * sway;
+    const nod = Math.sin(t * 1.4) * 0.08 * sway;
+    const shape = spine(bone, curl, nod);
+    dress(bone, shape, { nod, beat: t * FLUTTER * sway, sway, wink: blink(t) });
+    turnWithin(bone.root, 0, dir > 0 ? 0 : -Math.PI, -dir * 0.14);
+    settle(bone.root, [0, Math.sin(t * 2.6) * 0.09 * sway, 0], BIG);
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

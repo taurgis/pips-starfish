@@ -162,7 +162,20 @@ function moves(at, floor) {
     });
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by on the current: tipped the way it goes, its arms trailing behind. */
+  function pass(bone, { t, sway, dir }) {
+    const height = (when) => (pull((when / 1.7) % 1) - 0.45) * 0.35 * sway;
+    const squeeze = pull((t / 1.7) % 1) * sway;
+    const p = [0, height(t), 0];
+    const turn = -dir * 0.6;
+    bell(bone, p, turn, BIG, squeeze, 1);
+    bone.eyes.scale.y = blink(t);
+    hang(bone, p, turn, BIG, squeeze, {
+      t, sway, thick: 1, drag: (back) => [-dir * 0.75 * back, height(t - back) - p[1], 0],
+    });
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 

@@ -52,6 +52,8 @@ function moves(at, floor) {
     const a = (-i / 8) * Math.PI * 2;
     return [Math.cos(a) * 1.35, Math.sin(a) * 0.8, Math.cos(a) * 0.15];
   }), true);
+  /** A straight way to either side, for passing by. */
+  const straight = [1, -1].map((side) => path([[-4 * side, 0, 0], [-1.3 * side, 0, 0], [1.3 * side, 0, 0], [4 * side, 0, 0]]));
   // Banana pose: the belly on the stone, head and tail up.
   const rest = path([[-1.15, ground + 1.15, 0], [-0.7, ground + 0.62, 0], [-0.05, ground + 0.55, 0], [0.5, ground + 0.65, 0], [0.7, ground + 1.2, 0]]);
 
@@ -143,7 +145,17 @@ function moves(at, floor) {
     dress(bone, spine, BIG, { sweep: Math.sin(phase - 3.6) * 0.55 * sway, flat: 0.8, t, sway, shut: blink(t) });
   }
 
-  const does = { wait: free, out: free, sit, swim };
+  /** Passing by, sweeping with its hind flippers. */
+  function pass(bone, { t, sway, dir }) {
+    const long = body * BIG * 0.9;
+    const phase = t * 6.5;
+    const line = straight[dir > 0 ? 0 : 1];
+    const nose = (line.total + long) / 2;
+    const spine = (k) => aside(line.at(nose - (1 - k) * long), Math.sin(phase - (1 - k) * 3) * (1 - k) ** 1.5 * 0.26 * sway);
+    dress(bone, spine, BIG, { sweep: Math.sin(phase - 3.6) * 0.55 * sway, flat: 0.8, t, sway, shut: blink(t) });
+  }
+
+  const does = { wait: free, out: free, sit, swim, pass };
   return (bone, moment) => does[moment.what](bone, moment);
 }
 
