@@ -1,7 +1,7 @@
 /**
- * The built game in a real browser at the size of a small phone: the stand-in
- * levels with and without the moon are won by tapping, and after one visit the
- * game starts with the network off.
+ * The built game in a real browser at the size of a small phone: levels with and
+ * without the moon are won by tapping, and after one visit the game starts with
+ * the network off.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

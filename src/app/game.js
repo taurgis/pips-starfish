@@ -251,7 +251,7 @@ export function createGame({
     play = kept ?? fresh(level, !isNew);
     done = false;
     told = false;
-    board.setInsets(insets());
+    guard(() => board.setInsets(insets()));
     board.load(level, play.session.state, placeFor(level.place));
     guard(() => audio.scene(level.place));
     ui.start(level, Boolean(kept), isNew);

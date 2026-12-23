@@ -5,6 +5,8 @@
  * a move goes to the game.
  */
 
+import { guard } from './guard.js';
+
 /** @typedef {import('../contracts.js').Target} Target */
 
 /** The same thing under the finger. @param {Target|null} a @param {Target|null} b */
@@ -25,10 +27,17 @@ export function createTouch({ board, session, play, refused, changed, lifting })
   /** The finger that is down: what it landed on, and whether that starfish was up before. */
   let finger = null;
 
+  /** What the board answers, or nothing when it fails: a finger never ends a level. */
+  function ask(question) {
+    let answer = null;
+    guard(() => { answer = question(); });
+    return answer;
+  }
+
   function putBack() {
     if (lifted === null) return;
     lifted = null;
-    board.drop();
+    guard(() => board.drop());
     changed();
   }
 
@@ -47,8 +56,8 @@ export function createTouch({ board, session, play, refused, changed, lifting })
       return false;
     }
     lifted = hole;
-    board.help(null);
-    board.lift(hole, open);
+    guard(() => board.help(null));
+    guard(() => board.lift(hole, open));
     lifting();
     changed();
     // She comes up, but there is nowhere to go: only the moon or Step back helps now.
@@ -78,7 +87,7 @@ export function createTouch({ board, session, play, refused, changed, lifting })
     putBack,
     /** @returns {boolean} the finger took something */
     down(x, y) {
-      const target = board.at(x, y);
+      const target = ask(() => board.at(x, y));
       finger = null;
       if (!target || target === 'pip') return false;
       if ('star' in target) {
@@ -91,7 +100,7 @@ export function createTouch({ board, session, play, refused, changed, lifting })
     },
     /** The finger moved far enough to be dragging. */
     move(x, y) {
-      if (finger?.drag !== null && finger?.drag !== undefined && lifted === finger.drag) board.carry(x, y);
+      if (finger?.drag !== null && finger?.drag !== undefined && lifted === finger.drag) ask(() => board.carry(x, y));
     },
     up(x, y, moved) {
       const was = finger;
@@ -104,13 +113,13 @@ export function createTouch({ board, session, play, refused, changed, lifting })
           if (was.was) putBack();
           return;
         }
-        const over = board.carry(x, y);
+        const over = ask(() => board.carry(x, y));
         if (over === null) putBack();
         else play({ from: was.drag, to: over });
         return;
       }
       // A shaky finger still counts, as long as it ends where it began.
-      if (moved && !same(board.at(x, y), was.target)) return;
+      if (moved && !same(ask(() => board.at(x, y)), was.target)) return;
       if ('hole' in was.target) sendTo(was.target.hole);
       else if ('bubble' in was.target) play({ pop: was.target.bubble });
     },
