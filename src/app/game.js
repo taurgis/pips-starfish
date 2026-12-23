@@ -231,8 +231,8 @@ export function createGame({
     else left.delete(level.id);
   }
 
-  /** The level after this one, and what the solved card can open. */
-  const comingUp = () => [level.id + 1, nextLevel(solved(), levels.length), otherLevel(solved(), levels.length)];
+  /** What Next will open once this level is solved. */
+  const comingUp = () => nextLevel([...solved(), level.id], levels.length);
 
   /** What the sea map can open: the first level of every part that is open. */
   const onTheMap = () => PARTS.map((_, part) => levelAt(part + 1, 1)).filter((id) => isOpen(id, solved()));

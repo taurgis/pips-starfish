@@ -8,6 +8,17 @@
 
 import { createWarmUp } from './warm-up.js';
 
+/** Runs a plan in small steps and drops the one before: what it was for has passed. */
+function latestOnly() {
+  /** @type {ReturnType<typeof createWarmUp>|null} */
+  let going = null;
+  return (/** @type {() => Iterable<() => unknown>} */ plan) => {
+    going?.stop();
+    going = createWarmUp(plan);
+    going.start();
+  };
+}
+
 /**
  * @param {Object} deps
  * @param {import('../contracts.js').Board} deps.board
@@ -15,7 +26,7 @@ import { createWarmUp } from './warm-up.js';
  * @param {(name: import('../contracts.js').PlaceName) => import('../contracts.js').Place} deps.placeFor
  * @param {(plan: () => Iterable<() => unknown>) => void} [deps.run] a test passes its own, so that it needs no page
  */
-export function createPlaceAhead({ board, levels, placeFor, run = (plan) => createWarmUp(plan).start() }) {
+export function createPlaceAhead({ board, levels, placeFor, run = latestOnly() }) {
   const found = (ids) => [...new Set(ids)].flatMap((id) => levels.find((level) => level.id === id) ?? []);
 
   /**
@@ -32,14 +43,14 @@ export function createPlaceAhead({ board, levels, placeFor, run = (plan) => crea
   return {
     places,
     /**
-     * Make ready now, one small step at a time, what these levels need: their
-     * places, then what stands in each but the one on the screen.
-     * @param {import('../contracts.js').Level} now @param {readonly (number|null)[]} ids
+     * Make ready now, one small step at a time, what the next level needs: its
+     * place, what stands in it, its pieces and its animal. One level only: the
+     * board holds one set of pieces ahead, and a second would push it out.
+     * @param {import('../contracts.js').Level} now @param {number} next
      */
-    ready(now, ids) {
+    ready(now, next) {
       run(function* steps() {
-        yield* places(now.place, ids);
-        for (const level of found(ids)) {
+        for (const level of found([next])) {
           if (level.id !== now.id) yield* board.ahead?.(placeFor(level.place), level) ?? [];
         }
       });

@@ -94,9 +94,8 @@ for (const [name, viewport] of [['upright', PORTRAIT], ['on its side', SIDEWAYS]
       await solve(page, LEVELS[id - 1]);
       await won(page, id);
     }
-    // The sea map is where level 10 leads while there is no level 11.
-    await page.click(key('next'));
-    await page.waitForSelector(key('back'));
+    // The end of a part goes on to the next one.
+    await next(page, 11);
     assert.deepEqual(problems, []);
     await context.close();
   });

@@ -260,7 +260,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **Quality "Auto"** as in Fireflies: starts at Balanced on phones and tablets, steps down when two windows of 3 seconds stay under 26 frames a second, climbs only at a level load.
 
-**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once, one thing a step (`Board.rehearse`): the shader programs of the shadows cannot be asked for ahead. At six times slower a step or two still take up to about 100 ms, and a change of animal or quality at Next can take 150 to 200. The next level, its animal and the scenery of the next place are made ahead, while the solved card is on the screen (`Board.ahead`). A tap on Next then builds nothing.
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once, one thing a step (`Board.rehearse`): the shader programs of the shadows cannot be asked for ahead. At six times slower a step or two still take up to about 100 ms, and a change of animal or quality at Next can take 150 to 200. What Next will open is made ahead while the level before it is played and while its card is up (`Board.ahead`): its pieces, its animal and the scenery of its place. One level only, as the board holds one set of pieces ahead. The things of ideas (the bell) are still made at the load.
 
 **First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
 
