@@ -42,6 +42,8 @@ In calm motion each is out at once and only sways.
 
 `npm run verify` and `npm run e2e` are green. In the game in Chromium, in the reef of G1, the four stand-in levels were solved at 375x667 and 1024x768: the animals get out and nothing is logged as an error. For the pictures the stand-in board was changed for a moment as asked of B1 below. **As it is committed, that board still puts an animal behind the glass, which hides part of it.**
 
+**Changed since ([AN5](AN5.md)):** the tests above looked at the glass and the sand, not at the brass rim, and a waiting crab, turtle and octopus stuck out through it. Now each waits inside the rim, and that is measured. The crab was built anew; how the four move stayed.
+
 ## Lessons
 
 | Lesson | How |

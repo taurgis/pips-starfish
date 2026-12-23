@@ -202,6 +202,8 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### Child test (people, not a thread)
 An adult plays on a real phone or tablet and then lets a child play, following `docs/playtest.md`. Building goes on meanwhile. What it shows becomes a package of its own, **CT**, which may touch `part-01.js`, the coach and `teach.js` once ON is done.
 
+**Done on 2026-12-23: it went well.** Nothing came out of it that needs a package, so there is no CT.
+
 ## 5. The rest of the journey
 
 ### I1 to I5 The ideas
@@ -283,7 +285,7 @@ The page is built like that of Wind-Ups, from what the build really does. It nee
 | When | What |
 | --- | --- |
 | Done on 2026-12-22 | GitHub Pages is on, `develop` may publish to it, and the game is live at https://taurgis.github.io/pips-starfish/. The music and the effects have been approved |
-| After D1 | Play levels 1 to 10 on a real phone or tablet, then the child test |
+| Done on 2026-12-23 | Tried on a real old iPad, and the child test, which went well |
 | During BR | Choose the icon |
 | After Z1 | X1: the privacy page, and only then, if wanted, an address for crash reports as repository variable `VITE_SENTRY_DSN`. Then when `main` takes over |
 
