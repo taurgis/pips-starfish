@@ -135,13 +135,13 @@
  * `think` looks at the positions for at most `ms` and says whether it has seen them all. Until then
  * `hopeless` can be null: not known yet. The game calls it between frames, never in one go.
  * `because`: the idea that needs its own words when it is hopeless ('bell', 'lamp'), else null.
- * `help` works out what it needs by itself. A level that is still being thought about gives it too.
+ * `help` works out what it needs by itself, also while thinking. `stays`: the pieces that will not leave.
  */
 /** @typedef {{ level: Level, readonly state: State, readonly solved: boolean,
  *              readonly open: number[], covers(hole: number): number|null, canLift(hole: number): boolean,
  *              play(move: Move): Turn | null, undo(): boolean, again(): boolean,
  *              think(ms: number): boolean, readonly hopeless: boolean|null, readonly because: string|null,
- *              help(): Help, readonly helped: number, readonly turns: number, readonly backs: number,
+ *              help(): Help, stays?(): number[]|null, readonly helped: number, readonly turns: number, readonly backs: number,
  *              readonly canUndo: boolean }} Session */
 
 /* ---------------------------------------------------------------- the picture */
@@ -217,7 +217,7 @@
  * says over which open hole she is; `drop` puts her back. `refuse`: a small shake of what cannot
  * move, or of the piece that lies in the way.
  * `at`: what is under the finger, the nearest one within reach. `help` points until null. `hand`
- * shows a finger that taps here until null.
+ * shows a finger that taps here until null; `sag` lowers pieces until `help(null)`.
  * `free`: the sea comes back if it is out, and the animal gets out. `skip` ends it at once.
  * `arrive` brings a new level in, within 0.45 s. `rest` ends a finished part.
  * `prepare` does ahead what the first level needs, in steps of at most 50 ms; `ahead` the same for a
@@ -230,7 +230,7 @@
  *   play(turn: Turn, onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, finish(): void,
  *   lift(hole: number, open: number[]): void, carry(x: number, y: number): number | null, drop(): void,
  *   refuse(what: { star: number } | { piece: number }): void,
- *   at(x: number, y: number): Target | null, help(help: Help | null): void, hand(at: Target | null): void,
+ *   at(x: number, y: number): Target | null, help(help: Help | null): void, hand(at: Target | null): void, sag?(pieces: number[]): void,
  *   free(onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, skip(): void, party(): void,
  *   arrive(newPlace?: boolean): Promise<void>, rest(): Promise<void>,
  *   screenOf(what: Target): ScreenPoint,
