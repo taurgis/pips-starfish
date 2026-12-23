@@ -89,8 +89,9 @@ test('rule 12: a bell or crab in a hole of a piece, a lamp behind a starfish', (
 });
 
 test('an idea or a kind of piece that no tool knows is refused', () => {
-  refused({ ...first(1), anemones: [2] }, 'form', /no tool knows `anemones`/);
-  refused({ ...first(1), pieces: [{ ...first(1).pieces[0], kind: 'float' }] }, 'form', /kind of piece "float"/);
+  // Made up: every idea of the design gets its tool file.
+  refused({ ...first(1), mussels: [2] }, 'form', /no tool knows `mussels`/);
+  refused({ ...first(1), pieces: [{ ...first(1).pieces[0], kind: 'cork' }] }, 'form', /kind of piece "cork"/);
 });
 
 test('an idea that the game has no rule for yet is refused', () => {

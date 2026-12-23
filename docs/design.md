@@ -71,7 +71,7 @@ All nine were chosen by the owner on 2026-12-22 and are playable in a sketch.
 | Lamp | 61 | `lamp` | The piece with the lamp has to stay. Won when all others are gone, lost when it leaves | A burning ship's lamp that hangs under the piece, between two holes. On an upright piece it hangs on the plank itself. It flares when the others are gone; when its piece leaves it goes out and a ring glows where it hung |
 | Bubble | 81 | `piece.air` | Holds iron up as if it were wood. A tap on it pops it, for good | A large bubble on the piece, away from the starfish |
 | Hermit crab | 91 | `crab` | Sits in a hole and keeps it closed, but holds no piece. After every move it walks into the hole that was just left, unless a piece lies over it | An orange crab in a shell, with quick little legs |
-| Float | 111 | `kind: 'float'` | Under water one end wants up and the other down, so it stands upright. In the air it hangs like any piece | A red end with a white band, an iron end with a ring |
+| Float | 111 | `kind: 'float'` | Under water one end wants up and the other down, so it stands upright. In a current that end points along the water. In the air it hangs like any piece | A red end with a white band, an iron end with a ring |
 | Anemone | 141 | `anemones` | A hole that is open only at flood. At ebb it closes, and holds the starfish that is in it | Pink tentacles that spread out at flood and curl in at ebb |
 
 The moon with the sleeper is the best early pair. Every idea has to be **needed** in the levels it is in, or to defeat the simple plan.
@@ -91,6 +91,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 | --- | --- |
 | A closed hole while a starfish is up | The piece that lies over it shakes. "There is something in front." |
 | A sleeper | She snores and wiggles. "She is asleep." |
+| A starfish that an anemone holds | The arms grip. "The anemone is holding her." |
 | No hole is open | The starfish comes up, no ring appears, the moon pulses if there is one |
 
 Never a buzzer, a cross or "wrong".

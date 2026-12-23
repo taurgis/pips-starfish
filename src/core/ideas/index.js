@@ -9,6 +9,8 @@ import { bubble } from './bubble.js';
 import { sleeper } from './sleeper.js';
 import { bell } from './bell.js';
 import { crab } from './crab.js';
+import { float } from './float.js';
+import { anemone } from './anemone.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').RuleIdea} RuleIdea */
@@ -21,6 +23,8 @@ export const IDEAS = [
   sleeper,
   bell,
   crab,
+  float,
+  anemone,
 ];
 
 /** The ideas that this level uses. @param {Level} level */

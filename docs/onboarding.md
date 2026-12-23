@@ -121,6 +121,8 @@ First level of a part, two pieces, that idea alone, no other new thing. The boar
 
 While the sleeper is fresh, Pip also says "Goeiemorgen, zeester!" · *Good morning, starfish!* after a move that wakes one. A tap on her has the common words of section 2, with a snore. While the bell is fresh, he says "Tingeling! De bel heeft geluid." · *Ding-a-ling! The bell has rung.* after the move that rings it. A level that brings the wheel and no hook says "Een stuurwiel draait anders!" · *A wheel turns differently!* and when solved "Mooi gedraaid, dat stuurwiel." · *Nicely turned, that wheel.*
 
+Pip also says "De anemoon houdt haar vast." · *The anemone is holding her.* at a tap on a starfish that an anemone holds, and, while the anemone is fresh, when the sea goes out over one.
+
 **Stuck in another way.** With a bell or a lamp a level can be lost while everything still moves. Then the usual line does not explain it. "De bel heeft nog niet geluid. Eén stap terug!" · *The bell has not rung yet. One step back!* and "Oei, de lamp is weg. Eén stap terug!" · *Oh, the lamp is gone. One step back!* The bell or the lamp's place glows while Pip says it.
 
 ## 6. Tests that belong to it

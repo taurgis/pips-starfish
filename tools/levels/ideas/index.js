@@ -11,6 +11,8 @@ import { bell } from './bell.js';
 import { hook } from './hook.js';
 import { lamp } from './lamp.js';
 import { crab } from './crab.js';
+import { float } from './float.js';
+import { anemone } from './anemone.js';
 
 /** @typedef {import('../../../src/contracts.js').Level} Level */
 /** @typedef {import('../../../src/contracts.js').State} State */
@@ -45,6 +47,8 @@ export const TOOL_IDEAS = [
   hook,
   lamp,
   crab,
+  float,
+  anemone,
 ];
 
 /** The ideas that this level uses. @param {Level} level */

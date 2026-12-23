@@ -39,6 +39,8 @@ import { current } from './current.js';
 import { lamp } from './lamp.js';
 import { bubble } from './bubble.js';
 import { crab } from './crab.js';
+import { float } from './float.js';
+import { anemone } from './anemone.js';
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
 export const IDEAS = [
@@ -49,4 +51,6 @@ export const IDEAS = [
   lamp,
   bubble,
   crab,
+  float,
+  anemone,
 ];

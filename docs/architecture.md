@@ -188,7 +188,7 @@ The hooks were laid beside the tested sketch rules of all nine ideas. This is ho
 | Bell | `start`, `pegs`, `after` (a swing `against` it), `won`, `key` |
 | Lamp | `won`, `lost` |
 | Hermit crab | `start`, `shuts`, `after` (walks when nothing lies over the hole), `key` |
-| Float | `wants`, `turnsInMiddle` |
+| Float | `wants`, `turnsInMiddle`, `after` (freed in a current, it drifts that way) |
 | Hook, wheel | None. `Piece.body` gives them another outline |
 | Anemone | `shuts`, `holds` |
 

@@ -10,6 +10,8 @@ import { current } from './current.js';
 import { lamp } from './lamp.js';
 import { bubble } from './bubble.js';
 import { crab } from './crab.js';
+import { float } from './float.js';
+import { anemone } from './anemone.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').State} State */
@@ -61,4 +63,6 @@ export const BOARD_IDEAS = [
   lamp,
   bubble,
   crab,
+  float,
+  anemone,
 ];
