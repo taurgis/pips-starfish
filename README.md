@@ -26,6 +26,7 @@ npm run dev                             # play it
 npm run verify                          # every check
 npm run e2e                             # the browser tests
 npm run levels check                    # every level against the rules of the level plan
+npm run images                          # redraw the icons, launch images and name (tools/brand/)
 node docs/reference/rules/check.mjs     # the rules, on the first ten levels
 ```
 

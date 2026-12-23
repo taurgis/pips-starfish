@@ -361,7 +361,8 @@ SOFTWARE.
 
 ----------------------------------------------------------------------
 Bricolage Grotesque (SIL Open Font License 1.1) - https://github.com/ateliertriay/bricolage
-Its Latin and extended Latin files, for headings, numbers and large buttons.
+Its Latin and extended Latin files, for headings, numbers and large buttons,
+and its letters as outlines in the name of the game (tools/brand/name.mjs).
 ----------------------------------------------------------------------
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 

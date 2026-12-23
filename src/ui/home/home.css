@@ -97,8 +97,8 @@
   85% { transform: rotate(-6deg); }
 }
 
-/* The name is text until package BR draws it. */
-.home h1.home-title { width: 100%; text-shadow: 0 3px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -1px 0 var(--ink), -2px -1px 0 var(--ink); }
+/* The name, drawn (ui/base/brand.js). */
+.home h1.home-title { width: 100%; }
 
 /* The canvas of Pip takes what is left. */
 .home > .home-stage { position: relative; flex: 1 1 0; width: 100%; max-width: 520px; max-height: 360px; min-height: 0; }
