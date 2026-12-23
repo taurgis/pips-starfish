@@ -74,7 +74,7 @@ Most files have one owner for good: the package that lists them. These few chang
 
 ## 2. Foundation (wave 1)
 
-Every package also owns the tests of its files, in `tests/<same folder>/`, and the messages and CSS of its screens. New texts are written in Dutch and English; TR adds the other fourteen languages. Copied texts keep the languages they have.
+Every package also owns the tests of its files, in `tests/<same folder>/`, and the messages and CSS of its screens. New texts were written in Dutch and English until TR added the other fourteen languages; since then a new text needs all sixteen.
 
 ### A0 Foundation
 **Goal.** Fireflies' app without Fireflies in it: it builds, tests, deploys and starts, one level can be played, and every module exists, real or as a stub.

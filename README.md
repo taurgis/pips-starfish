@@ -6,7 +6,7 @@ A 3D puzzle game for children of about 7. Starfish hold loose pieces of wood and
 
 ![The same board at flood and at ebb](docs/reference/flood-and-ebb.jpg)
 
-**Status:** all 200 levels can be played, in seven places from the sunny reef to the harbour, at https://taurgis.github.io/pips-starfish/. No child has tried them yet: [docs/playtest.md](docs/playtest.md) says how to start, with the first ten. The other fourteen languages and the release check of [docs/plan.md](docs/plan.md) are still to come. The picture is a sketch.
+**Status:** all 200 levels can be played, in seven places from the sunny reef to the harbour, at https://taurgis.github.io/pips-starfish/. No child has tried them yet: [docs/playtest.md](docs/playtest.md) says how to start, with the first ten. The texts are there in all sixteen languages; no native speaker has read the translations. The release check of [docs/plan.md](docs/plan.md) is still to come. The picture is a sketch.
 
 | Document | What it answers |
 | --- | --- |

@@ -157,7 +157,7 @@ The sleeper (`sleeper.js` in each of these folders) shows all of it. In this ord
 1. **Rule.** The `RuleIdea` with its line in `core/ideas/index.js`. Its test is `tests/core/ideas/<idea>.test.js`: random boards with the idea on them, through `compare(level, name)` of `tests/core/ideas/sketch.mjs`, which walks every position with the rules of the game and with those of the level research.
 2. **Board.** The `BoardIdea`, and a figure in `render/figures/` when there is something to draw. The test is `tests/render/scene/ideas/<idea>.test.js`: the examples played upright and on its side on a board without a screen, a step back, calm motion, and `withinBudget(uses, isOwn, say)` of `budget.mjs` beside it, which puts the fullest draft with the idea on the board. Give its meshes a `name`, so that `isOwn` finds them.
 3. **Sound.** Recipes in `audio/ideas/<idea>.js`. A new name goes into `SoundName` of the contract first. The board plays one with `story.cue` in `turn`; `tools/sounds.html` plays it, `node tools/sound-levels.mjs` measures it.
-4. **Words.** The `CoachIdea` in `ui/play/ideas/`, in Dutch and English, with its test in `tests/ui/play/ideas/`. The level that brings the idea has `lesson: { idea: '<idea>' }`.
+4. **Words.** The `CoachIdea` in `ui/play/ideas/`, with its words in all sixteen languages in the same file, and with its test in `tests/ui/play/ideas/`. The level that brings the idea has `lesson: { idea: '<idea>' }`.
 5. **Level tools.** The `ToolIdea`, with `put` so that `find` can search with it.
 
 What an idea does not find in these seams belongs to the game (`app/`): say it in your report.
@@ -223,7 +223,7 @@ Checked by a test from A0:
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
-**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others.
+**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach and the tide pool put their own name in front). `tests/i18n/` refuses a text that is missing or extra in any language, one that fills in other names than the English one, and a plural without a form its language needs.
 
 **Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
 

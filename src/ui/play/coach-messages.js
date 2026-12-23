@@ -1,8 +1,13 @@
 /**
  * Pip's own lines (docs/onboarding.md sections 2, 3 and 4). Dutch leads. At most
  * six words where possible, twelve where he explains. Every later idea keeps its
- * own words in `ideas/`.
+ * own words in `ideas/`. Dutch and English are here, the other languages in the
+ * files beside this one.
  */
+import asia from './coach-messages-asia.js';
+import middle from './coach-messages-middle.js';
+import west from './coach-messages-west.js';
+
 export default {
   nl: {
     level1: { say: 'Tik op een zeester!', win: 'Hout drijft omhoog!' },
@@ -50,7 +55,7 @@ export default {
       moray: 'De murene is vrij!',
       lobster: 'De zeekreeft is vrij!',
       jellyfish: 'De kwal is vrij!',
-      anglerfish: 'De zeeduivel is vrij!',
+      anglerfish: 'De hengelvis is vrij!',
       penguin: 'De pinguïn is vrij!',
       seal: 'De zeehond is vrij!',
       dolphin: 'De dolfijn is vrij!',
@@ -110,4 +115,7 @@ export default {
       flounder: 'The flounder is free!',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

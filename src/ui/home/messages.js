@@ -1,4 +1,8 @@
-/** The start screen and the sea map. Dutch and English; the other languages come with package TR. */
+/** The start screen and the sea map. Dutch and English are here, the other languages in the files beside this one. */
+import asia from './messages-asia.js';
+import middle from './messages-middle.js';
+import west from './messages-west.js';
+
 export default {
   nl: {
     name: 'Pip’s Starfish',
@@ -42,4 +46,7 @@ export default {
       deep: 'The deep sea', ice: 'The icy sea', harbour: 'The harbour',
     },
   },
+  ...west,
+  ...middle,
+  ...asia,
 };

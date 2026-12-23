@@ -3,7 +3,7 @@
  * here (docs/architecture.md, "An idea"). The common words are in
  * `../coach-messages.js`; a file here only adds what its idea changes.
  *
- * `messages` holds the idea's own texts, `{ nl, en }`. Every hook gives a line
+ * `messages` holds the idea's own texts, one block for each language. Every hook gives a line
  * whose `key` is a key of those messages, or null to leave it to the common
  * words. The coach decides when.
  *
@@ -22,7 +22,7 @@
  * @typedef {{
  *   name: string,
  *   uses: (level: import('../../../contracts.js').Level) => boolean,
- *   messages: { nl: Record<string, any>, en: Record<string, any> },
+ *   messages: Record<string, Record<string, any>>,
  *   say?: (level: import('../../../contracts.js').Level) => IdeaLine|null,
  *   win?: (level: import('../../../contracts.js').Level) => IdeaLine|null,
  *   turned?: (turn: import('../../../contracts.js').Turn, level: import('../../../contracts.js').Level) => IdeaLine|null,
