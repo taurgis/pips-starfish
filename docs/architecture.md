@@ -211,7 +211,7 @@ src/shared/             facts that more than one part needs
 src/render/{engine,pip,figures,animals,sea,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts}/
-tools/                  levels, brand, licences, lint rules, meters
+tools/                  levels, brand, licences, the privacy page, lint rules, meters
 docs/reference/         tested rules, level drafts, notes on the tunes and on Pip
 ```
 

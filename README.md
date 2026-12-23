@@ -6,7 +6,9 @@ A 3D puzzle game for children of about 7. Starfish hold loose pieces of wood and
 
 ![The start screen, three levels and the map of the sea, on a phone](docs/pictures/screens.jpg)
 
-**Status:** all 200 levels can be played, in seven places from the sunny reef to the harbour, at https://taurgis.github.io/pips-starfish/. No child has tried them yet: [docs/playtest.md](docs/playtest.md) says how to start, with the first ten. The texts are there in all sixteen languages; no native speaker has read the translations. What the release check tried, and what it could not try, is in [docs/progress/Z1.md](docs/progress/Z1.md).
+**Play it:** <https://taurgis.github.io/pips-starfish/>. It works on a phone, a tablet and a computer, in 16 languages, and offline after the first visit. It can be added to the home screen. What it keeps on your device is on the [privacy page](https://taurgis.github.io/pips-starfish/privacy.html).
+
+**Status:** all 200 levels can be played, in seven places from the sunny reef to the harbour. No child has tried them yet: [docs/playtest.md](docs/playtest.md) says how to start, with the first ten. The texts are there in all sixteen languages; no native speaker has read the translations. What the release check tried, and what it could not try, is in [docs/progress/Z1.md](docs/progress/Z1.md).
 
 | Document | What it answers |
 | --- | --- |
