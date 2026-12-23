@@ -59,7 +59,7 @@ wet(plantMaterial);
 const SHARED = new Set([sceneryMaterial, sandMaterial, plantMaterial, plainMaterial, tintedMaterial, actorInk, sceneInk]);
 
 /** How far the sand reaches: to both sides, to the back and towards the camera. */
-const SAND = { side: 24, back: -9, front: 20 };
+const SAND = { side: 24, back: -9, front: 40 };
 const CELL = { high: 0.55, balanced: 0.7, saver: 1.2 };
 
 function hash(i, j) {
