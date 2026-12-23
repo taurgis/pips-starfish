@@ -37,6 +37,8 @@ import { bell } from './bell.js';
 import { hook } from './hook.js';
 import { current } from './current.js';
 import { lamp } from './lamp.js';
+import { bubble } from './bubble.js';
+import { crab } from './crab.js';
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
 export const IDEAS = [
@@ -45,4 +47,6 @@ export const IDEAS = [
   hook,
   current,
   lamp,
+  bubble,
+  crab,
 ];

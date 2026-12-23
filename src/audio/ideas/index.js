@@ -8,6 +8,7 @@ import bubble from './bubble.js';
 import bell from './bell.js';
 import current from './current.js';
 import lamp from './lamp.js';
+import crab from './crab.js';
 
 export const IDEA_SOUNDS = Object.freeze([
   sleeper,
@@ -15,4 +16,5 @@ export const IDEA_SOUNDS = Object.freeze([
   bell,
   current,
   lamp,
+  crab,
 ]);
