@@ -162,9 +162,9 @@ test('when the third step moves a starfish, Pip says only the new line', () => {
   });
   ui = at.ui;
   at.ui.start(level(), false, false);
-  at.ui.pipSays('play.helpStep.2', 'point');
+  at.ui.pipSays('play.lastOne', 'point');
   at.find('help').click();
-  assert.deepEqual(at.called('say').map(([text]) => text), ['Look here.', 'This is how.']);
+  assert.deepEqual(at.called('say').map(([text]) => text), ['This one, then we rest.', 'This is how.']);
 });
 
 test('a tap that could not do anything says why, each time', () => {

@@ -104,8 +104,9 @@ export function createMenus({
 
   const home = screens.createHome(root, {
     getState() {
-      const { solved, feats, newest, muted, soundChosen } = state().save;
+      const { solved, feats, newest, muted, soundChosen, quality } = state().save;
       return {
+        quality,
         solved,
         feats,
         newest,
