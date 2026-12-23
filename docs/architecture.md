@@ -68,18 +68,22 @@ To know whether a level can still be won, all positions it can reach have to be 
 
 | File | |
 | --- | --- |
-| `picture.js` | One picture of a state: where every piece, starfish, hole and sign is. No memory of its own |
-| `turning.js` | Plays a Turn: swinging, resting, leaving, with its cues. Water slow and springy, air faster |
-| `tide.js` | Moves the waterline, and lets wood start when the line passes its starfish |
-| `fingers.js` | Lifting, carrying, snapping to a hole, refusing, what is nearest |
+| `picture.js` | One picture of a state: where every piece, starfish and sign is. No memory of its own. Also the stir of what hangs free |
+| `frame.js` | One frame: the state is painted, what moves is laid over it in a fixed order, and everyone looks at what happens |
+| `turning.js`, `timeline.js`, `motion.js` | Plays a Turn: the starfish goes, pieces swing and knock, the waterline passes and wood starts, each with its cue. The curves of all movement |
+| `leaving.js` | A piece that nothing holds floats up or sinks |
+| `fingers.js` | Lifting, carrying, leaning to a hole, dropping, shaking what cannot move |
+| `targets.js` | Where the things are that a finger can land on, and which one is nearest |
+| `glide.js` | A step back, Again and a new level, without a story |
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
-| `scenery.js`, `host.js` | The place, and Pip beside the board |
-| `friend.js` | The animal in the porthole and its way out |
+| `models.js`, `cast.js`, `scenery.js` | What a level is made of on the screen: the figures, the place, the sea, made again when the quality changes |
+| `host.js`, `friend.js` | Pip beside the board; the animal in the porthole and its way out |
 | `help.js`, `teach.js` | The three steps of help; the hand that shows where to tap |
-| `timeline.js`, `effects.js`, `prepare.js` | What takes time; splashes, bubbles, sand; work done ahead |
-| `ideas/` | One file for each idea, see below |
+| `effects.js`, `prepare.js` | Splashes, bubbles, sand, confetti; work done ahead |
+| `props.js`, `ideas/` | One file for each idea, see below |
+| `guard.js`, `waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
-The picture is built once a frame, in `update`. A part that throws is left out and reported, and the turn still ends where the state says.
+The picture is built once a frame, in `update`. Because it is painted from the state each time, ending a movement early is only dropping what lies over it. A part that throws is left out and reported, and the turn still ends where the state says.
 
 ### The save
 Key `pip-starfish.v1`, with `pip-starfish.v1.backup`.
@@ -122,7 +126,7 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 
 - **Look up how the real one moves first,** then make it.
 - **Behind the glass it is flat** (`FLAT`, a `scale.z` of 0.12): there is nothing behind a painted porthole. There is 0.06 between the glass and the first piece, so `rig.js` also presses a waiting animal to a quarter of its depth and gives it back in the first third of a second. As it gets round it comes forward. `rig.js` turns the normals of a flat part the right way, which Three.js does not do for skinned meshes.
-- **`at` is the middle of a porthole of radius 1, on the glass** (`DEPTH.glass` of `places/anchors.js`): nothing goes further back. `floor` is the sand, or the stone it sits on. `sit` rests on `floor` under `at`; `swim` goes round `at`, within about 3 sideways and 2.5 up and down. To make one small, make it at `[0, 0, 0]` and scale a group around it.
+- **`at` is the middle of a porthole of radius 1, on the glass** (`DEPTH.glass` of `places/anchors.js`): nothing goes further back. `floor` is the sand, or the stone it sits on. The board passes the porthole's own place divided by its radius and scales a group by the radius, so that a way out can aim at a spot on the board. `sit` rests on `floor` under `at`; `swim` goes round `at`, within about 3 sideways and 2.5 up and down. To make one small, make it at `[0, 0, 0]` and scale a group around it.
 - **On a board with a sea** call `soakAnimal(animal)`: it has a material of its own, which `soak` does not know.
 - **A bone turned under a pressed or stretched root is lit wrongly,** because `rig.js` can only right normals along a bone's own axes. An animal that turns itself as a whole uses `turnWithin` and `settle` of `lay-spine.js`, which presses the mesh and its ink line instead.
 - **Turning takes time.** Follow the way a route goes with `lag`, or a place where it doubles back makes the body flip.
@@ -139,11 +143,25 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 | Folder | What goes there |
 | --- | --- |
 | `src/core/ideas/<idea>.js` | The rule: a `RuleIdea` with only the hooks it needs |
-| `src/render/scene/ideas/<idea>.js` | What the board shows for it: a `BoardIdea` with `name`, `uses(level)`, and as far as needed `props(level, preset)` for things of its own, `dress(picture, state)` to change figures, `turn(turn, timeline)` for its own moments. B1 writes the exact form here |
+| `src/render/scene/ideas/<idea>.js` | What the board shows for it: a `BoardIdea` (below) |
 | `src/render/figures/<idea>.js` | A new figure, when it has one |
 | `src/ui/play/ideas/<idea>.js` | Pip's words and help: a `CoachIdea`, whose form is at the top of `ui/play/ideas/index.js` |
 | `src/audio/ideas/<idea>.js` | Its sounds: an object with each sound by name, in the form written at the top of `audio/sounds/board.js` (recipe, loudness target, limits). `audio/ideas/index.js` lists it |
 | `tools/levels/ideas/<idea>.js` | How the finder puts it on a board, how the check plays without it and how a picture draws it: a `ToolIdea`, whose form is in `tools/levels/ideas/index.js`. A level with a field or a kind of piece that no file there claims is refused |
+
+### The idea on the board
+
+A `BoardIdea` is an object in `render/scene/ideas/<idea>.js` and one line in `BOARD_IDEAS` of `ideas/index.js`, where the types are written out. Only `name` and `uses` are needed.
+
+| | |
+| --- | --- |
+| `name`, `uses(level)` | Whether the level has the idea. The rest is called only then |
+| `looks` | A kind of piece drawn in a way of its own, as `createPieces` takes it |
+| `props(level, preset)` | Things of its own, made with the level: `{ object, update?(picture, state, dt, calm), dispose() }`. `object` is added to the board and put under the water with it. `update` answers true while it needs every frame |
+| `dress(picture, state, level)` | Changes the figures of the picture, on every frame, after what moves. `picture.bubbles[i]` moves the bubble of a piece, and the finger finds it there |
+| `turn(turn, story, level)` | Its own moments when a turn plays. `story.lands` is when the starfish has landed or the bubble has popped; `at(s, run)` and `span(from, long, k => …)` are those of `timeline.js`; `cue` is heard when it is called |
+
+A movement that runs through `story` ends with the turn, also when a finger does not wait for it, so what it leaves behind has to come from `dress`, out of the state.
 
 The hooks were laid beside the tested sketch rules of all nine ideas. This is how each fits:
 

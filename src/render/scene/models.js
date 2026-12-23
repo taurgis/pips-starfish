@@ -93,11 +93,13 @@ export function createModels(engine, root, guard) {
     get sea() { return sea; },
     /** @param {Level} next @param {Place} where_ @param {boolean} calm */
     load(next, where_, calm) {
-      /** @type {any} */ (engine).nextLevel?.();
       follow(calm);
       level = next;
       place = where_;
       dress();
+      // Only after: the picture may go up now, and the figures at the next level, when `ahead`
+      // has made them for it.
+      /** @type {any} */ (engine).nextLevel?.();
     },
     /** @param {import('../../contracts.js').QualityPreset} next @param {boolean} calm */
     setQuality(next, calm) {

@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KINDS } from '../../../src/render/animals/index.js';
+import { PARTS } from '../../../src/shared/campaign.js';
 import { QUALITY } from '../../../src/render/engine/quality.js';
 import { frames, open } from './stage.mjs';
 
@@ -43,8 +44,13 @@ function workload(scene, preset) {
 
 for (const [preset, [calls, triangles]] of Object.entries(BUDGET)) {
   test(`${preset}: a full board stays within ${calls} draw calls and ${triangles} triangles`, async (t) => {
-    for (const animal of /** @type {any[]} */ (Object.keys(KINDS))) {
-      const { board, engine } = open({ ...FULL, animal }, { preset });
+    // Every animal on the reef, and every place with the animal that has the most triangles.
+    const boards = [
+      ...Object.keys(KINDS).map((animal) => ({ animal, place: 'reef' })),
+      ...[...new Set(PARTS)].filter((place) => place !== 'reef').map((place) => ({ animal: 'lobster', place })),
+    ];
+    for (const { animal, place } of /** @type {any[]} */ (boards)) {
+      const { board, engine } = open({ ...FULL, animal, place }, { preset });
       board.help({ step: 1, piece: 0 });
       board.lift(0, [9, 10]);
       frames(board, 10);
@@ -58,9 +64,9 @@ for (const [preset, [calls, triangles]] of Object.entries(BUDGET)) {
         const next = workload(engine.scene, preset);
         most = { calls: Math.max(most.calls, next.calls), triangles: Math.max(most.triangles, next.triangles) };
       }
-      t.diagnostic(`${animal}: ${most.calls} draw calls, ${most.triangles} triangles`);
-      assert.ok(most.calls <= calls, `${animal}: ${most.calls} draw calls`);
-      assert.ok(most.triangles <= triangles, `${animal}: ${most.triangles} triangles`);
+      t.diagnostic(`${place}, ${animal}: ${most.calls} draw calls, ${most.triangles} triangles`);
+      assert.ok(most.calls <= calls, `${place}, ${animal}: ${most.calls} draw calls`);
+      assert.ok(most.triangles <= triangles, `${place}, ${animal}: ${most.triangles} triangles`);
       board.dispose();
     }
   });

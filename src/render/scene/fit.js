@@ -6,6 +6,8 @@
 
 /** The part of the world that has to be in view: the holes, Pip, the animal's way and the sand. */
 export const VIEW = Object.freeze({ left: -3.05, right: 3.05, bottom: -4.45, top: 3.5 });
+/** The lowest the picture may reach: the sand ends towards the camera, and under it is nothing. */
+const LOWEST = -6.6;
 /** How fast the camera closes in on where it should be, a second. */
 const GLIDE = 9;
 
@@ -26,6 +28,9 @@ export function createFit(engine) {
     goal.scale = Math.min(roomX / (VIEW.right - VIEW.left), roomY / (VIEW.top - VIEW.bottom));
     goal.x = (VIEW.left + VIEW.right) / 2 - (insets.left - insets.right) / 2 / goal.scale;
     goal.y = (VIEW.top + VIEW.bottom) / 2 + (insets.top - insets.bottom) / 2 / goal.scale;
+    // On a tall screen the room that is over goes to the water above, as far as the board stays clear.
+    const over = (roomY / goal.scale - (VIEW.top - VIEW.bottom)) / 2;
+    goal.y += Math.max(0, Math.min(over, LOWEST - (goal.y - height / 2 / goal.scale)));
   }
 
   function write() {
