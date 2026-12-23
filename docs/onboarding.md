@@ -2,7 +2,7 @@
 
 Written on 2026-12-22. The rules: [design.md](design.md) section 3. The levels as data, with their plans: [`reference/rules/levels.mjs`](reference/rules/levels.mjs).
 
-This document leads for levels 1 to 10, Pip's lines and when help comes. It takes over what worked on paper in Pip's Fireflies and was measured there ([its research](https://github.com/taurgis/pips-fireflies/blob/develop/docs/research/onboarding.md)). **No child has played it yet.**
+This document leads for levels 1 to 10, Pip's lines and when help comes. It takes over what worked on paper in Pip's Fireflies and was measured there ([its research](https://github.com/taurgis/pips-fireflies/blob/develop/docs/research/onboarding.md)). The first child test (2026-12-23) went well; no findings were written down.
 
 ## 1. What a child should know afterwards
 
@@ -138,6 +138,8 @@ Pip also says "De anemoon houdt haar vast." · *The anemone is holding her.* at 
 | Words | At most six, or twelve where Pip explains, in nl and en. No line holds "fout" or "wrong" |
 
 ## 7. What to ask in the child test
+
+**Done on 2026-12-23, and it went well.** No findings were written down. The questions stay for a next time.
 
 One adult, one child of about 7, no explanation beforehand. **Say nothing during the levels.** Watching counts for more than asking.
 

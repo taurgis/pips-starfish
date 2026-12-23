@@ -1,6 +1,6 @@
 # Working on Pip's Starfish
 
-The game is built: the packages of `docs/plan.md` are done, and that plan and `docs/progress/` are the record of the build. For a change, read this, then [`docs/how-to.md`](docs/how-to.md), then the documents it points to. For a new package (such as CT after the child test), also read its place in `docs/plan.md`, its lines in `docs/lessons.md` and the reports it builds on. You do not need any other conversation.
+The game is built: the packages of `docs/plan.md` are done, and that plan and `docs/progress/` are the record of the build. For a change, read this, then [`docs/how-to.md`](docs/how-to.md), then the documents it points to. For a new package, also read its place in `docs/plan.md`, its lines in `docs/lessons.md` and the reports it builds on. You do not need any other conversation.
 
 ## The game in four lines
 - Starfish hold loose pieces against an old wreck. Move them, one at a time, to an empty hole.

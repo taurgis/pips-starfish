@@ -188,6 +188,7 @@ const dome = (v, u) => {
 export const jellyfish = {
   long: LONG,
   back: -0.03,
+  fit: [0.86, -0.05, 0.23],
   sounds: [[0.2, 'push'], [0.7, 'push'], [1.15, 'puff'], [OUT - 0.1, 'out'], [OUT + BEAT, 'push'], [OUT + BEAT * 2, 'push']],
   *shape(detail) {
     const rings = [14, 18, 24][detail.level];

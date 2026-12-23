@@ -15,6 +15,9 @@ export const arch = (t, from, to) => Math.sin(span(t, from, to) * Math.PI);
 /** How thin somebody is behind the glass: there is no room behind a painted porthole. */
 export const FLAT = 0.12;
 
+/** Which side has room for whoever gets out of a porthole at `x`: 1 to the right, -1 to the left. */
+export const away = (x) => (x > 0.2 ? -1 : 1);
+
 /**
  * A smooth way through places.
  * @param {number[][]} points

@@ -1,5 +1,9 @@
 # Proberen met een kind / Trying it with a child
 
+De eerste keer was op 23 december 2026 en ging goed; er is niets genoteerd dat anders moest. Dit blad blijft voor een volgende keer.
+
+*The first time was on 23 December 2026 and it went well; nothing was noted that had to change. This sheet stays for a next time.*
+
 Speel eerst zelf levels 1 tot en met 10, op de telefoon of tablet die het kind gebruikt. Geef het daarna aan een kind van ongeveer 7. Reken op een kwartier. Adres: https://taurgis.github.io/pips-starfish/
 
 *Play levels 1 to 10 yourself first, on the phone or tablet the child will use. Then hand it to a child of about 7. Allow a quarter of an hour. Address: the one above.*

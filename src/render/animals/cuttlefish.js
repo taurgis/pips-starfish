@@ -127,7 +127,7 @@ function moves(at, floor) {
   const to = x > 0.2 ? -1 : 1;
   const places = [
     [0, 0.05, 1.35],
-    [1.2 * to - x, 0.65 - y, 2],
+    [1.12 * to - x, 0.65 - y, 2],
     [-1.05 * to - x, 1.35 - y, 2.1],
     [-0.15 * to - x, 0.75 - y, 2],
   ];
@@ -279,6 +279,7 @@ function finChains(detail) {
 export const cuttlefish = {
   long: LONG,
   back: -0.07,
+  fit: [1, 0, 0.26],
   sounds: [[0.1, 'flap'], [1, 'flap'], [1.9, 'grip'], [AIM + 0.05, 'out'], [FIRST, 'push'], [SECOND, 'push']],
   *shape(detail) {
     const chains = finChains(detail);

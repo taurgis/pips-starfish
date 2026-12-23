@@ -244,6 +244,7 @@ function whiskers(detail) {
 export const otter = {
   long: LONG,
   back: -0.06,
+  fit: [0.78, 0, -0.04],
   sounds: [[0.75, 'grip'], [CLIMB - 0.05, 'out'], [CLIMB + 0.15, 'push'], [CLIMB + 0.72, 'push'], [BREATH + 0.05, 'splash'], [LONG - 0.3, 'bump']],
   *shape(detail) {
     const fur = new Color(FUR);

@@ -120,6 +120,34 @@ test('nobody is a statue: at flood they swim and at ebb they still move', () => 
   pool.dispose();
 });
 
+test('nobody sinks into the rock behind, at ebb and at flood', () => {
+  const point = new Vector3();
+  const pool = createPoolScene();
+  const [width, height] = [992, 550];
+  pool.resize(width, height);
+  const { spots } = poolLayout(width / height, EVERYONE.length, FEATS.length);
+  // The rock of the next row, as pool-rocks.js makes it: its middle, half its depth and its bumps.
+  const rock = -0.4 - 0.2 + 0.75 * 1.1;
+  for (const sea of /** @type {const} */ (['ebb', 'flood'])) {
+    pool.show(full(sea));
+    settle(pool);
+    for (let n = 0; n < 12; n++) {
+      run(pool, 0.7);
+      pool.scene.updateMatrixWorld(true);
+      EVERYONE.forEach((key, i) => {
+        const mesh = /** @type {any} */ (pool.scene.getObjectByName(key).getObjectByName('animal'));
+        mesh.skeleton.update();
+        let back = Infinity;
+        for (let v = 0; v < mesh.geometry.attributes.position.count; v++) {
+          back = Math.min(back, mesh.getVertexPosition(v, point).applyMatrix4(mesh.matrixWorld).z);
+        }
+        assert.ok(back > spots[i].z + rock, `${key} at ${sea}: ${(back - spots[i].z).toFixed(2)}`);
+      });
+    }
+  }
+  pool.dispose();
+});
+
 test('the moon takes the water out: the animals come down to their rocks, and go up again', () => {
   const pool = createPoolScene();
   pool.resize(343, 475);

@@ -7,8 +7,9 @@
  */
 
 import { Color, Matrix4, Vector3 } from 'three';
+import { blob, soft } from '../engine/geo.js';
 import { room } from './long-body.js';
-import { arch, blink, clamp, ease, mix, over, route, span } from './motion.js';
+import { arch, away, blink, clamp, ease, mix, over, route, span } from './motion.js';
 import { ball, darker, limb, smile } from './parts.js';
 import { INK } from '../../shared/colors.js';
 
@@ -29,9 +30,9 @@ const PUFFS = 6;
 const TIPPED = 1.05;
 const RESTING = 0.72;
 
-/** Half its width: an oval that narrows to the tail. */
-const radius = (k) => 0.07 + 0.5 * Math.sin(Math.PI * clamp(0.06 + k * 0.88)) ** 0.75;
-const edge = (k) => 0.035 + 0.1 * Math.sin(Math.PI * clamp(k));
+/** Half its width: an oval, thin where the tail begins and round at the snout. */
+const radius = (k) => 0.05 + 0.53 * Math.sin(Math.PI * clamp(0.025 + k * 0.95)) ** 0.75;
+const edge = (k) => 0.008 + 0.127 * Math.sin(Math.PI * clamp(k));
 
 const h = new Vector3();
 const n = new Vector3();
@@ -73,7 +74,7 @@ function lay(node, frame, p, { slope = 0, size, thin = 1, swing = 0 }) {
 function moves(at, floor) {
   const [x, y] = at;
   const ground = floor - y;
-  const dir = x > 0.2 ? -1 : 1;
+  const dir = away(x);
   const far = (wx, wy, z = 1.8) => [wx * dir - x, Math.max(wy - y, floor - y + 0.8), z];
   const gate = [0.75 * dir, -0.35, 1.15];
   const bed = [-0.6 * dir - x, ground + 0.86, 1.3];
@@ -86,32 +87,32 @@ function moves(at, floor) {
    * The whole fish on a frame. `wave` rolls along it, up and down off its back;
    * `walk` runs along the edges of its fins.
    */
-  function draw(bone, frame, size, { wave = 0, phase = 0, walk = 0, steps = 0, stalk = 0, look = [0, 0], shut = 1, sand = -1, t }) {
+  function draw(bone, frame, size, { wave = 0, phase = 0, walk = 0, steps = 0, stalk = 0, look = [0, 0], shut = 1, sand = -1, loose = false, t }) {
     const lift = (k) => Math.sin(phase + k * 6.5) * wave * (0.3 + 0.7 * (1 - k));
     const slope = (k) => (lift(k + 0.03) - lift(k - 0.03)) / (0.06 * LENGTH);
     const half = (k) => Math.abs(frame.a[2]) * (radius(k) + edge(k)) + Math.abs(frame.n[2]) * 0.12;
     for (let i = 0; i < BONES; i++) {
       const k = i / (BONES - 1);
       const p = spot(frame, k, 0, lift(k), size);
-      lay(bone[`body${i}`], frame, p, { slope: slope(k), size, thin: 0.22 * room(p[2], 0.14 + 0.1) });
+      lay(bone[`body${i}`], frame, p, { slope: slope(k), size, thin: 0.22 * room(p[2], 0.14 + 0.1, loose) });
       for (const [name, s] of [['finA', 1], ['finB', -1]]) {
         // The rays touch down one after the other, from tail to head.
         const ray = Math.sin(steps - i * 1.4 + (s > 0 ? 0 : Math.PI)) * walk;
         const ripple = Math.sin(t * 5 - i * 1.2 + s) * 0.012;
         const q = spot(frame, k, s * (radius(k) + edge(k) * 0.35 + Math.max(0, ray) * 0.06), lift(k) * 1.15 + ripple - Math.max(0, ray) * 0.1, size);
-        q[2] = Math.max(q[2], -0.04);
-        lay(bone[`${name}${i}`], frame, q, { slope: slope(k), size, thin: 0.14 * room(q[2], half(k)) });
+        if (!loose) q[2] = Math.max(q[2], -0.04);
+        lay(bone[`${name}${i}`], frame, q, { slope: slope(k), size, thin: 0.14 * room(q[2], half(k), loose) });
       }
     }
     const tail = spot(frame, 0, 0, lift(0), size);
-    lay(bone.tail, frame, tail, { slope: slope(0) * 1.3, size, thin: room(tail[2], 0.4), swing: 0 });
-    const flat = room(frame.c[2], 0.3);
-    [['eyeR', 0.17, 0.8, look[0]], ['eyeL', -0.15, 0.89, look[1]]].forEach(([name, side, k, gaze]) => {
+    lay(bone.tail, frame, tail, { slope: slope(0) * 1.3, size, thin: room(tail[2], 0.4, loose), swing: 0 });
+    const flat = room(frame.c[2], 0.3, loose);
+    [['eyeR', 0.19, 0.77, look[0]], ['eyeL', -0.17, 0.82, look[1]]].forEach(([name, side, k, gaze]) => {
       const p = spot(frame, k, side, lift(k) + (0.12 + stalk * 0.16) * flat, size);
       lay(bone[name], frame, p, { size, thin: flat, swing: gaze });
       bone[name].scale.y = shut;
     });
-    const mouth = spot(frame, 0.93, 0.06, lift(0.93) + 0.11 * flat, size);
+    const mouth = spot(frame, 0.95, -0.01, lift(0.95) + 0.14 * flat, size);
     lay(bone.mouth, frame, mouth, { size, thin: flat });
     // Sand that it flicks up over itself.
     for (let i = 0; i < PUFFS; i++) {
@@ -177,7 +178,8 @@ function moves(at, floor) {
   /** Lying on the stone, only its eyes busy. */
   function sit(bone, { t, sway }) {
     const flick = (t % 7) < 0.9 ? (t % 7) / 0.9 : -1;
-    draw(bone, frameOf([0, ground + 0.9, 0], [1, 0, 0.15], RESTING), BIG, {
+    draw(bone, frameOf([0, ground + 0.76, 0], [1, 0, 0.15], RESTING), BIG, {
+      loose: true,
       wave: (0.015 + (flick < 0 ? 0 : 0.04 * Math.sin(flick * Math.PI))) * sway,
       phase: t * 3,
       stalk: 1,
@@ -193,6 +195,7 @@ function moves(at, floor) {
     const round = t * 0.8;
     const c = [Math.sin(round) * 1.25 * sway, Math.sin(round * 2) * 0.25 * sway - 0.3, Math.cos(round) * 0.8 + 0.3];
     draw(bone, frameOf(c, [Math.cos(round) * 1.25, Math.cos(round * 2) * 0.35, -Math.sin(round) * 0.8], TIPPED), BIG, {
+      loose: true,
       wave: 0.17 * sway, phase: t * 9, stalk: 0.7, shut: blink(t), t,
     });
   }
@@ -232,10 +235,23 @@ function chainsOf(detail) {
   return [body, fin('finA'), fin('finB')];
 }
 
+/** Its tail: narrow where it leaves the body, and spread like a fan. */
+const fan = (detail) => blob({
+  c: [0, -0.19, 0],
+  r: [0.2, 0.25, 0.035],
+  seg: detail.big,
+  shape: (v, u) => {
+    v.x *= u.y > 0 ? 1 - 0.45 * u.y : 1 + 0.25 * -u.y;
+    if (u.y < 0) v.y *= 0.72;
+  },
+}, soft(darker(BROWN, 0.9)), 0);
+
 /** @type {import('./rig.js').Kind} */
 export const flounder = {
   long: LONG,
   back: -0.022,
+  fit: [0.9, 0.11, 0.05],
+  mirrors: true,
   sounds: [
     [0.7, 'step'], [0.9, 'step'], [1.1, 'step'], [1.3, 'step'], [1.5, 'step'], [ROUND, 'out'],
     [2.3, 'flap'], [2.8, 'flap'], [3.3, 'push'], [3.85, 'flap'], [4.05, 'flap'], [4.25, 'flap'],
@@ -259,10 +275,11 @@ export const flounder = {
     yield;
     return {
       parts: [
-        part('tail', [ball(detail, [0, -0.2, 0], [0.24, 0.2, 0.03], darker(BROWN, 0.85), { size: 'big' })]),
+        part('tail', [fan(detail)]),
         part('eyeR', eye(), pupil()),
         part('eyeL', eye(), pupil()),
-        part('mouth', [], [smile(detail, 0.085, [0, 0, 0])]),
+        // Below its eyes is towards its snout.
+        part('mouth', [], [smile(detail, 0.075, [0, 0, 0]).rotateZ(Math.PI)]),
         ...sand,
       ],
       chains,

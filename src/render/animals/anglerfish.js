@@ -110,7 +110,7 @@ function moves(at, floor) {
       const joined = ease(span(f, OUT, OUT + 0.4));
       position = [mix(position[0], there[0], joined), mix(position[1], there[1], joined), mix(position[2], there[2], joined)];
     }
-    position[1] += Math.sin(t * 1.1) * 0.08 * sway * settled + dart * 0.3;
+    position[1] += Math.sin(t * 1.1) * 0.07 * sway * settled + dart * 0.3;
     // It comes forward as it gets round: its tail never goes back through the glass.
     position[2] = Math.max(position[2], size * thick - 0.08);
     const turn = lag(aside, f, 0.5) * 1.15 + Math.sin(f * 24) * 0.3 * wriggle + Math.sin(t * 0.6) * 0.16 * sway * settled;
@@ -168,6 +168,7 @@ function moves(at, floor) {
 export const anglerfish = {
   long: LONG,
   back: -0.056,
+  fit: [0.95, 0, -0.06],
   sounds: [[0.45, 'grip'], [1.25, 'bump'], [1.65, 'bump'], [OUT, 'out'], [2.6, 'flap'], [DARTS, 'push']],
   *shape(detail) {
     const face = eyes(detail, 0.21, 0, 0, 0.15, 0.025);

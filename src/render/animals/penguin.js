@@ -6,7 +6,7 @@
 
 import { cyl } from '../engine/geo.js';
 import { arch, blink, clamp, ease, FLAT, lag, mix, route, span } from './motion.js';
-import { ball, both, eyes, form, smile } from './parts.js';
+import { ball, both, eyes, form } from './parts.js';
 
 const BLACK = '#33517a';
 const WHITE = '#f6f9fb';
@@ -164,6 +164,7 @@ function moves(at, floor) {
 export const penguin = {
   long: LONG,
   back: -0.008,
+  fit: [0.88, 0, 0.035],
   sounds: [
     [0.35, 'step'], [0.65, 'step'], [0.95, 'step'], [SLIDE, 'push'], [1.8, 'push'], [FLY, 'out'],
     [2.35, 'flap'], [2.8, 'flap'], [3.25, 'flap'], [3.7, 'flap'],
@@ -208,9 +209,10 @@ export const penguin = {
             ...both((s) => ball(detail, [0.3 * s, -0.04, 0.31], [0.06, 0.04, 0.03], '#ffb0b8', { size: 'small' })),
           ],
         },
-        { name: 'eyes', in: 'head', at: [0, 0.14, 0], shapes: face.shapes, details: face.details },
+        // White on the white of its face: without a line of its own round each eye.
+        { name: 'eyes', in: 'head', at: [0, 0.14, 0], details: [...face.shapes, ...face.details] },
         { name: 'bill', in: 'head', at: [0, -0.01, 0.34], shapes: [beakCone(0, 0.3, 0.1)] },
-        { name: 'beak', in: 'head', at: [0, -0.07, 0.33], shapes: [beakCone(-0.01, 0.22, 0.065)], details: [smile(detail, 0.04, [0, -0.09, 0.02])] },
+        { name: 'beak', in: 'head', at: [0, -0.07, 0.33], shapes: [beakCone(0, 0.22, 0.075)] },
       ],
     };
   },

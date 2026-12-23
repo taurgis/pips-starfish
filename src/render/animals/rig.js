@@ -14,15 +14,18 @@
  *   from the moment alone. `at` is the middle of its porthole and `floor` the
  *   height of the sand; bones are placed from the porthole.
  * - `back` is how far behind its own middle it reaches while it waits.
+ * - `fit`, `[size, x, y]`, makes it small enough for the porthole while it waits,
+ *   and moves it to the middle of the glass. It grows once it is in front of the rim.
+ *   `mirrors`: it lies the other way round where the way out is to the left.
  */
 
 import {
   Bone, BufferAttribute, Group, Matrix4, ShaderChunk, Skeleton, SkinnedMesh,
 } from 'three';
-import { DETAIL, merge } from '../engine/geo.js';
+import { ANIMAL_DETAIL, merge } from '../engine/geo.js';
 import { actorInk, plainMaterial } from '../engine/materials.js';
 import { wet } from '../sea/index.js';
-import { ease, mix, span } from './motion.js';
+import { away, ease, mix, span } from './motion.js';
 
 /** @typedef {import('../../contracts.js').Animal} Animal */
 /**
@@ -32,7 +35,8 @@ import { ease, mix, span } from './motion.js';
  * @typedef {{ what: 'wait'|'out'|'sit'|'swim'|'pass', f: number, t: number, sway: number, dir: number }} Moment
  */
 /** @typedef {{ long: number, sounds: [number, import('../../contracts.js').AnimalSound][], back: number,
- *              shape(detail: typeof DETAIL.high): Generator<void, { parts: any[], chains?: any[] }>,
+ *              fit?: [size: number, x: number, y: number], mirrors?: boolean,
+ *              shape(detail: typeof ANIMAL_DETAIL.high): Generator<void, { parts: any[], chains?: any[] }>,
  *              moves(at: [number, number, number], floor: number):
  *                (bone: Record<string, any>, moment: Moment) => void }} Kind */
 
@@ -75,13 +79,16 @@ export const wetAnimalMaterial = () => (underWater ??= wet(skinnedLook()));
 /**
  * Behind the glass there is hardly any room: the pieces lie 0.06 in front of it.
  * A waiting animal is pressed to a quarter of its depth, between `GAP` and that,
- * and gets its depth back while it starts to move. `LIFT` keeps it in front of
- * the glass from then on.
+ * and gets its depth back while it starts to move. `LIFT`, and at least
+ * `CLEAR`, keeps all of it in front of the rim from then on, and only then does it grow out of its `fit`.
  */
 const THIN = 0.25;
 const GAP = 0.005;
-const LIFT = 0.09;
-const UNFOLD = 0.35;
+const LIFT = 0.075;
+const CLEAR = 0.09;
+const UNFOLD = 0.16;
+const GROWN = 0.5;
+const WHOLE = /** @type {const} */ ([1, 0, 0]);
 
 /** Which bones each vertex follows: `pick(i)` gives [bone, other bone, how much of the other]. */
 function skin(geometry, pick) {
@@ -111,7 +118,7 @@ export function buildShape(kind, preset) {
  * @yields {void} between the pieces
  */
 export function* shaping(kind, preset) {
-  const { parts, chains = [] } = yield* kind.shape(DETAIL[preset]);
+  const { parts, chains = [] } = yield* kind.shape(ANIMAL_DETAIL[preset]);
   yield;
   const bones = [{ name: 'root', parent: -1, at: [0, 0, 0], rest: [0, 0, 0] }];
   const solid = [];
@@ -194,6 +201,8 @@ export function createRigged(kind, shape, { at, floor }) {
 
   const bone = Object.fromEntries(bones.map((b) => [b.name, b]));
   const move = kind.moves(at, floor);
+  const [small, dx, dy] = kind.fit ?? WHOLE;
+  const aside = kind.mirrors ? dx * away(at[0]) : dx;
 
   const animal = {
     object,
@@ -212,8 +221,14 @@ export function createRigged(kind, shape, { at, floor }) {
       move(bone, { what, f, t, sway: calm ? CALM_SWAY : 1, dir });
       const behind = what === 'wait' || what === 'out';
       const unfolded = behind ? ease(span(f, 0, UNFOLD)) : 1;
-      object.scale.z = mix(THIN, 1, unfolded);
-      object.position.z = at[2] + (behind ? mix(GAP - kind.back * THIN, LIFT, unfolded) : 0);
+      const grown = behind ? ease(span(f, UNFOLD, GROWN)) : 1;
+      const size = mix(small, 1, grown);
+      object.scale.set(size, size, mix(THIN, 1, unfolded));
+      object.position.set(
+        at[0] + mix(aside, 0, grown),
+        at[1] + mix(dy, 0, grown),
+        at[2] + (behind ? mix(GAP - kind.back * THIN, Math.max(CLEAR, LIFT - kind.back), unfolded) : 0),
+      );
     },
     dispose() {
       shape.solid.dispose();

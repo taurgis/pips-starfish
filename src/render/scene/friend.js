@@ -4,12 +4,21 @@
 
 import { Group } from 'three';
 import { animalSteps, createAnimal, soakAnimal } from '../animals/index.js';
+import { starDepth } from '../figures/layout.js';
 import { DEPTH, FLOOR } from '../places/anchors.js';
 import { smooth } from './motion.js';
 
 /** Seconds the water needs to come back before it can swim out, and a calm way out. */
 export const RISE_S = 0.45;
 const CALM_S = 0.3;
+/**
+ * The starfish that are left hang in front of the wall, further out where a level had more pieces.
+ * As soon as it moves the animal comes forward too, so that no arm or fin of it goes through one.
+ * `OWN`: how far it is in front of the glass by itself by then. `FORWARD`: from and to when.
+ */
+const STAR_FRONT = 0.1;
+const OWN = 0.05;
+const FORWARD = [0.05, 0.38];
 
 export function createFriend() {
   const object = new Group();
@@ -17,6 +26,8 @@ export function createFriend() {
   /** @type {import('../../contracts.js').Animal|null} */
   let animal = null;
   let porthole = [0, 0, 1];
+  /** How far the starfish hang in front of where it would be. */
+  let beyond = 0;
   /** @type {{ t: number, rise: number, long: number, sounds: any[], calm: boolean, cue: Function, done: (() => void)|null }|null} */
   let out = null;
 
@@ -24,6 +35,12 @@ export function createFriend() {
     const done = out?.done;
     if (out) out.done = null;
     done?.();
+  }
+
+  /** On its way out, `t` seconds after it was freed. */
+  function leave(t, calm) {
+    object.position.z = DEPTH.glass + beyond * (calm ? 1 : smooth((t - FORWARD[0]) / (FORWARD[1] - FORWARD[0])));
+    animal?.pose('out', t, calm);
   }
 
   function clear() {
@@ -48,6 +65,7 @@ export function createFriend() {
       // stays on the screen. The group only scales that to this porthole.
       object.position.set(0, 0, DEPTH.glass);
       object.scale.set(r, r, 1);
+      beyond = starDepth(level.pieces.length) + STAR_FRONT - DEPTH.glass - OWN;
       animal = soakAnimal(createAnimal(level.animal, { preset, at: [x / r, y / r, 0], floor: FLOOR / r }));
       object.add(animal.object);
       animal.pose('wait', 0, false);
@@ -79,7 +97,7 @@ export function createFriend() {
       if (!out) return;
       out.t = Math.max(out.t, out.rise + out.long);
       out.sounds = [];
-      animal?.pose('out', animal.long, out.calm);
+      if (animal) leave(animal.long, out.calm);
       settle();
     },
     /** @param {number} dt @param {number} clock @param {boolean} calm */
@@ -95,7 +113,7 @@ export function createFriend() {
         animal.pose('wait', clock, calm);
         return;
       }
-      animal.pose('out', out.calm ? animal.long + t : t, out.calm);
+      leave(out.calm ? animal.long + t : t, out.calm);
       while (out.sounds.length && out.sounds[0][0] <= t) out.cue('out', { sound: out.sounds.shift()[1] });
       if (out.done && t >= out.long) settle();
     },

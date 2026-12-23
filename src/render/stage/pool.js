@@ -16,8 +16,8 @@ import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
 import { placeFor } from '../places/index.js';
 import { createSea, TIDE } from '../sea/index.js';
-import { animalWork, createPoolAnimal, middleOf, poseAnimal } from './pool-items.js';
-import { FOV, poolLayout, scaleFor } from './pool-layout.js';
+import { animalWork, clearOf, createPoolAnimal, middleOf, poseAnimal, wandered } from './pool-items.js';
+import { FOV, poolLayout, scaleFor, ROCK_BEHIND } from './pool-layout.js';
 import { createRocks, createSand } from './pool-rocks.js';
 import { POKE_S, treasureKind } from './pool-treasures.js';
 
@@ -33,6 +33,10 @@ const POP_S = 0.45;
 const BUILD_MS = 8;
 /** More animals than this are built at the coarsest detail: they are small on the screen. */
 const FEW = 8;
+/** In a full pool everybody swims nearer to their own place, by this share, so that they keep clear of each other. */
+const NEAR = 0.85;
+/** Halfway between sitting and swimming some lie back further than in either: they come forward by this. */
+const TURNING = 1.6;
 /** With calm motion everything still lives, but slower. */
 const CALM_PACE = 0.5;
 
@@ -182,7 +186,9 @@ export function createPoolScene() {
       const [sx, sy, sz] = item.walks ? [spot.x, spot.y, spot.z] : spot.swim;
       let x = spot.x + (sx - spot.x) * k;
       let y = spot.y + (sy - spot.y) * k;
-      const z = spot.z + (sz - spot.z) * k;
+      // Far enough forward to stay out of the rock behind it, on its own rock and afloat.
+      const near = spot.z + clearOf(item, 'sit', ROCK_BEHIND);
+      const z = near + (Math.max(sz, spot.z + clearOf(item, 'swim', ROCK_BEHIND)) - near) * k + TURNING * item.scale * k * (1 - k);
       let grow = pop(item.since / POP_S);
       if (item.key === shown.arriving) {
         const coming = 1 - ease(clamp01(item.since / ARRIVE_S));
@@ -194,6 +200,11 @@ export function createPoolScene() {
       item.holder.position.set(x, y, z);
       item.holder.scale.setScalar(item.scale * grow);
       poseAnimal(item, afloat, item.clock, calm);
+      if (afloat > 0 && animals.length > FEW) {
+        const [dx, dy] = wandered(item);
+        item.holder.position.x -= dx * item.scale * NEAR * k;
+        item.holder.position.y -= dy * item.scale * NEAR * k * (item.walks ? 0 : 1);
+      }
     });
     if (gold) {
       gold.state.calm = calm ? 0.35 : 1;

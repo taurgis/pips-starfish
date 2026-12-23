@@ -209,4 +209,4 @@ A play-time limit never stops a level. A break is only a nudge.
 
 It runs beside the build, as soon as levels 1 to 10 are online. One or two children of about 7, ten minutes, on a real phone or tablet. The adult says nothing about the rules. No photos, recordings or names. The questions: [onboarding.md](onboarding.md) section 7.
 
-Not proven until then: that a child of 7 understands the moon and finds this fun.
+**Done on 2026-12-23: it went well, and nothing was noted that had to change.** No separate answers were written down, so what is proven is that it works as a whole, not each question by itself.

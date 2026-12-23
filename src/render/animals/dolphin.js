@@ -9,7 +9,7 @@ import { Color } from 'three';
 import { blob, soft } from '../engine/geo.js';
 import { INK } from '../../shared/colors.js';
 import { aside, layBody, path, pin } from './long-body.js';
-import { arch, blink, clamp, ease, mix, span } from './motion.js';
+import { arch, away, blink, clamp, ease, mix, span } from './motion.js';
 import { ball, both, form, limb } from './parts.js';
 
 const BLUE = '#5b9fd8';
@@ -26,13 +26,13 @@ const BUBBLES = 5;
 const radius = (k) => 0.07 + 0.3 * Math.sin(Math.PI * Math.min(1, k * 0.74)) ** 1.3;
 
 /** Curled up behind the glass with its belly inwards, tail first; the head is at the last. */
-const CURL = [[0.72, -0.45], [0.12, -0.7], [-0.5, -0.42], [-0.6, 0.15], [-0.18, 0.5]];
+const CURL = [[0.6, -0.42], [0.1, -0.68], [-0.5, -0.42], [-0.6, 0.15], [-0.18, 0.5]];
 
 function moves(at, floor) {
   const [x, y] = at;
   const ground = floor - y;
   // Away from the nearer side. Mirrored, it rolls over to keep its belly inside the turns.
-  const dir = x > 0.2 ? -1 : 1;
+  const dir = away(x);
   const over = dir > 0 ? 0 : Math.PI;
   const far = (wx, wy, z = 1.9) => [wx * dir - x, Math.max(wy - y, floor - y + 0.8), z];
   // Up and out, less far where the porthole is high already.
@@ -40,7 +40,7 @@ function moves(at, floor) {
   const way = path([
     ...CURL.map(([a, b]) => [a * dir, b, 0.03]),
     [0.3 * dir, Math.min(0.75, rise * 0.7), 0.4], [0.65 * dir, rise, 1.1],
-    far(0.85, 2.4), far(1.7, 1.5), far(1.15, 0.15), far(-0.3, -0.15), far(-1.5, 0.75), far(-1.15, 1.95), far(0.45, 2.05),
+    far(0.8, 2.15), far(1.3, 2.15), far(1.75, 1.4), far(1.15, 0.15), far(-0.3, -0.15), far(-1.5, 0.75), far(-1.15, 1.95), far(0.45, 2.05),
   ]);
   const start = way.to(4);
   const through = way.to(6);
@@ -54,20 +54,20 @@ function moves(at, floor) {
   const rest = path([[-1.35, ground + 0.87, 0], [-0.7, ground + 0.52, 0], [0, ground + 0.58, 0], [0.55, ground + 0.62, 0], [0.95, ground + 0.84, 0]]);
 
   /** Fins, head and breath on a body laid along `spine`. */
-  function dress(bone, spine, size, { roll = 0, beat = 0, paddle = 0, gape = 0, blow = -1, shut = 1 }) {
-    layBody(bone, 'spine', BONES, spine, { size, radius, roll });
+  function dress(bone, spine, size, { roll = 0, beat = 0, paddle = 0, gape = 0, blow = -1, shut = 1, loose = false }) {
+    layBody(bone, 'spine', BONES, spine, { size, radius, roll, loose });
     const tail = spine(0);
     // The flukes lead the beat: they tip against the way they are moved.
-    pin(bone.flukes, tail, { size, half: 0.5, roll, turn: beat * Math.cos(roll) });
-    pin(bone.dorsal, spine(0.56), { side: -radius(0.56) * 0.9, size, half: 0.1, roll });
+    pin(bone.flukes, tail, { size, half: 0.5, roll, loose, turn: beat * Math.cos(roll) });
+    pin(bone.dorsal, spine(0.56), { side: -radius(0.56) * 0.9, size, half: 0.1, roll, loose });
     for (const s of [1, -1]) {
       pin(bone[s > 0 ? 'finR' : 'finL'], spine(0.7), {
-        side: radius(0.7) * 0.6, front: s * 0.26, size, half: 0.36, roll, turn: paddle * s * 0.5,
+        side: radius(0.7) * 0.6, front: s * 0.26, size, half: 0.36, roll, loose, turn: paddle * s * 0.5,
       });
     }
     const head = spine(1);
     for (const name of ['head', 'jaw', 'eyes']) {
-      pin(bone[name], head, { ahead: 0.06, size, half: 0.33, roll, turn: name === 'jaw' ? gape * Math.cos(roll) : 0 });
+      pin(bone[name], head, { ahead: 0.06, size, half: 0.33, roll, loose, turn: name === 'jaw' ? gape * Math.cos(roll) : 0 });
     }
     bone.jaw.position.z += 0.001;
     bone.eyes.scale.y *= shut;
@@ -128,7 +128,7 @@ function moves(at, floor) {
       return spot;
     };
     const chat = Math.max(0, Math.sin(t * 0.5 + 3)) ** 3 * sway;
-    dress(bone, spine, BIG, { beat: -lift * 0.8, gape: Math.max(0, Math.sin(t * 14)) * 0.3 * chat, shut: blink(t) });
+    dress(bone, spine, BIG, { loose: true, beat: -lift * 0.8, gape: Math.max(0, Math.sin(t * 14)) * 0.3 * chat, shut: blink(t) });
   }
 
   /** Loops of the pool, its flukes beating. */
@@ -138,6 +138,7 @@ function moves(at, floor) {
     const long = start * BIG * 0.85;
     const spine = (k) => aside(pool.at(d - (1 - k) * long), Math.sin(phase - (1 - k) * 2.6) * ((1 - k) ** 2 - 0.12 * k) * 0.22 * sway);
     dress(bone, spine, BIG, {
+      loose: true,
       beat: Math.cos(phase - 2.6) * 0.5 * sway, paddle: Math.sin(phase * 0.5) * 0.4 * sway,
       blow: (t % 6) < 0.8 ? (t % 6) / 0.8 : -1, shut: blink(t),
     });
@@ -151,6 +152,7 @@ function moves(at, floor) {
     const nose = (line.total + long) / 2;
     const spine = (k) => aside(line.at(nose - (1 - k) * long), Math.sin(phase - (1 - k) * 2.6) * ((1 - k) ** 2 - 0.12 * k) * 0.26 * sway);
     dress(bone, spine, BIG, {
+      loose: true,
       roll: dir > 0 ? 0 : Math.PI,
       beat: Math.cos(phase - 2.6) * 0.5 * sway * dir, paddle: Math.sin(phase * 0.5) * 0.4 * sway, shut: blink(t),
     });
@@ -196,10 +198,30 @@ function blade(detail, c, r, rot, sweep) {
   }, soft(DARK), 0);
 }
 
+/**
+ * Its two flukes on the thin end of its tail, swept back, with a notch between them. They lie flat,
+ * turned a little so that we see them from above and not only their edge.
+ */
+function flukes(detail) {
+  const lobe = (s) => blob({
+    c: [0, -0.1, 0.17 * s],
+    r: [0.035, 0.125, 0.27],
+    seg: detail.mid,
+    shape: (v, u) => {
+      const out = Math.max(0, u.z * s);
+      v.y = v.y * (1 - 0.5 * out) - out * out * 0.2;
+    },
+  }, soft(DARK), 0);
+  const stock = ball(detail, [0, 0, 0], [0.085, 0.2, 0.08], BLUE);
+  return [stock, ...[1, -1].map(lobe)].map((g) => g.rotateY(0.85));
+}
+
 /** @type {import('./rig.js').Kind} */
 export const dolphin = {
   long: LONG,
   back: -0.045,
+  fit: [0.8, 0.025, 0.13],
+  mirrors: true,
   sounds: [[0.15, 'step'], [0.3, 'step'], [THROUGH, 'out'], [1.45, 'push'], [UP, 'puff'], [2.6, 'push'], [3.1, 'push'], [3.6, 'splash'], [4.45, 'step']],
   *shape(detail) {
     const chains = [trunk(detail)];
@@ -218,17 +240,17 @@ export const dolphin = {
     yield;
     return {
       parts: [
-        part('flukes', both((s) => blade(detail, [0.02 * s, -0.2, 0.19 * s], [0.07, 0.15, 0.24], [0, -0.35, 0], [0, s]))),
+        part('flukes', flukes(detail)),
         part('dorsal', [blade(detail, [-0.13, -0.04, 0], [0.2, 0.13, 0.04], [0, 0, 0.55], [-1, 0])]),
         ...[1, -1].map((s) => part(s > 0 ? 'finR' : 'finL', [blade(detail, [0.2, -0.16, 0], [0.25, 0.1, 0.045], [0, 0, -0.75], [1, 0])])),
         part('head', [
           form(detail, [-0.02, 0.02, 0], [0.31, 0.32, 0.3], BLUE),
-          ball(detail, [-0.01, 0.38, 0], [0.105, 0.26, 0.12], BLUE, { size: 'big' }),
+          ball(detail, [0, 0.36, 0], [0.1, 0.25, 0.115], BLUE, { size: 'big' }),
         ], [
           ball(detail, [-0.3, -0.02, 0], [0.03, 0.06, 0.05], INK, { size: 'tiny' }),
           ...both((s) => ball(detail, [0.13, -0.02, 0.25 * s], [0.07, 0.06, 0.03], '#ffb0b8', { size: 'small' })),
         ]),
-        part('jaw', [ball(detail, [0.11, 0.31, 0], [0.07, 0.25, 0.095], PALE, { size: 'big' })]),
+        part('jaw', [ball(detail, [0.085, 0.31, 0], [0.075, 0.25, 0.1], PALE, { size: 'big' })]),
         part('eyes', [...eyeball(1), ...eyeball(-1)], [...pupil(1), ...pupil(-1)]),
         ...bubbles,
       ],

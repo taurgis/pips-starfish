@@ -203,6 +203,7 @@ function eyes(detail) {
 export const seahorse = {
   long: LONG,
   back: -0.04,
+  fit: [0.85, -0.01, -0.11],
   sounds: [[0.15, 'flap'], [1.15, 'grip'], [OUT - 0.05, 'out'], [OUT + 0.3, 'flap'], [OUT + 1.4, 'flap']],
   *shape(detail) {
     const body = new Color(BODY);

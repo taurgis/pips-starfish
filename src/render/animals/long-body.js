@@ -55,25 +55,26 @@ export function aside(spot, by) {
 /**
  * How round somebody may be at depth `z`: there is no room behind a painted
  * porthole, so what is still near the glass is flat. `half` is half its thickness.
+ * `loose`: there is no glass, as in the pool and on the start screen.
  */
-export const room = (z, half) => Math.max(FLAT, Math.min(1, (z + 0.04) / (half || 1)));
+export const room = (z, half, loose = false) => (loose ? 1 : Math.max(FLAT, Math.min(1, (z + 0.04) / (half || 1))));
 
 /**
  * @param {Record<string, any>} bone
  * @param {string} name the chain
  * @param {number} count its bones
  * @param {(k: number) => Spot} spine `k` from 0, the tail, to 1
- * @param {{ size: number, radius: (k: number) => number, roll?: number }} look
+ * @param {{ size: number, radius: (k: number) => number, roll?: number, loose?: boolean }} look
  *   `roll`: turned about its own length, which is how a fish that heads left keeps its back up
  */
-export function layBody(bone, name, count, spine, { size, radius, roll = 0 }) {
+export function layBody(bone, name, count, spine, { size, radius, roll = 0, loose = false }) {
   for (let i = 0; i < count; i++) {
     const k = i / (count - 1);
     const { p, a } = spine(k);
     const node = bone[`${name}${i}`];
     node.position.set(p[0], p[1], p[2]);
     node.rotation.set(0, roll, a, 'ZYX');
-    node.scale.set(size, 1, size * room(p[2], radius(k) * size));
+    node.scale.set(size, 1, size * room(p[2], radius(k) * size, loose));
   }
 }
 
@@ -83,8 +84,8 @@ export function layBody(bone, name, count, spine, { size, radius, roll = 0 }) {
  * @param {any} node
  * @param {Spot} spot
  */
-export function pin(node, spot, { side = 0, ahead = 0, front = 0, size = 1, half = 0.3, roll = 0, turn = 0 }) {
-  const thick = room(spot.p[2], half * size);
+export function pin(node, spot, { side = 0, ahead = 0, front = 0, size = 1, half = 0.3, roll = 0, turn = 0, loose = false }) {
+  const thick = room(spot.p[2], half * size, loose);
   const x = side * Math.cos(roll) * size;
   const c = Math.cos(spot.a);
   const s = Math.sin(spot.a);

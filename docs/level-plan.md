@@ -41,7 +41,7 @@ In the deep sea there is no moon: a rest from the main rule.
 
 A part with a new idea holds nothing else that is new. The table says what returns; which level does what is up to the level package, within section 3.
 
-**Ten ideas may be too many for a child of 7.** If the child test says so, drop the anemone first, then the wheel, then the current. **Reserve,** when an idea fails with children: a mussel that opens when a piece bumps it, and levels in which only one piece has to be saved, as a breather.
+**Ten ideas may be too many for a child of 7.** The first child test (2026-12-23) went well and gave no reason to drop one, but it was about the first ten levels. If a later one says so, drop the anemone first, then the wheel, then the current. **Reserve,** when an idea fails with children: a mussel that opens when a piece bumps it, and levels in which only one piece has to be saved, as a breather.
 
 ## 3. The ten levels of a part
 

@@ -32,8 +32,8 @@ function rest(i, t, sway) {
   const a = fan(i);
   return {
     b: [Math.sin(a) * 0.55, -0.5, 0.03],
-    c: [Math.sin(a) * 0.84, -0.7 + Math.cos(i * 2) * 0.05, 0.05],
-    e: [Math.sin(a) * 0.98 + Math.sin(t * 1.7 + i) * 0.07 * sway, -0.46 + Math.sin(t * 1.3 + i * 2) * 0.09 * sway, 0.06],
+    c: [Math.sin(a) * 0.72, -0.72 + Math.cos(i * 2) * 0.05, 0.05],
+    e: [Math.sin(a) * 0.8 + Math.sin(t * 1.7 + i) * 0.07 * sway, -0.5 + Math.sin(t * 1.3 + i * 2) * 0.09 * sway, 0.06],
   };
 }
 
@@ -213,6 +213,7 @@ function moves(at, floor) {
 export const octopus = {
   long: LONG,
   back: -0.02,
+  fit: [0.94, 0, 0.24],
   sounds: [
     ...ORDER.map((_, k) => /** @type {[number, 'grip']} */ ([START[k] + 0.25, 'grip'])),
     [2.05, 'out'], [OUT, 'push'], [OUT + BEAT, 'push'], [OUT + BEAT * 2, 'push'],
