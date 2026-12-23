@@ -221,7 +221,7 @@
  * `free`: the sea comes back if it is out, and the animal gets out. `skip` ends it at once.
  * `arrive` brings a new level in, within 0.45 s. `rest` ends a finished part.
  * `prepare` does ahead what the first level needs, in steps of at most 50 ms; `ahead` the same for a
- * place or a level that is to come, without showing it.
+ * place or a level that is to come, without showing it. `rehearse`, only under a cover: draw it once.
  * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when `calm`.
  * Any movement the board cannot see for itself asks for frames with `stir`.
  */
@@ -235,7 +235,7 @@
  *   arrive(newPlace?: boolean): Promise<void>, rest(): Promise<void>,
  *   screenOf(what: Target): ScreenPoint,
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
- *   ahead(place: Place, level?: Level): Iterable<() => unknown>,
+ *   ahead(place: Place, level?: Level): Iterable<() => unknown>,  rehearse?(level: Level, state: State, place: Place): Iterable<() => unknown>,
  *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
  *   pipMood(mood: PipMood): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
