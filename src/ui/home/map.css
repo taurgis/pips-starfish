@@ -46,10 +46,10 @@
 .home-stop.is-new { animation: home-glow 0.9s ease-in-out infinite alternate; }
 @keyframes home-glow { to { transform: scale(1.07); } }
 /* Pip waits beside the lighthouse he is at. */
-.home-pip { position: absolute; top: 50%; width: 70px; height: 81px; margin-top: -40px; pointer-events: none; }
+.home-pip { position: absolute; top: 50%; width: 76px; height: 75px; margin-top: -38px; pointer-events: none; }
 .home-pip--right { margin-left: 46px; }
-.home-pip--left { margin-left: -116px; }
-.home-pip .brand-emblem { width: 70px; height: 81px; }
+.home-pip--left { margin-left: -122px; }
+.home-pip .brand-emblem { width: 76px; height: 75px; }
 
 /* What stands along the way. */
 .home-grows--left, .home-grows--right { position: absolute; top: 34px; }

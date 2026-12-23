@@ -1,5 +1,5 @@
 /**
- * @file The drawings of the game on a screen: Pip's head with a starfish on it,
+ * @file The drawings of the game on a screen: Pip in a porthole with a starfish,
  * and the name. index.html holds them once (`npm run images` writes them there,
  * from tools/brand/art.mjs); this only points at them.
  */
@@ -9,7 +9,7 @@ import './brand.css';
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** The part of each drawing that is filled, as in tools/brand/art.mjs. */
-export const BOXES = { pip: '11 -22 98 138', name: '-10 -14 1062 284' };
+export const BOXES = { pip: '-19 -16 159 157', name: '-10 -14 1062 284' };
 
 /** @param {string} box @param {string[]} ids @param {string} className */
 function drawing(box, ids, className) {
@@ -26,8 +26,8 @@ function drawing(box, ids, className) {
   return svg;
 }
 
-/** Pip with a starfish, as on the app icon. */
-export const pipEmblem = () => drawing(BOXES.pip, ['pip-head', 'starfish'], 'brand-emblem');
+/** Pip in the porthole, as on the app icon. */
+export const pipEmblem = () => drawing(BOXES.pip, ['pip-porthole'], 'brand-emblem');
 
 /** The drawn name, for a heading. The words stay in the heading's text. */
 export const wordmark = () => drawing(BOXES.name, ['pip-name'], 'wordmark');

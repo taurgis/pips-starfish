@@ -1,6 +1,6 @@
 /**
- * @file The drawing of the game: Pip's head, the starfish, the name and the
- * colours. The series rule is Pip's face from the front plus the one thing of
+ * @file The drawing of the game: Pip in a porthole with a starfish on its rim, the
+ * name and the colours. The series rule is Pip's face from the front plus the one thing of
  * this game, on one flat colour. Change it here and run `npm run images`: that
  * redraws the icons, the launch images and the drawings in index.html (loading
  * screen, name on the start screen, error screens).
@@ -9,11 +9,15 @@
  * same author), so that he is the same fox in every game.
  */
 
-import { INK } from '../../src/shared/colors.js';
+import { INK, SEA } from '../../src/shared/colors.js';
 import { MAIN, NAME_WIDTH, STAR_X, TOP } from './name.mjs';
 
-/** The one flat colour behind the icon: sand, apart from the other Pip games. */
-export const GROUND = '#f7d67c';
+/** The one flat colour behind the icon: the sea of the game. */
+export const GROUND = SEA;
+/** The porthole: its glass, its brass and the heads of the rivets. */
+const GLASS = '#bfe8ee';
+const BRASS = '#e3ad3f';
+const RIVET = '#fff1c4';
 /** The starfish, one of the colours of the board (render/figures/colours.js). */
 const PINK = '#ff7fa8';
 const PALE = '#ffdbe7';
@@ -83,8 +87,25 @@ function starfish(reach, { outline, turn = 0 }) {
   ];
 }
 
-/** The starfish who has climbed on Pip's head, in his field. */
-const RIDER = ['<g transform="translate(64 14)">', ...starfish(33, { outline: 4, turn: 13 }).map((line) => `  ${line}`), '</g>'];
+/** Eight rivets around the porthole. */
+const RIVETS = Array.from({ length: 8 }, (_, i) => {
+  const a = ((i + 0.5) / 8) * Math.PI * 2;
+  return `<circle cx="${round(60 + 66 * Math.sin(a))}" cy="${round(62 - 66 * Math.cos(a))}" r="3" fill="${RIVET}" stroke="${INK}" stroke-width="1.6"/>`;
+});
+
+/** Pip behind a porthole of the wreck, with a starfish on its rim, around his field. */
+const EMBLEM = [
+  `<circle cx="60" cy="62" r="66" fill="${GLASS}"/>`,
+  `<circle cx="60" cy="62" r="66" fill="none" stroke="${INK}" stroke-width="22"/>`,
+  `<circle cx="60" cy="62" r="66" fill="none" stroke="${BRASS}" stroke-width="14"/>`,
+  ...RIVETS,
+  '<g transform="translate(60 66) scale(0.95) translate(-60 -62)">',
+  ...HEAD.map((line) => `  ${line}`),
+  '</g>',
+  '<g transform="translate(108 18)">',
+  ...starfish(31, { outline: 4, turn: 18 }).map((line) => `  ${line}`),
+  '</g>',
+];
 
 /** Cream letters with ink behind them, for the sea. */
 const letters = (d) =>
@@ -102,7 +123,7 @@ const NAME = [
 
 /** What each drawing fills; the screens use the same numbers. */
 export const BOXES = {
-  pip: '11 -22 98 138',
+  pip: '-19 -16 159 157',
   name: `-10 -14 ${NAME_WIDTH + 20} 284`,
 };
 
@@ -111,8 +132,8 @@ export const BOXES = {
  * middle. A maskable icon keeps everything inside the circle that every launcher
  * keeps, so it is smaller and centred on the smallest circle around the drawing.
  */
-const ICON = { scale: 3.3, x: 60.5, y: 47 };
-const MASKABLE = { scale: 2.65, x: 62, y: 48 };
+const ICON = { scale: 2.85, x: 66, y: 57 };
+const MASKABLE = { scale: 2.33, x: 68, y: 55 };
 
 /** The square icon, 512 wide. @param {{ rounded?: boolean, maskable?: boolean }} [look] */
 export function iconSvg({ rounded = false, maskable = false } = {}) {
@@ -121,7 +142,7 @@ export function iconSvg({ rounded = false, maskable = false } = {}) {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">',
     `  <rect width="512" height="512"${rounded ? ' rx="112"' : ''} fill="${GROUND}"/>`,
     `  <g transform="translate(256 256) scale(${scale}) translate(${-x} ${-y})">`,
-    ...[...HEAD, ...RIDER].map((line) => `    ${line}`),
+    ...EMBLEM.map((line) => `    ${line}`),
     '  </g>',
     '</svg>',
     '',
@@ -134,8 +155,7 @@ export function drawings() {
   return [
     '  <svg width="0" height="0" style="position:absolute" aria-hidden="true">',
     '    <defs>',
-    ...group('pip-head', HEAD),
-    ...group('starfish', RIDER),
+    ...group('pip-porthole', EMBLEM),
     ...group('pip-name', NAME),
     '    </defs>',
     '  </svg>',
