@@ -25,8 +25,8 @@ A part is one file: `src/levels/part-01.js` to `part-20.js`.
 | 7 | 61-70 | `kelp` | Lamp (61) | Moon, bell, and the hook once (63) |
 | 8 | 71-80 | `kelp` | | Lamp with sleeper, lamp with current |
 | 9 | 81-90 | `grotto` | Bubble (81) | Bell, sleeper |
-| 10 | 91-100 | `grotto` | Hermit crab (91) | Moon |
-| 11 | 101-110 | `grotto` | | Crab with lamp, crab with bell |
+| 10 | 91-100 | `grotto` | Hermit crab (91) | Moon once (95), sleeper, bell, bubble |
+| 11 | 101-110 | `grotto` | | Lamp, crab with lamp, crab with bell, the bubble once |
 | 12 | 111-120 | `deep` | Float (111) | Lamp, sleeper |
 | 13 | 121-130 | `deep` | | Float with lamp, bubble with bell |
 | 14 | 131-140 | `deep` | | Crab with sleeper, hooks and the wheel, float |
