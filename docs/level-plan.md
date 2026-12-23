@@ -27,9 +27,9 @@ A part is one file: `src/levels/part-01.js` to `part-20.js`.
 | 9 | 81-90 | `grotto` | Bubble (81) | Bell, sleeper |
 | 10 | 91-100 | `grotto` | Hermit crab (91) | Moon |
 | 11 | 101-110 | `grotto` | | Crab with lamp, crab with bell |
-| 12 | 111-120 | `deep` | Float (111) | Lamp |
+| 12 | 111-120 | `deep` | Float (111) | Lamp, sleeper |
 | 13 | 121-130 | `deep` | | Float with lamp, bubble with bell |
-| 14 | 131-140 | `deep` | | Crab with sleeper, hooks |
+| 14 | 131-140 | `deep` | | Crab with sleeper, hooks and the wheel, float |
 | 15 | 141-150 | `ice` | Anemone (141) | Moon, and lamp, hook, bell, sleeper once or twice |
 | 16 | 151-160 | `ice` | | Anemone with sleeper, anemone with lamp |
 | 17 | 161-170 | `ice` | | Bell, crab, and anemone, sleeper, a wheel |
