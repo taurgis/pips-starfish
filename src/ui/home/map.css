@@ -70,7 +70,7 @@
 .home-levels .btn.is-done { background: var(--mint); }
 .home-levels .btn.is-open { background: var(--sun); font-size: 36px; }
 
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   .home > .home-sea { max-width: 760px; }
   .home-row { height: 140px; }
   .home-grows--left, .home-grows--right { width: 72px; height: 72px; }

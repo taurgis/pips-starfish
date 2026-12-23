@@ -60,7 +60,7 @@
   .home--pool .home-pool-say { flex: 0 1 auto; width: 100%; font-size: 15px; }
 }
 
-@media (min-width: 700px) and (min-height: 700px) {
+@media (min-width: 700px) and (min-height: 600px) {
   .home-pool-say { font-size: 24px; min-height: 76px; }
   .home .home-moon { min-width: 164px; min-height: 100px; font-size: 20px; }
   .home-moon .play-art--moon { width: 60px; height: 60px; }

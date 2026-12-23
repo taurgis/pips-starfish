@@ -13,6 +13,13 @@ const BELOW = -12;
 const NARROWEST = 150;
 /** How far the bubble may come up beside Pip when the buttons leave it too little room. */
 const RISE = 28;
+/** A tablet's column of buttons at the side (`--hud-side` in ui/base/variables.css), with room. */
+const COLUMN = 196;
+/** Narrower than this, a tablet's words stack up too high under the board. */
+const WIDE_ENOUGH = 220;
+
+/** Whether the buttons stand at the sides: a phone or a tablet on its side (play.css). */
+export const sideways = (width, height) => (width > height && height <= 500) || (width >= 700 && width >= height * 1.25);
 
 /** From Pip's middle to past his side. */
 const pipHalf = (tablet) => (tablet ? 60 : 40);
@@ -25,7 +32,7 @@ const pipHalf = (tablet) => (tablet ? 60 : 40);
  * @param {Object} at
  * @param {{ x: number, y: number } | null} at.pip
  * @param {number} at.width @param {number} at.height of the screen
- * @param {boolean} at.sides a phone on its side: the buttons stand left and right
+ * @param {boolean} at.sides on its side: the buttons stand left and right
  * @param {boolean} at.leftHanded
  * @param {boolean} at.tablet
  * @param {number} at.under the lower edge of Home and the level
@@ -37,6 +44,15 @@ export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, unde
   const top = () => ({ left: EDGE, right: EDGE, top: under + EDGE, maxWidth: width - 2 * EDGE });
   if (!pip) return top();
   const half = pipHalf(tablet);
+  if (sides && tablet) {
+    // A tablet has room under the board: beside Pip, short of the column with the buttons.
+    const left = pip.x + half;
+    const maxWidth = Math.min(width - left - (leftHanded ? EDGE : COLUMN), 460);
+    if (maxWidth >= WIDE_ENOUGH) {
+      const start = Math.min(pip.y + BELOW, height - EDGE - measure(maxWidth));
+      if (start >= pip.y - RISE) return { left, right: null, top: start, maxWidth };
+    }
+  }
   if (sides) {
     // The column without buttons: under Home, at the lower edge.
     const maxWidth = leftHanded ? 180 : Math.min(220, Math.max(NARROWEST - 20, pip.x - half - EDGE));

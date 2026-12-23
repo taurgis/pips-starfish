@@ -14,7 +14,7 @@ import { createHud } from './hud.js';
 import messages from './messages.js';
 import '../base/pool-words.js';
 import { createPartEnd } from './part-end.js';
-import { bubbleSpot, pipSpot } from './place.js';
+import { bubbleSpot, pipSpot, sideways } from './place.js';
 
 registerMessages('play', messages);
 
@@ -76,8 +76,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     return {
       width,
       height,
-      sides: width > height && height <= 500,
-      tablet: width >= 700 && height >= 700,
+      sides: sideways(width, height),
+      tablet: width >= 700 && height >= 600,
       leftHanded: callbacks.leftHanded(),
     };
   };

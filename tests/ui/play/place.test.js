@@ -1,7 +1,7 @@
 /** Where the bubble and the button over Pip go. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bubbleSpot, pipSpot } from '../../../src/ui/play/place.js';
+import { bubbleSpot, pipSpot, sideways } from '../../../src/ui/play/place.js';
 
 const upright = { width: 375, height: 667, sides: false, leftHanded: false, tablet: false, under: 62, floor: 571, measure: () => 48 };
 
@@ -26,4 +26,15 @@ test('on its side it takes the column without buttons', () => {
 test('the button over Pip stays on the screen', () => {
   assert.deepEqual(pipSpot({ pip: { x: 100, y: 500 }, width: 375, height: 667, tablet: false }), { x: 100, y: 500 });
   assert.deepEqual(pipSpot({ pip: { x: 0, y: 900 }, width: 1024, height: 768, tablet: true }), { x: 52, y: 702 });
+});
+
+test('a tablet on its side has its buttons at the sides, and the bubble beside Pip', () => {
+  assert.equal(sideways(667, 375), true);
+  assert.equal(sideways(1024, 698), true);
+  assert.equal(sideways(1180, 820), true);
+  assert.equal(sideways(768, 1024), false);
+  assert.equal(sideways(375, 667), false);
+  const spot = bubbleSpot({ ...upright, width: 1024, height: 768, sides: true, tablet: true, under: 0, pip: { x: 200, y: 640 } });
+  assert.equal(spot.left, 260);
+  assert.ok(spot.left + spot.maxWidth <= 1024 - 188, 'short of the column with the buttons');
 });
