@@ -1,7 +1,10 @@
 /**
  * @file The hermit crab: an orange crab in a shell that is too nice to leave. One skinned mesh with
- * its shadow and ink line. The shell is carried, two pairs of legs walk, the eyes sit on stalks, and
- * the feelers and claws move by themselves. Where she is and what she does is the board's to say.
+ * its shadow and ink line. Where she is and what she does is the board's to say.
+ *
+ * As a real one moves: she walks on two pairs of legs behind the claws, diagonal legs together, in
+ * short bursts with a stop between, drags her shell, which follows late, sweeps and flicks her
+ * feelers, looks about on eye stalks and draws back into the shell.
  *
  * She is built facing the child, with her middle at the origin and her back at z = 0.
  */
@@ -86,7 +89,7 @@ function legShapes(detail, s) {
   ];
 }
 
-/** The right claw is the big one, as with a real hermit crab. */
+/** The right claw is the big one, as with many hermit crabs. */
 function claw(detail, s) {
   const big = s > 0 ? 1.2 : 1;
   return {

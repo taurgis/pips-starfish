@@ -114,7 +114,7 @@ First level of a part, two pieces, that idea alone, no other new thing. The boar
 | Hook, wheel | A hook hangs crooked once it has one starfish left | Zo'n haak zwaait anders! · *A hook swings differently!* | Raar ding, die haak. · *Funny thing, that hook.* |
 | Current | The first loose plank swings sideways and frees the hole that is needed | Hier stroomt het water opzij. · *Here the water flows sideways.* | Het hout drijft mee. · *The wood goes along.* |
 | Lamp | The piece with the lamp hangs apart, and its starfish look tempting | De lamp moet blijven hangen. · *The lamp has to stay.* | Lekker licht! · *Nice and bright!* |
-| Bubble | Iron floats up in front of the only free hole. The bubble is all that is left to tap | Die bel tilt het ijzer op. · *That bubble lifts the iron.* | Pats! Nu zakt het. · *Pop! Now it sinks.* |
+| Bubble | Iron floats up in front of the only free hole. The bubble is all that is left to tap | Die luchtbel tilt het ijzer op. · *That bubble lifts the iron.* | Pats! Nu zakt het. · *Pop! Now it sinks.* |
 | Hermit crab | The first move: the crab walks into the hole that was left, and its own comes free | De kreeft wil jouw gaatje! · *The crab wants your hole!* | Slim, die kreeft verhuist mee. · *Clever, the crab moves along.* |
 | Float | It stands up straight, the red end on top | Rood wil omhoog, ijzer omlaag. · *Red wants up, iron wants down.* | Hij staat altijd rechtop! · *It always stands up!* |
 | Anemone | It is ebb and she is closed. The moon opens her | Zij gaat open bij vloed. · *She opens when the water comes.* | De anemoon doet mee. · *The anemone joins in.* |

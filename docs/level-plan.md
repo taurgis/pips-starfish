@@ -92,7 +92,7 @@ Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](
 - **Part 1** keeps the tested levels as they are. Its roles follow [onboarding.md](onboarding.md), its pieces and dots are free, rule 5 lets a *shorter* way with thinner starfish through (level 5 has one), and rule 9 compares two levels of part 1 only by their picture.
 - The simulated child and the rule of thumb play 60 times with a fixed seed.
 
-**The tools.** `npm run levels check`, `show 37` or `show 31-40`, `draft 37`, `around <file>` for pieces drawn by hand and `find 37`. The head of [`tools/levels.mjs`](../tools/levels.mjs) says what each takes. They can search with the moon, the sleeper, the current, the bubble, the bell, the lamp and hooks and wheels; each later idea package adds its own.
+**The tools.** `npm run levels check`, `show 37` or `show 31-40`, `draft 37`, `around <file>` for pieces drawn by hand and `find 37`. The head of [`tools/levels.mjs`](../tools/levels.mjs) says what each takes. They can search with the moon, the sleeper, the current, the bubble, the bell, the lamp, hooks and wheels and the hermit crab; each later idea package adds its own.
 
 The sizes in 10 are the ones to change first when a real small phone shows that 43 px a step is too small.
 

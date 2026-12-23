@@ -192,7 +192,7 @@ The hooks were laid beside the tested sketch rules of all nine ideas. This is ho
 | Hook, wheel | None. `Piece.body` gives them another outline |
 | Anemone | `shuts`, `holds` |
 
-The moon is part of the rules themselves: it is the heart of the game. So are `State.asleep` and `State.air`, which every position starts with from the level. A trial of the six ideas that are still to be built gives the same answers as their sketch rules with these hooks (`tests/core/later-ideas.test.js`).
+The moon is part of the rules themselves: it is the heart of the game. So are `State.asleep` and `State.air`, which every position starts with from the level. A trial of the six ideas beside sleeper, current and bubble gives the same answers as their sketch rules with these hooks (`tests/core/later-ideas.test.js`).
 
 A lost level has an idea's own words when its `blames` says so, or without that hook its `lost`.
 
