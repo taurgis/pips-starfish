@@ -115,7 +115,7 @@ So thinking levels climb slowly, peaks are nearly flat until 150 and then rise. 
 | Close to the ordinary screw game | Bell, lamp, crab and moon ask for things we did not find in the screw games we read about. Meet the moon at 4 and the sleeper at 11, not later | Levels 1 to 3 look like the genre |
 | Dead ends | Refuse boards above 60%; say it at once; one step back is enough. In the examples, being led into a dead end on purpose and stepping back worked every time | Bell and lamp make dead ends of their own, and need their own words: "the bell has not rung", "the lamp is gone" |
 | Small steps on a narrow phone | Neighbouring holes are never closer than one step. Measured: 61 px on a 390 px screen, 41 to 44 on 320, 38 in landscape. Each tap should go to the nearest starfish or hole | 38 to 44 px is well under the advised 2 cm. Prefer portrait, and test on a small phone |
-| Holes that look open and are not | The 11 examples have none. In 23 of the 200 drafts it can still happen in up to 2% of the positions; refuse those too | Check again when hooks and wheels are drawn |
+| Holes that look open and are not | The 11 examples have none. In 23 of the 200 drafts it can still happen in up to 2% of the positions; refuse those too | Checked when they were drawn: their paint stays inside the body that the rules use, and `find` refuses a board where a hole looks open and is closed |
 
 ## 7. For whoever makes the levels
 
