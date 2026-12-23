@@ -105,7 +105,10 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     }));
   }
 
-  /** The hand lies with its fingertip on the middle of the button the coach points at. */
+  /**
+   * The hand taps the edge of the button the coach points at, never its word: from above,
+   * or from the board's side where the buttons stand one above the other at the side.
+   */
   function placeHand() {
     const { hand, node } = hud;
     const name = card || freeing || held ? null : /** @type {{ point?: string|null }} */ (coach).point;
@@ -114,8 +117,11 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (hand.hidden) return;
     const box = target.getBoundingClientRect();
     const edge = node.getBoundingClientRect();
-    hand.style.left = `${box.left - edge.left + box.width / 2}px`;
-    hand.style.top = `${box.top - edge.top + box.height / 2}px`;
+    const { sides } = size();
+    hand.classList.toggle('play-hand--side', sides);
+    const along = !sides ? box.width / 2 : node.classList.contains('play--left') ? box.width : 0;
+    hand.style.left = `${box.left - edge.left + along}px`;
+    hand.style.top = `${box.top - edge.top + (sides ? box.height / 2 : 0)}px`;
   }
 
   /** The buttons and the bubble as things are now. */

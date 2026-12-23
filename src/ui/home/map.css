@@ -80,3 +80,6 @@
   .home-levels .btn.is-open { font-size: 48px; }
   .home-star { width: 46px; height: 46px; }
 }
+
+/* Japanese for a child has spaces between its phrases: break there, not inside a word. */
+:root:lang(ja) .home--map h1 { word-break: keep-all; overflow-wrap: break-word; }
