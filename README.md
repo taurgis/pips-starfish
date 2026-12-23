@@ -4,9 +4,9 @@ Who holds on to the old wreck, and who gets out first?
 
 A 3D puzzle game for children of about 7. Starfish hold loose pieces of wood and iron. Move them one at a time: wood floats up, iron sinks, and a tap on the moon lets the sea come and go. When everything is loose, an animal swims free. No ads, no tracking, no accounts.
 
-![The same board at flood and at ebb](docs/reference/flood-and-ebb.jpg)
+![The start screen, three levels and the map of the sea, on a phone](docs/pictures/screens.jpg)
 
-**Status:** all 200 levels can be played, in seven places from the sunny reef to the harbour, at https://taurgis.github.io/pips-starfish/. No child has tried them yet: [docs/playtest.md](docs/playtest.md) says how to start, with the first ten. The texts are there in all sixteen languages; no native speaker has read the translations. The release check of [docs/plan.md](docs/plan.md) is still to come. The picture is a sketch.
+**Status:** all 200 levels can be played, in seven places from the sunny reef to the harbour, at https://taurgis.github.io/pips-starfish/. No child has tried them yet: [docs/playtest.md](docs/playtest.md) says how to start, with the first ten. The texts are there in all sixteen languages; no native speaker has read the translations. What the release check tried, and what it could not try, is in [docs/progress/Z1.md](docs/progress/Z1.md).
 
 | Document | What it answers |
 | --- | --- |
@@ -18,7 +18,7 @@ A 3D puzzle game for children of about 7. Starfish hold loose pieces of wood and
 | [docs/level-plan.md](docs/level-plan.md) | 200 levels: what each part brings and when a level is good enough |
 | [docs/lessons.md](docs/lessons.md) | What the earlier Pip games taught us, as requirements |
 | [docs/research/](docs/research/) | Sources, measurements and what is still unproven |
-| [docs/reference/](docs/reference/) | Tested rules, level drafts, tunes and the first sketch |
+| [docs/reference/](docs/reference/) | Tested rules, level drafts, and notes on the tunes and on Pip |
 
 ```bash
 npm ci
@@ -26,7 +26,7 @@ npm run dev                             # play it
 npm run verify                          # every check
 npm run e2e                             # the browser tests
 npm run levels check                    # every level against the rules of the level plan
-npm run images                          # redraw the icons, launch images and name (tools/brand/)
+npm run images                          # redraw the icons, launch images, name and pictures (tools/brand/)
 node docs/reference/rules/check.mjs     # the rules, on the first ten levels
 ```
 

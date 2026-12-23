@@ -1,17 +1,15 @@
 # How Pip moves
 
-Pip was a figure that turned as one piece. These files give the same fox a body: a spine, arms and a tail that bend, a jump with a crouch before it and a landing after it, eyes that look before the head turns, and small things to do while he waits. They are meant to be **the same in every Pip game**. Package PM put them in place: `src/render/pip/` holds the same files, and `Pip.js` and `helmet.js` there are only this game's.
+Pip was a figure that turned as one piece. The same fox got a body: a spine, arms and a tail that bend, a jump with a crouch before it and a landing after it, eyes that look before the head turns, and small things to do while he waits. It is meant to be **the same in every Pip game**. Package PM put it in place; the files are in `src/render/pip/` (the copies that stood here went with the release check).
 
-| File | Goes to | What |
-| --- | --- | --- |
-| `pipModel.js` | `src/render/pip/` | The same fox, with 21 bones, and lids, cheeks and a mouth that can move |
-| `gestures.js` | `src/render/pip/` | Poses and fidgets as plain numbers. No Three.js |
-| `motion.js` | `src/render/pip/` | Springs, hops, blinking, looking round. No Three.js |
-| `Fox.js` | `src/render/pip/` | Hangs the bones on the motion. Paws stay planted while he moves. In the other games this file is called `Pip.js` |
-| `extras.js` | `src/render/pip/` | What only this game's fox has in his shape: nothing |
-| `fox.test.js` | `tests/render/pip/` | Ten tests. They pass on this repository's `render/engine/` |
+| File in `src/render/pip/` | What |
+| --- | --- |
+| `pipModel.js` | The fox, with 21 bones, and lids, cheeks and a mouth that can move |
+| `gestures.js` | Poses and fidgets as plain numbers. No Three.js |
+| `motion.js` | Springs, hops, blinking, looking round. No Three.js |
+| `Pip.js`, `helmet.js` | Hang the bones on the motion, and what only this game's fox has: the helmet, the water |
 
-## What `Fox.js` can do
+## What the figure can do
 `group`, `bones`, `pose`, `setPose`, `perk`, `setCalm`, `update`, `dispose`, and:
 - Poses: `idle`, `jump`, `wave`, `point`, `oops`, `tired`, `think`, `shake`.
 - `look(place | null)`: a place in the world, `{ x, y, z }`. Eyes first, then the head. `point` points there, with the paw on that side.

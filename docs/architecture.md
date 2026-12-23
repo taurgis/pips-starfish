@@ -212,7 +212,7 @@ src/render/{engine,pip,figures,animals,sea,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts}/
 tools/                  levels, brand, licences, lint rules, meters
-docs/reference/         tested rules, the tunes, the first sketch, level drafts
+docs/reference/         tested rules, level drafts, notes on the tunes and on Pip
 ```
 
 Checked by a test from A0:
@@ -285,7 +285,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 | `tools/levels*`, `tools/{gallery,places,sounds}.html`, `tools/sound-levels.mjs`, `tools/brand/`, `tests/e2e/` | The method |
 | `src/core/`, `src/levels/`, `src/render/lines/`, `src/input/` | Not. `src/core/feats.js` shows the form of the clever moments |
 
-`reference/prototype/` is the first sketch of this game's own look. It is not something to merge, and its Pip must not be taken over.
+`reference/prototype/` was the first sketch of this game's own look. The release check removed it; the history keeps it.
 
 ## 7. Traps already found
 
