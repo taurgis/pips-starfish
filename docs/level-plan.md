@@ -83,7 +83,7 @@ Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](
 9. **It is not too alike.** At most seven of ten features (ideas, number, shape and material of pieces, cause of the difficulty, order and so on) in common with any other level, and not nearly the same picture as any, mirrored too.
 10. **It fits.** Holes one unit apart or more, inside x -2 to 2 and y -2.5 to 2.5. At most 5 pieces, 9 starfish, 11 holes. No hole within 1.15 times the radius of the porthole plus 0.32 from its middle. Hanging still, no piece on the way reaches further than 3.4 sideways or 5.4 up and down. On a screen on its side a long piece may stick out over the edge, but never more than half of it, and every hole and starfish stays in view.
 11. **It can be looked at.** At most 6,000 positions.
-12. Bell and crab never lie in a hole of a piece. The lamp hangs between two holes, never behind a starfish.
+12. Bell and crab never lie in a hole of a piece. The lamp hangs between two holes, never behind a starfish: none sits nearer than 0.55 to it at the start.
 
 **How the check reads them** (`tools/levels/`):
 - A *show* level may also pass rule 3 when the child meets the idea on the way: it takes a move away, or a move does something else.
@@ -92,7 +92,7 @@ Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](
 - **Part 1** keeps the tested levels as they are. Its roles follow [onboarding.md](onboarding.md), its pieces and dots are free, rule 5 lets a *shorter* way with thinner starfish through (level 5 has one), and rule 9 compares two levels of part 1 only by their picture.
 - The simulated child and the rule of thumb play 60 times with a fixed seed.
 
-**The tools.** `npm run levels check`, `show 37` or `show 31-40`, `draft 37`, `around <file>` for pieces drawn by hand and `find 37`. The head of [`tools/levels.mjs`](../tools/levels.mjs) says what each takes. They can search with the moon, the sleeper, the current, the bubble and the bell; each later idea package adds its own.
+**The tools.** `npm run levels check`, `show 37` or `show 31-40`, `draft 37`, `around <file>` for pieces drawn by hand and `find 37`. The head of [`tools/levels.mjs`](../tools/levels.mjs) says what each takes. They can search with the moon, the sleeper, the current, the bubble, the bell and the lamp; each later idea package adds its own.
 
 The sizes in 10 are the ones to change first when a real small phone shows that 43 px a step is too small.
 

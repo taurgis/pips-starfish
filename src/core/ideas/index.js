@@ -4,6 +4,7 @@
  */
 
 import { current } from './current.js';
+import { lamp } from './lamp.js';
 import { bubble } from './bubble.js';
 import { sleeper } from './sleeper.js';
 import { bell } from './bell.js';
@@ -14,6 +15,7 @@ import { bell } from './bell.js';
 /** @type {RuleIdea[]} */
 export const IDEAS = [
   current,
+  lamp,
   bubble,
   sleeper,
   bell,

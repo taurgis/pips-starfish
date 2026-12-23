@@ -5,6 +5,8 @@
 
 import { sleeper } from './sleeper.js';
 import { bell } from './bell.js';
+import { current } from './current.js';
+import { lamp } from './lamp.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').State} State */
@@ -51,4 +53,6 @@ import { bell } from './bell.js';
 export const BOARD_IDEAS = [
   sleeper,
   bell,
+  current,
+  lamp,
 ];

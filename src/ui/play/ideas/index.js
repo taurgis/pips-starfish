@@ -34,9 +34,13 @@
 
 import { sleeper } from './sleeper.js';
 import { bell } from './bell.js';
+import { current } from './current.js';
+import { lamp } from './lamp.js';
 
 /** In the order in which a child meets them. @type {CoachIdea[]} */
 export const IDEAS = [
   sleeper,
   bell,
+  current,
+  lamp,
 ];

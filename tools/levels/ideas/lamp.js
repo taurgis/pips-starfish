@@ -1,45 +1,53 @@
-/**
- * @file The lamp in the level tools: it has to be seen (rule 12). Package I3
- * adds `put`, with the rule in src/core/ideas/, and corrects these sizes to the
- * lamp that the board draws.
- */
+/** @file The lamp in the level tools: it has to be seen (rule 12). */
 
-import { middle, where } from '../../../src/core/shape.js';
+import { start } from '../../../src/core/rules.js';
+import { lampAt, lampSpot } from '../../../src/core/ideas/lamp.js';
 import { circle, text } from '../svg.js';
 
-/** As in the sketch: the lamp dangles this far under the middle between two
- *  holes, and a starfish nearer than `CLEAR` to it hides it. */
-const HANGS = 0.6;
-const CLEAR = 0.5;
+/** A starfish nearer than this to the lamp hides it at the start: her arms reach half a hole. */
+const CLEAR = 0.55;
 
-/** A spot on the piece from which the lamp is in view. */
-function seen(level, piece) {
-  const stars = level.stars.map((hole) => level.holes[hole]);
-  return piece.holes.some((a, i) => piece.holes.slice(i + 1).some((b) => {
-    if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.5) return false;
-    const x = (a[0] + b[0]) / 2;
-    const y = (a[1] + b[1]) / 2 - HANGS;
-    return stars.every((s) => Math.hypot(s[0] - x, s[1] - y) >= CLEAR);
-  }));
+/** Where the lamp is in a position, or null when its piece is gone. */
+function at(level, state) {
+  const piece = level.pieces[level.lamp];
+  const pose = piece && state.pieces[level.lamp];
+  return pose ? lampAt(piece, pose, lampSpot(level)) : null;
 }
+
+/** It is in view when the level opens. */
+function seen(level) {
+  const state = start(level);
+  const spot = at(level, state);
+  return !!spot && state.stars.every((hole) => Math.hypot(level.holes[hole][0] - spot[0], level.holes[hole][1] - spot[1]) >= CLEAR);
+}
+
+const without = ({ lamp: _, ...level }) => level;
 
 /** @type {import('./index.js').ToolIdea} */
 export const lamp = {
   name: 'lamp',
   fields: ['lamp'],
   uses: (level) => level.lamp !== undefined,
-  without: ({ lamp: _, ...level }) => level,
+  without,
   draw(level, state) {
-    const piece = level.pieces[level.lamp];
-    const pose = piece && state.pieces[level.lamp];
-    if (!pose) return '';
-    const [x, y] = where(piece, pose, middle(piece));
-    return circle(x, y - HANGS, 0.26, 'fill="#fff06a" stroke="#173f45" stroke-width="0.07"') + text(x, y - HANGS - 0.1, 0.28, 'L');
+    const spot = at(level, state);
+    if (!spot) return '';
+    const [x, y] = spot;
+    return circle(x, y, 0.22, 'fill="#fff06a" stroke="#173f45" stroke-width="0.07"') + text(x, y - 0.1, 0.28, 'L');
+  },
+  put(level, R) {
+    const first = Math.floor(R() * level.pieces.length);
+    for (let k = 0; k < level.pieces.length; k += 1) {
+      const made = { ...level, lamp: (first + k) % level.pieces.length };
+      if (seen(made)) return made;
+    }
+    return null;
   },
   placing(level) {
     if (level.lamp === undefined) return [];
-    const piece = level.pieces[level.lamp];
-    if (!piece) return ['`lamp` names a piece'];
-    return seen(level, piece) ? [] : ['the lamp has no place between two holes where no starfish hides it'];
+    if (!level.pieces[level.lamp]) return ['`lamp` names a piece'];
+    return seen(level) ? [] : ['the lamp has no place between two holes where no starfish hides it'];
   },
+  /** A dead end that it causes: its piece is gone. */
+  causes: (level) => (state) => (state.pieces[level.lamp] ? null : 'lamp'),
 };
