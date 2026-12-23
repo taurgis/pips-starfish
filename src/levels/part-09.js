@@ -153,7 +153,7 @@ export const LEVELS = [
       { kind: 'iron', holes: [[-2, -1.5], [-1, -0.5], [0, 0.5]] },
       { kind: 'wood', holes: [[0, 0.5], [1, -0.5], [2, -1.5]] },
       { kind: 'iron', holes: [[0, -1.5], [0, -0.5], [0, 0.5]], air: true },
-      { kind: 'wood', holes: [[-1, 1.5], [0, 0.5], [1, 1.5]] },
+      { kind: 'wood', holes: [[-1, 1.5], [0, 0.5], [1, 1.5]], body: { line: [[-1, 1.5], [0, 0.5], [1, 1.5]] } },
     ],
     window: [-1.5, 1, 1],
     animal: 'seahorse',

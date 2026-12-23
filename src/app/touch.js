@@ -17,7 +17,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * @param {import('../contracts.js').Board} deps.board
  * @param {() => import('../contracts.js').Session|null} deps.session
  * @param {(move: import('../contracts.js').Move) => void} deps.play
- * @param {(why: 'covered'|'asleep'|'held'|'full', what: { star: number }|{ piece: number }|null) => void} deps.refused
+ * @param {(why: 'covered'|'asleep'|'held'|'full'|'shut', what: { star: number }|{ piece: number }|null) => void} deps.refused
  * @param {() => void} deps.changed a starfish went up or down
  * @param {() => void} deps.lifting
  */
@@ -75,6 +75,8 @@ export function createTouch({ board, session, play, refused, changed, lifting })
     }
     const piece = now.covers(hole);
     if (piece !== null) refused('covered', { piece });
+    // Empty and closed all the same: an idea keeps it shut, and shows that itself.
+    else if (!now.state.stars.includes(hole)) refused('shut', null);
   }
 
   return {

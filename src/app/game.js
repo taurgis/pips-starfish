@@ -85,7 +85,7 @@ export function createGame({
     refused(why, what) {
       if (what) guard(() => board.refuse(what));
       sound(why === 'asleep' ? 'snore' : 'no');
-      ui.refused(why);
+      if (why !== 'shut') ui.refused(why); // a shut hole needs no words: the sound, and what sits there
     },
   });
 

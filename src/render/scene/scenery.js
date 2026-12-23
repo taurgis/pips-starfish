@@ -15,17 +15,22 @@ const FRONTS = 3;
  * @param {(object: any) => (() => void)[]} compile steps that make the shader programs of `object`
  */
 export function createScenery(root, compile) {
-  /** @type {{ name: string, preset: string, object: any }|null} what stays, on the screen */
+  /**
+   * What stays behind a level, kept for every place that was seen or made ahead: the sea map can
+   * open any of them, and building one at the tap holds up the picture. All places together are a
+   * few megabytes. Only another quality gives them up.
+   * @type {Map<string, { preset: string, object: any }>}
+   */
+  const kept = new Map();
+  /** The one on the screen. @type {{ preset: string, object: any }|null} */
   let here = null;
-  /** The same, made ahead for another place. @type {typeof here} */
-  let next = null;
   /** @type {any} */
   let front = null;
   /** The holes and portholes made ahead: the next level may be one of two. */
   /** @type {{ level: Level, preset: string, object: any }[]} */
   const fronts = [];
 
-  const matches = (made, place, preset) => made?.name === place.name && made.preset === preset;
+  const keyOf = (/** @type {Place} */ place, /** @type {string} */ preset) => `${place.name}/${preset}`;
 
   /**
    * The shader programs of an object that a step before makes, one a step.
@@ -46,12 +51,22 @@ export function createScenery(root, compile) {
   }
 
   function build(place, preset) {
-    return { name: place.name, preset, object: place.build(preset) };
+    const key = keyOf(place, preset);
+    let made = kept.get(key);
+    if (!made) {
+      made = { preset, object: place.build(preset) };
+      kept.set(key, made);
+    }
+    return made;
   }
 
-  function dropNext() {
-    if (next) freeScenery(next.object);
-    next = null;
+  /** The places of another quality than the one on the screen are not shown again. */
+  function dropOthers(/** @type {string} */ preset) {
+    for (const [key, made] of kept) {
+      if (made.preset === preset) continue;
+      freeScenery(made.object);
+      kept.delete(key);
+    }
   }
 
   const made = (/** @type {Level} */ level, /** @type {string} */ preset) => fronts.findIndex(
@@ -72,13 +87,12 @@ export function createScenery(root, compile) {
      * @param {Place} place @param {Level} level @param {string} preset
      */
     load(place, level, preset) {
-      if (!matches(here, place, preset)) {
-        if (here) freeScenery(here.object);
-        if (matches(next, place, preset)) {
-          here = next;
-          next = null;
-        } else here = build(place, preset);
+      const next = build(place, preset);
+      if (next !== here) {
+        here?.object.removeFromParent();
+        here = next;
         root.add(here.object);
+        dropOthers(preset);
       }
       dropFront();
       const at = made(level, preset);
@@ -90,11 +104,11 @@ export function createScenery(root, compile) {
      * @yields {() => unknown}
      */
     *steps(place, level, preset) {
-      if (!matches(here, place, preset) && !matches(next, place, preset)) {
-        dropNext();
+      const key = keyOf(place, preset);
+      if (!kept.has(key)) {
         yield* place.steps?.(/** @type {any} */ (preset)) ?? [];
-        yield () => { if (!matches(next, place, preset)) next = build(place, preset); };
-        yield* programs(() => next?.object);
+        yield () => { build(place, preset); };
+        yield* programs(() => kept.get(key)?.object);
       }
       if (level && made(level, preset) < 0) {
         yield () => {
@@ -106,9 +120,9 @@ export function createScenery(root, compile) {
     },
     dispose() {
       dropFront();
-      dropNext();
       dropFronts();
-      if (here) freeScenery(here.object);
+      for (const one of kept.values()) freeScenery(one.object);
+      kept.clear();
       here = null;
     },
   };

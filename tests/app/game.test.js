@@ -182,6 +182,19 @@ test('a closed hole shakes what lies over it', () => {
   assert.equal(t.of('board.play').length, 0);
 });
 
+test('a tap on the hole the crab sits in is answered with a sound, and no words', () => {
+  const t = setUp();
+  const level = LEVELS[90];
+  t.game.start(level.id);
+  const [first] = level.plan;
+  t.tap({ star: 'from' in first ? first.from : -1 });
+  const sounds = t.of('audio.sfx').length;
+  t.tap({ hole: /** @type {number} */ (level.crab) });
+  assert.deepEqual(t.of('audio.sfx').slice(sounds).map(([name]) => name), ['no']);
+  assert.equal(t.of('ui.refused').length, 0);
+  assert.equal(t.of('board.play').length, 0);
+});
+
 test('Step back, Again and the moon', async () => {
   const t = setUp({ solved: [1, 2, 3] });
   t.game.start(4);

@@ -111,7 +111,7 @@ export const LEVELS = [
     pieces: [
       { kind: 'iron', holes: [[-2, -0.5], [-1, -0.5], [0, -0.5], [1, -0.5]], air: true },
       { kind: 'wood', holes: [[1, -1.5], [1, -0.5], [1, 0.5]] },
-      { kind: 'iron', holes: [[-1, 0.5], [0, 1.5], [1, 0.5]] },
+      { kind: 'iron', holes: [[-1, 0.5], [1, 0.5]] },
     ],
     crab: 5,
     window: [0, -2.5, 1],
