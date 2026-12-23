@@ -78,8 +78,8 @@ To know whether a level can still be won, all positions it can reach have to be 
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
 | `models.js`, `cast.js`, `scenery.js` | What a level is made of on the screen: the figures, the place, the sea, made again when the quality changes |
 | `host.js`, `friend.js` | Pip beside the board; the animal in the porthole and its way out |
-| `help.js`, `teach.js` | The three steps of help; the hand that shows where to tap |
-| `effects.js`, `prepare.js` | Splashes, bubbles, sand, confetti; work done ahead |
+| `help.js`, `teach.js` | The three steps of help and the sag of a piece that can no longer leave; the hand that shows where to tap |
+| `effects.js`, `prepare.js`, `rehearse.js` | Splashes, bubbles, sand, confetti; work done ahead; the first level drawn once behind the start screen |
 | `props.js`, `ideas/` | One file for each idea, see below |
 | `guard.js`, `waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
@@ -203,7 +203,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                level-stage, game, touch, place-ahead, guard, state, menus, loop, warm-up
+src/app/                level-stage, game, touch, sag, place-ahead, guard, state, menus, loop, warm-up
 src/core/               shape, rules, ideas/, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
@@ -260,7 +260,7 @@ Half of the triangles on Balanced, a fifth on Battery saver.
 
 **Quality "Auto"** as in Fireflies: starts at Balanced on phones and tablets, steps down when two windows of 3 seconds stay under 26 frames a second, climbs only at a level load.
 
-**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame. The next level, its animal and the scenery of the next place are made ahead, while the solved card is on the screen (`Board.ahead`). A tap on Next then builds nothing.
+**No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once, one thing a step (`Board.rehearse`): the shader programs of the shadows cannot be asked for ahead. At six times slower a step or two still take up to about 100 ms, and a change of animal or quality at Next can take 150 to 200. The next level, its animal and the scenery of the next place are made ahead, while the solved card is on the screen (`Board.ahead`). A tap on Next then builds nothing.
 
 **First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
 
