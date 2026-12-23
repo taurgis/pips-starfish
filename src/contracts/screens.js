@@ -33,7 +33,8 @@
  * `skip` is asked first at a tap on Pip or the bubble: true when the tap ended the
  * animal's way out, and then it does nothing else.
  * `showPart`: the picture on the card at the end of a part, its animal swimming into the pool, put
- * into `parent`; the answer takes it away again.
+ * into `parent`; the answer takes it away again. `everyone`: the last level of the journey is solved,
+ * and the picture is the whole pool.
  */
 /** @typedef {{
  *   onUndo(): void, onRestart(): void, onMoon(): void, onHelp(): Help|null, onHand(at: Target|null): void,
@@ -43,7 +44,7 @@
  *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
  *   leftHanded(): boolean, locate(what: Target): ScreenPoint,
  *   onPipSay(text: string, mood: PipMood): void, skip(): boolean,
- *   showPart?(parent: HTMLElement, part: number): () => void
+ *   showPart?(parent: HTMLElement, part: number, everyone?: boolean): () => void
  * }} PlayCallbacks */
 
 /** `sync` after every change. `moon`: how the sea stands when there is a moon, else null: then there
