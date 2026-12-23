@@ -1,0 +1,30 @@
+# How to change the built game
+
+Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets to `main`. This page says where each kind of change lives and what checks it. How the parts fit together is in [architecture.md](architecture.md). `src/contracts.js` leads: change it first, in a small commit of its own.
+
+| Change | Files | Check |
+| --- | --- | --- |
+| A level | `src/levels/part-NN.js`, ten in each | `npm run levels check`; look at it with `npm run levels show 37` and in the game. The rules are in [level-plan.md](level-plan.md) |
+| A new board for a level | `npm run levels find 37` | the same |
+| A text | the `messages*.js` beside the feature, all 16 languages | `tests/i18n/` refuses a missing key. Look at it at 320x568, upright, and at 667x375, on its side |
+| Rules and help | `src/core/` | `tests/core/`, `npm run levels check` |
+| An idea | `src/core/ideas/`, `src/render/figures/`, `src/render/scene/ideas/`, `src/ui/play/ideas/`, one line in each `index.js` | architecture.md section 3 says which form an idea has |
+| Where the buttons, the bubble and the card stand | `src/ui/play/{play.css,place.js,card.css}`, `src/ui/base/variables.css`. `sideways` in `place.js` and the media queries in the CSS ask the same question: change both | `tests/ui/play/` |
+| Start screen, sea map, tide pool | `src/ui/home/`, `src/ui/base/`, `src/render/stage/` | `tests/ui/home/`, `tests/render/` |
+| Settings and the grown-ups corner | `src/ui/settings/` | `tests/ui/settings/` |
+| What happens in a level | `src/app/`, `src/input/` | `tests/app/`, `tests/input/` |
+| The privacy page | `tools/privacy/`: who is responsible in `page.html`, the texts in `west.html`, `middle.html` and `asia.html`. A change of what is kept or sent changes all 16 and the date | `tests/tooling/privacy-page.test.js`, `tests/e2e/privacy.e2e.mjs` |
+| The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/`. A save of before has to load |
+| Animals, figures and places | `src/render/animals/`, `src/render/figures/`, `src/render/places/`; see them in `tools/animals.html`, `tools/gallery.html` and `tools/places.html` | `tests/render/`, which holds the budgets |
+| Pip | `src/render/pip/`. The fox is the same in every Pip game, so change them together | `tests/render/pip/` |
+| Sound and music | `src/audio/`; listen in `tools/sounds.html` | `tests/audio/` |
+| Name, icons, launch images, pictures for the install window and the README | `tools/brand/`, then `npm run images` | look at every picture |
+
+After a change of a screen, the board or `app/`: `npm run verify`, `npm run e2e`, and pictures at 375x667 and 1024x768 that you look at.
+
+`npm run e2e` plays some of the levels through the browser. After a change of the rules, the levels or the drawing, play all 200 (about half an hour on a slow build machine):
+
+```bash
+npm run build
+node --import ./tests/helpers/register.mjs --test tests/e2e/every-level.hand.mjs
+```

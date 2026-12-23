@@ -1,6 +1,6 @@
 # Architecture
 
-A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-starfish/`, built from the `develop` branch until the game is finished. It starts as a copy of [Pip's Fireflies](https://github.com/taurgis/pips-fireflies) (section 6).
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa`. Hosted on GitHub Pages at `/pips-starfish/`, built from the branch `main`; it was built on `develop` until it was finished. It starts as a copy of [Pip's Fireflies](https://github.com/taurgis/pips-fireflies) (section 6).
 
 ## 1. How the parts fit
 
