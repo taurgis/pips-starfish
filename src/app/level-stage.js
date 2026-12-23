@@ -45,7 +45,7 @@ export function createLevelStage({ canvas, levels, state, parts, game: given }) 
     });
     const input = createTapInput(canvas, {
       onDown: game.down, onMove: game.move, onUp: game.up, onCancel: game.cancelFinger,
-      stops: game.stops, onMoon: game.moon, onBack: given.onHome,
+      stops: game.stops, onMoon: game.moon, onBack: game.undo,
     });
     // A level on the screen switches it on.
     input.setEnabled(false);

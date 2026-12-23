@@ -87,7 +87,7 @@ export function createGame({
   });
 
   const ui = createUi(root, {
-    onUndo: () => back((session) => session.undo(), (visit) => visit.back()),
+    onUndo: undo,
     onRestart: () => back((session) => session.again(), (visit) => visit.again()),
     onMoon: moon,
     onHelp: help,
@@ -182,6 +182,10 @@ export function createGame({
     sound('undo');
     guard(() => board.show(play.session.state));
     sync();
+  }
+
+  function undo() {
+    back((session) => session.undo(), (visit) => visit.back());
   }
 
   function help() {
@@ -344,6 +348,7 @@ export function createGame({
       if (play && !done) touch.cancel();
     },
     moon,
+    undo,
     close() {
       settle();
       cancel();

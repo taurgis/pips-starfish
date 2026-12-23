@@ -3,7 +3,7 @@
  * when what its levels need is there (docs/plan.md, packages D1 and V1 to V3).
  */
 
-import { LEVELS as STUB } from './stub.js';
+import { LEVELS as PART_01 } from './part-01.js';
 
 /** @type {readonly import('../contracts.js').Level[]} */
-export const LEVELS = Object.freeze([...STUB]);
+export const LEVELS = Object.freeze([...PART_01]);
