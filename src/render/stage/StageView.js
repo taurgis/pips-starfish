@@ -18,9 +18,9 @@ export function createStage(canvas) {
   renderer.toneMapping = GRADE;
   const old = isOld(describeDevice(renderer));
   const pip = createStageScene();
-  /** @type {import('./pool.js').PoolScene|null} made at the first visit */
+  /** @type {ReturnType<typeof createPoolScene>|null} made at the first visit */
   let pool = null;
-  /** @type {typeof pip | import('./pool.js').PoolScene} the picture that is up */
+  /** @type {typeof pip | ReturnType<typeof createPoolScene>} the picture that is up */
   let content = pip;
   let calm = false;
   let lost = false;
@@ -55,13 +55,14 @@ export function createStage(canvas) {
   return {
     showPip(place, animals) {
       content = pip;
+      pip.setCalm(calm);
       pip.showPip(place, animals);
     },
     showPool(shown) {
-      pool ??= createPoolScene?.() ?? null;
-      if (!pool) return;
+      pool ??= createPoolScene();
       content = pool;
       pool.setCalm(calm);
+      pool.setQuality(preset);
       pool.show(shown);
     },
     at(x, y) {

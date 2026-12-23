@@ -85,7 +85,7 @@ test('leaving for a level takes every layer off', () => {
 });
 
 test('the pool has no button while there is no screen for it', () => {
-  const at = open({ solved: upTo(200) });
+  const at = open({ solved: upTo(200) }, { pool: null });
   at.home.open('start');
   assert.equal(at.find('pool'), null);
   at.home.open('pool');

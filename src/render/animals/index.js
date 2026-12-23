@@ -94,6 +94,8 @@ export function* animalSteps(name, preset) {
   for (let i = 0; i < MOST_STEPS; i++) {
     if (done) return;
     yield () => {
+      // A caller that took every step beforehand runs more of them than there is work.
+      if (done) return;
       const step = work.next();
       done = step.done;
       if (step.done) ahead.set(key, step.value);

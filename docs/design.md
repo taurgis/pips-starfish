@@ -161,7 +161,7 @@ Pip guides and cheers, in a diving helmet as long as he is under water. He is no
 
 - **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter.
 - **The tide pool.** When all ten levels of a part are solved, one of its animals comes to live in Pip's pool. A tap on the moon there makes it ebb, and they sit on the stones; at flood they swim around, each in its own way. With twenty parts and fewer animals, a kind can come twice: the second one is small.
-- **Treasures.** Eight clever moments bring something for the pool, the first time only: a shell, a lantern fish, a little chest. On the card stands what the child did.
+- **Treasures.** Eight clever moments bring something for the pool, the first time only, the rarest first: a compass (the shortest way), a snail shell (a way of one's own), a moon fish (one tap on the moon), a shell horn (a sleeper woken), a little chest (many pieces), a clam with two pearls (two in one move), a sand dollar (no step back) and an anchor (kept trying). On the card stands what the child did.
 - At most one of these after a level. **Nothing shows what is still missing:** no empty places, no outlines, no counts. Praise says what the child did, never what the child is.
 
 | Treasure for | Exactly (a thinking level has 2 or 3 dots) |
@@ -181,7 +181,7 @@ A level that was solved before never counts as the first time. If the idea of a 
 
 | Screen | Contents |
 | --- | --- |
-| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the sea map and the tide pool. Two columns on a device on its side. Pip sits on a rock in the water of the place of the next level, with up to three animals of the pool beside him; the button for the pool comes with the first of them |
+| Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the sea map and the tide pool. Two columns on a device on its side. Pip sits on a rock in the water of the place of the next level, with up to three animals of the pool beside him; the button for the pool comes with the first animal or treasure |
 | Sea map | One winding way through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, a lighthouse, and tapping it shows their levels. A finished part is lit: its lighthouse shines and the way past it turns solid |
 | Game | Top: Home and the level. Bottom, from left to right: a small Again, Step back beside it, and the moon, large, with an arrow that shows where the water goes. Left-handed turns this round; a phone on its side has them in a column, the moon lowest. Pip stands at the edge of the board and is the button for help, with a sign that says so |
 | Solved | Low card at the edge. Pip and the animal stay in view |

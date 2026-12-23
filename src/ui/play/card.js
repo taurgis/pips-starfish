@@ -11,8 +11,9 @@ import { icon } from '../base/icons.js';
 import { createAdded, createMoreTime, createRest, createText } from './rest.js';
 
 /** @typedef {Parameters<import('../../contracts.js').PlayUi['solved']>[0]} Result */
-/** `title` is the heading, `line` what Pip says about this level, both already translated. */
-/** @typedef {{ title: string, line: string|null }} Words */
+/** `title` is the heading, `line` what Pip says about this level, both already translated.
+ *  `picture` stands between them: the treasure that was earned. */
+/** @typedef {{ title: string, line: string|null, picture?: Element|null }} Words */
 
 /**
  * @param {Result} result
@@ -30,7 +31,8 @@ export function createCard(result, words, callbacks, onChange = () => {}) {
   function content(rest, added) {
     const tired = rest === 'limit';
     // A used-up day needs no cheer: "Pip is tired" says it, so that the card stays low.
-    const nodes = tired ? [] : [el('h2', { text: words.title })];
+    const nodes = /** @type {Element[]} */ (tired ? [] : [el('h2', { text: words.title })]);
+    if (words.picture && !tired) nodes.push(words.picture);
     if (words.line && !tired) nodes.push(createText(words.line, callbacks));
     if (rest) nodes.push(createRest(rest, callbacks));
     else if (added) nodes.push(createAdded());

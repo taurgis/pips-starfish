@@ -23,7 +23,7 @@ import { animalsBeside, partsOf } from './progress.js';
  * @param {'start'|'map'|'pool'|null} deps.from the screen that was left, whose button gets the focus
  */
 export function createStart({ callbacks, go, hasPool, stage: host, from }) {
-  const { levels, solved, newest, updateReady, quality } = callbacks.getState();
+  const { levels, solved, feats, newest, updateReady, quality } = callbacks.getState();
   // With every level solved, the journey starts again at level 1.
   const next = nextLevel(solved, levels.length);
   const { place } = levels.find((level) => level.id === next);
@@ -44,8 +44,8 @@ export function createStart({ callbacks, go, hasPool, stage: host, from }) {
     class: `btn home-place home-place--${name}`, 'data-key': name, onClick: () => go(name),
   }, [sign, el('span', { text: t(`home.${name}`) })]);
   const places = { map: small('map', mapSign()) };
-  // The pool is there once the first animal lives in it.
-  if (hasPool && animals.length) places.pool = small('pool', poolSign());
+  // The pool is there once an animal or a treasure lives in it.
+  if (hasPool && (animals.length || feats.length)) places.pool = small('pool', poolSign());
 
   // The language in its own name, so that it is found by someone who reads no other.
   const language = LOCALES.find((locale) => locale.id === getLocale())?.name ?? '';

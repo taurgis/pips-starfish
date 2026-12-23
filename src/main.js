@@ -56,6 +56,7 @@ function boot() {
       onMoreTime: (granted) => menus.moreTime(granted),
       onHome: () => leaveGame(),
       onMap: () => leaveGame('map'),
+      showPart: (parent, part) => menus.showPart(parent, part),
     },
   });
 

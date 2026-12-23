@@ -6,6 +6,7 @@
 import { grantExtraTime } from '../platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
+import { animalOfPart } from '../shared/animals.js';
 import { limitReached } from '../shared/play-time.js';
 import { openLayer } from '../ui/base/layer.js';
 import { createHome } from '../ui/home/index.js';
@@ -169,6 +170,15 @@ export function createMenus({
 
   return {
     moreTime,
+    /** The picture on the card at the end of a part: its animal swims into the pool.
+     * @param {HTMLElement} parent on the page @param {number} part
+     * @returns {() => void} takes it away */
+    showPart(parent, part) {
+      const animal = animalOfPart(part);
+      if (!animal) return () => {};
+      const key = animal.small ? `${animal.name}:small` : animal.name;
+      return home.picture(parent, (view) => view.showPool({ animals: [key], treasures: [], sea: 'flood', arriving: key }), state().save.quality);
+    },
     /** @param {'start'|'map'} [name] the sea map lies over the start screen */
     showHome(name = 'start') {
       home.open('start');

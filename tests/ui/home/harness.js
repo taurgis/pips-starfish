@@ -107,7 +107,7 @@ export const upTo = (count) => Array.from({ length: count }, (_, i) => i + 1);
 /**
  * The screens, with what they call written down.
  * @param {Partial<ReturnType<import('../../../src/contracts.js').HomeCallbacks['getState']>>} [state]
- * @param {{ noStage?: boolean, pool?: import('../../../src/ui/home/pool.js').PoolScreen }} [device]
+ * @param {{ noStage?: boolean, pool?: import('../../../src/ui/home/pool-screen.js').PoolScreen|null }} [device]
  */
 export function open(state = {}, { noStage = false, pool } = {}) {
   const frames = installDom();
@@ -149,7 +149,7 @@ export function open(state = {}, { noStage = false, pool } = {}) {
       view = fakeStage(drawn);
       return view;
     },
-  }, pool ? { pool } : undefined);
+  }, pool === undefined ? undefined : { pool });
 
   const all = () => [...root.walk()];
   const byClass = (name) => all().filter((node) => node.classList.contains(name));

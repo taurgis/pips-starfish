@@ -46,7 +46,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)` to make his shape ahead, a part a frame |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView` |
-| `render/stage/pool.js`, `ui/home/pool.js` | The tide pool: `createPoolScene` → `PoolScene` and `createPoolScreen`, both null until package R1. The start screen and the canvas use them as soon as they are there |
+| `render/stage/pool*.js`, `ui/home/pool*.js`, `ui/play/part-end.js` | The tide pool: `createPoolScene` → `PoolScene`, with where things stand in `pool-layout.js` (no Three.js), and `createPoolScreen`. `part-end.js` is the card of a finished part, with its animal swimming in the canvas of the start screen (`PlayCallbacks.showPart`), or of a treasure |
 | `input/TapInput.js` | `createTapInput(canvas, handlers)` → `TapInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. The play screen knows him only by the calls written there |

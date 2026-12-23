@@ -1,7 +1,6 @@
 /**
- * @file The screens before a level: start, sea map and, from package R1 on, the
- * tide pool. The map and the pool lie on the device's back button, which leads to
- * the start screen.
+ * @file The screens before a level: start, sea map and the tide pool. The map and
+ * the pool lie on the device's back button, which leads to the start screen.
  */
 
 import './home.css';
@@ -22,7 +21,7 @@ registerMessages('home', messages);
 /**
  * @param {HTMLElement} root
  * @param {import('../../contracts.js').HomeCallbacks} callbacks
- * @param {{ pool?: import('./pool.js').PoolScreen|null }} [screens] a test passes its own pool
+ * @param {{ pool?: import('./pool-screen.js').PoolScreen|null }} [screens] a test passes its own pool
  */
 export function createHome(root, callbacks, { pool = createPoolScreen } = {}) {
   const stage = createStageHost(callbacks.createStage, callbacks.onSettled);
@@ -81,6 +80,15 @@ export function createHome(root, callbacks, { pool = createPoolScreen } = {}) {
 
   return {
     open,
+    /**
+     * The picture on the card at the end of a part, in the one canvas of these
+     * screens. @param {HTMLElement} parent already on the page
+     * @returns {() => void} takes it away
+     */
+    picture(parent, setup, quality) {
+      stage.mount(parent, setup, quality);
+      return () => stage.stop();
+    },
     /** Draw again, after a choice or a new save. Where the child is on the other screens stays. */
     refresh() {
       if (showing === 'start') open('start');

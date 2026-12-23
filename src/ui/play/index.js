@@ -12,6 +12,7 @@ import { createCard } from './card.js';
 import { createCoach } from './coach.js';
 import { createHud } from './hud.js';
 import messages from './messages.js';
+import '../base/pool-words.js';
 import { createPartEnd } from './part-end.js';
 import { bubbleSpot, pipSpot } from './place.js';
 
@@ -52,7 +53,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   const coach = makeCoach(callbacks);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
-  /** @type {{ node: HTMLElement, primary: HTMLElement } | null} */
+  /** @type {import('./part-end.js').Card | null} */
   let card = null;
   /** @type {import('../../contracts.js').Level | null} */
   let level = null;
@@ -182,6 +183,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   }
 
   function removeCard() {
+    card?.dispose?.();
     card?.node.remove();
     card = null;
   }
@@ -264,7 +266,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       hud.node.append(card.node);
       card.primary.focus();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
-      else callbacks.onPipSay(words.line ?? words.title, extra.line?.mood ?? 'cheer');
+      else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? extra.line?.mood ?? 'cheer');
     },
     pipSays(key, mood) {
       coach.say(key, mood);

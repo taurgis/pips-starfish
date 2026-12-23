@@ -160,7 +160,7 @@ Every package also owns the tests of its files, in `tests/<same folder>/`, and t
 ### H1 Start screen, sea map and stage
 **Needs.** A0. **Files.** `src/ui/home/` and `src/render/stage/`, except the pool.
 **Read.** design.md sections 8 and 9, the lines on start screen and stage in the lessons of Fireflies.
-**Build.** From Fireflies: start, and the map as one winding way along the coast that shows only parts that are live. One canvas for Pip and up to three animals from the pool. The name as text until BR draws it. The button for the pool appears with the first animal; until R1 it is not there.
+**Build.** From Fireflies: start, and the map as one winding way along the coast that shows only parts that are live. One canvas for Pip and up to three animals from the pool. The name as text until BR draws it. The button for the pool appears with the first animal or treasure; until R1 it is not there.
 **Done when.** A child who cannot read gets from the start to the next level with one tap. The device's back button works. Nothing, half and everything solved each have a test. Nothing on the map shows what is missing. Figures come in one mesh a frame, and `onSettled` fires. Screenshots at four sizes.
 
 ### S1 Save, settings and grown-ups corner

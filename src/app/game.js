@@ -44,13 +44,14 @@ function widest(insets, covers) {
  * @param {() => void} deps.onHome
  * @param {() => void} deps.onMap
  * @param {() => void} [deps.releaseFingers]
+ * @param {import('../contracts.js').PlayCallbacks['showPart']} [deps.showPart] the picture at the end of a part
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
-  known, onKnown, onHome, onMap, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
+  known, onKnown, onHome, onMap, showPart, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
 }) {
   /** @type {import('../contracts.js').Level|null} */
   let level = null;
@@ -95,6 +96,7 @@ export function createGame({
     onHelp: help,
     onHand: (at) => guard(() => board.hand(at)),
     skip,
+    showPart,
     onNext: () => start(nextLevel(solved(), levels.length)),
     onOther: () => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length)),
     onAgain: () => start(level.id),

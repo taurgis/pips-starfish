@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The tide pool of Pip's Starfish</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #17607f; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <canvas id="pool"></canvas>
+  <script type="module">
+    /* For adults, during development only: `npm run dev`, then /tools/pool.html.
+       `?animals=20&treasures=8&sea=ebb` fills the pool; `&arriving=octopus` shows the window of the
+       end of a part. A tap makes one do something, the key M takes the water out and brings it back.
+       `window.pool` is the stage, for taking pictures. */
+    import { createStage } from '../src/render/stage/StageView.js';
+    import { FEATS } from '../src/core/feats.js';
+    import { ANIMALS } from '../src/shared/animals.js';
+
+    const query = new URLSearchParams(location.search);
+    const all = Array.from({ length: 20 }, (_, i) => ANIMALS.flatMap((a) => a.parts.map((part, n) => ({ part, key: n ? `${a.name}:small` : a.name })))
+      .find((entry) => entry.part === i + 1).key);
+    const arriving = query.get('arriving');
+    const shown = {
+      animals: arriving ? [arriving] : all.slice(0, Number(query.get('animals') ?? 20)),
+      treasures: arriving ? [] : FEATS.slice(0, Number(query.get('treasures') ?? 8)),
+      sea: query.get('sea') === 'ebb' ? 'ebb' : 'flood',
+      ...(arriving ? { arriving } : {}),
+    };
+    const canvas = document.getElementById('pool');
+    const view = createStage(canvas);
+    view.setQuality(query.get('quality') ?? 'balanced');
+    view.showPool(shown);
+    view.resize();
+    let last = performance.now();
+    requestAnimationFrame(function frame(now) {
+      view.update(Math.min(0.05, (now - last) / 1000));
+      last = now;
+      requestAnimationFrame(frame);
+    });
+    addEventListener('resize', () => view.resize());
+    canvas.addEventListener('click', (event) => view.dance(view.at(event.clientX, event.clientY) ?? undefined));
+    addEventListener('keydown', (event) => {
+      if (event.key !== 'm') return;
+      shown.sea = shown.sea === 'ebb' ? 'flood' : 'ebb';
+      view.showPool(shown);
+    });
+    window.pool = { view, shown };
+  </script>
+</body>
+</html>
