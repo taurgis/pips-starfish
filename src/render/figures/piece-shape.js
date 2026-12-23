@@ -144,11 +144,16 @@ function ends(shape, out) {
   return [on(last, last.long + out, 0), on(first, -out, 0)];
 }
 
-/** Where the weed grows: an end, or the side of a disc, that no hole takes. @returns {Point} */
+/**
+ * Where the weed grows: an end, or the side of a disc, that no hole takes. A wheel with holes all
+ * round has it between two of them. @returns {Point}
+ */
 export function weedSpot(shape) {
   const [cx, cy] = shape.line[0];
+  const out = shape.r * 0.66;
+  const aslant = out * Math.SQRT1_2;
   const places = shape.line.length > 1 ? ends(shape, 0.2)
-    : /** @type {Point[]} */ ([[cx + shape.r * 0.66, cy], [cx - shape.r * 0.66, cy]]);
+    : /** @type {Point[]} */ ([[cx + out, cy], [cx - out, cy], [cx + aslant, cy + aslant], [cx - aslant, cy + aslant]]);
   return /** @type {Point} */ (places.find((p) => clear(p, shape.holes, 0.03) && toPath(p, shape.line) < shape.r) ?? places[0]);
 }
 

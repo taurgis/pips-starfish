@@ -4,7 +4,7 @@ import test from 'node:test';
 import { toPath } from '../../../../src/core/shape.js';
 import { hookParts } from '../../../../src/render/figures/hook.js';
 import { HOLE, localShape } from '../../../../src/render/figures/piece-outline.js';
-import { pieceParts } from '../../../../src/render/figures/piece-shape.js';
+import { pieceParts, weedSpot } from '../../../../src/render/figures/piece-shape.js';
 import { frames, open, run } from '../stage.mjs';
 import { fullestDraft } from './budget.mjs';
 import { BOARDS } from './hook-boards.mjs';
@@ -55,6 +55,16 @@ test('the paint of a hook or a wheel lies on the piece and leaves every hole ope
         }
       }
     }
+  }
+});
+
+test('the weed of a wooden wheel grows between its holes, not in one', () => {
+  for (const piece of ODD) {
+    const { line, r, holes } = localShape(piece);
+    if (line.length > 1) continue;
+    const [x, y] = weedSpot({ line, r, holes });
+    // The tuft is about 0.22 high and stays upright while the wheel turns.
+    for (const [hx, hy] of holes) assert.ok(Math.hypot(x - hx, y - hy) > HOLE + 0.22, `at ${x}, ${y}`);
   }
 });
 
