@@ -34,6 +34,7 @@
 
 import { sleeper } from './sleeper.js';
 import { bell } from './bell.js';
+import { hook } from './hook.js';
 import { current } from './current.js';
 import { lamp } from './lamp.js';
 
@@ -41,6 +42,7 @@ import { lamp } from './lamp.js';
 export const IDEAS = [
   sleeper,
   bell,
+  hook,
   current,
   lamp,
 ];

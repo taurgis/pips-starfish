@@ -8,6 +8,7 @@ import { sleeper } from './sleeper.js';
 import { current } from './current.js';
 import { bubble } from './bubble.js';
 import { bell } from './bell.js';
+import { hook } from './hook.js';
 import { lamp } from './lamp.js';
 import { crab } from './crab.js';
 
@@ -41,6 +42,7 @@ export const TOOL_IDEAS = [
   current,
   bubble,
   bell,
+  hook,
   lamp,
   crab,
 ];
