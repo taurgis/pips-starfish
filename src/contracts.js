@@ -193,7 +193,7 @@
 /** Moments the board reports while a turn plays, so that sound stays in step with the picture.
  *  'knock': a piece comes to rest against a starfish. 'up' and 'down': a piece leaves. 'sand': it
  *  falls while the sea is out. 'out': the animal makes `sound`. */
-/** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'pop'|'bell'|'crab'|'anemone'|'out'} Cue */
+/** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'pop'|'bell'|'drift'|'shine'|'douse'|'crab'|'anemone'|'out'} Cue */
 
 /** @typedef {'talk'|'cheer'|'point'|'oops'|'tired'|'wave'|'shake'} PipMood */
 
@@ -380,13 +380,13 @@
 /** @typedef {{ canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
  *              speak(text: string): void, stop(): void }} Reader */
 
-/** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'snore'|'pop'|'bell'|'crab'|'anemone'|'no'|'stuck'
+/** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'snore'|'pop'|'bell'|'drift'|'shine'|'douse'|'crab'|'anemone'|'no'|'stuck'
  *            |'solved'|'pool'|'treasure'|'undo'|'button'|`animal-${AnimalSound}`} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. `keep`: play it when a sleeping context wakes, within a
  * second. `then`: what Pip says after the effect. Pip never talks over 'ebb', 'flood', 'solved',
- * 'pool' and 'treasure'. `kind` for 'swing', 'knock', 'up' and 'down': wood sounds like wood. 'snore': a tap on a sleeper.
+ * 'pool' and 'treasure'. `kind` for 'swing', 'knock', 'up' and 'down': wood sounds like wood. 'snore': a tap on a sleeper. 'drift', 'shine', 'douse': current, lamp.
  */
 /** @typedef {{
  *   unlock(): void, setMuted(muted: boolean): void,
