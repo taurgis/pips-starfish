@@ -5,8 +5,10 @@
  */
 import sleeper from './sleeper.js';
 import bubble from './bubble.js';
+import bell from './bell.js';
 
 export const IDEA_SOUNDS = Object.freeze([
   sleeper,
   bubble,
+  bell,
 ]);

@@ -13,7 +13,7 @@ import { formatFile } from '../../tools/levels/format.js';
 import { listOf, ROOT } from '../../tools/levels/load.js';
 import { outputDir } from '../../tools/levels/output.js';
 import { sheetOf, stepsOf } from '../../tools/levels/picture.js';
-import { toolIdeasOf } from '../../tools/levels/ideas/index.js';
+import { TOOL_IDEAS, toolIdeasOf } from '../../tools/levels/ideas/index.js';
 import { FIRST } from '../../docs/reference/rules/levels.mjs';
 
 const folder = mkdtempSync(join(tmpdir(), 'starfish-levels-test-'));
@@ -74,7 +74,9 @@ test('around keeps the pieces that were drawn', async () => {
 });
 
 test('an idea that cannot be searched for yet says so', () => {
-  assert.throws(() => askFor(21, { ideas: ['bell'] }), /cannot put "bell"/);
+  // whichever still waits for its `put`; none when every idea has one
+  const waiting = TOOL_IDEAS.find((idea) => !idea.put);
+  if (waiting) assert.throws(() => askFor(21, { ideas: [waiting.name] }), new RegExp(`cannot put "${waiting.name}"`));
   assert.throws(() => askFor(21, { ideas: ['kite'] }), /no tool knows/);
 });
 

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { analyse } from '../../tools/levels/analyse.js';
 import { checkLevels } from '../../tools/levels/check.js';
 import { studyOf } from '../../tools/levels/graph.js';
+import { IDEAS } from '../../src/core/ideas/index.js';
 import { EXAMPLES, FIRST } from '../../docs/reference/rules/levels.mjs';
 
 const first = (id) => structuredClone(FIRST[id - 1]);
@@ -93,7 +94,12 @@ test('an idea or a kind of piece that no tool knows is refused', () => {
 });
 
 test('an idea that the game has no rule for yet is refused', () => {
-  refused({ ...first(7), bell: [2, 2] }, 'form', /no rule for "bell"/);
+  // Every idea that the tools know and the rules do not have yet; none when all are built.
+  const boards = { bell: { bell: [2, 2] }, lamp: { lamp: 0 }, crab: { crab: 3 } };
+  for (const [name, extra] of Object.entries(boards)) {
+    if (IDEAS.some((idea) => idea.name === name)) continue;
+    refused({ ...first(7), ...extra }, 'form', new RegExp(`no rule for "${name}"`));
+  }
 });
 
 test('a level in the wrong place, and a moon in the deep sea', () => {
