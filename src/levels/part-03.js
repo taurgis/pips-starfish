@@ -99,19 +99,20 @@ export const LEVELS = [
     animal: 'seahorse',
     plan: [{ from: 0, to: 3 }, { from: 2, to: 0 }, { moon: true }, { moon: true }, { from: 1, to: 2 }],
   },
-  // The rudder: tip the tiller one way and back again, and it stops at the bell.
+  // The rudder: take the tiller off, and then its iron blade tips over to the bell.
   {
     id: 27, place: 'wreck', role: 'breather', dots: 1,
-    holes: [[0, 1], [-1, 1], [-1, 2.5]],
-    stars: [0, 1],
+    holes: [[-2, 1], [-1, 1], [0, -1], [1, -1], [-1, 2.5]],
+    stars: [0, 1, 2, 3],
     pieces: [
       { kind: 'wood', holes: [[-2, 1], [-1, 1], [0, 1]] },
-      { kind: 'iron', holes: [[0, -1], [0, 0], [0, 1]] },
+      { kind: 'wood', holes: [[0, -1], [0, 0], [0, 1]] },
+      { kind: 'iron', holes: [[0, -1], [1, -1]] },
     ],
-    bell: [0.25, 2.25],
-    window: [1.5, 0, 1],
+    bell: [0.25, -2],
+    window: [-1.5, -0.5, 1],
     animal: 'ray',
-    plan: [{ from: 1, to: 2 }, { from: 2, to: 1 }, { from: 0, to: 2 }],
+    plan: [{ from: 1, to: 4 }, { from: 0, to: 1 }, { from: 3, to: 0 }, { from: 2, to: 3 }],
   },
   // The crow's nest: when the sea goes out, one side drops to the bell.
   {
