@@ -21,8 +21,8 @@ A part is one file: `src/levels/part-01.js` to `part-20.js`.
 | 3 | 21-30 | `wreck` | Bell (21) | Moon |
 | 4 | 31-40 | `wreck` | Hook and wheel (31) | Sleeper |
 | 5 | 41-50 | `wreck` | | Bell with hook, moon with sleeper |
-| 6 | 51-60 | `kelp` | Current (51) | Sleeper, and the moon twice (57, 59) |
-| 7 | 61-70 | `kelp` | Lamp (61) | Moon, bell |
+| 6 | 51-60 | `kelp` | Current (51) | Sleeper; the moon twice (57, 59) and the hook once (55) |
+| 7 | 61-70 | `kelp` | Lamp (61) | Moon, bell, and the hook once (63) |
 | 8 | 71-80 | `kelp` | | Lamp with sleeper, lamp with current |
 | 9 | 81-90 | `grotto` | Bubble (81) | Bell, sleeper |
 | 10 | 91-100 | `grotto` | Hermit crab (91) | Moon |
