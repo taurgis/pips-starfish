@@ -141,8 +141,15 @@ export function blob({ c, r, seg, shape = null, rot = null }, spec, tint) {
   return paint(smooth(geometry), spec, tint);
 }
 
-/** Rounded box. The coarsest quality makes a squared-off ball, at a third of the cost. */
+/** A box this wide or high is a plate of a wall or a beam, and a squared-off ball looks puffy there. */
+const LARGE = 1.2;
+
+/**
+ * Rounded box. The coarsest quality makes a squared-off ball of a small one, at a third of the cost,
+ * and a flat box of a large one.
+ */
 export function box({ c, size: [w, h, d], radius, rot = null, detail }, spec, tint) {
+  if (detail.box === 0 && Math.max(w, h) > LARGE) return slab({ c, size: [w, h, d], rot }, spec, tint);
   if (detail.box === 0) {
     const square = (value) => Math.sign(value) * Math.abs(value) ** 0.5;
     const shape = (v, u) => v.set((square(u.x) * w) / 2, (square(u.y) * h) / 2, (square(u.z) * d) / 2);

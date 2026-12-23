@@ -52,3 +52,11 @@ test('one flat colour goes on every vertex, and nothing else is added', () => {
   }
   assert.equal(tint, undefined);
 });
+
+test('on the lowest quality a plate stays flat, and a small box stays round', () => {
+  const plate = box({ c: [0, 0, 0], size: [3, 0.6, 0.2], radius: 0.1, detail: DETAIL.saver }, '#ffffff');
+  assert.equal(plate.index.count / 3, 12);
+  assert.ok(volume(plate) > 0);
+  const knob = box({ c: [0, 0, 0], size: [0.3, 0.3, 0.2], radius: 0.1, detail: DETAIL.saver }, '#ffffff');
+  assert.ok(knob.index.count / 3 > 12);
+});
