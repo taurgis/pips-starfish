@@ -1,0 +1,166 @@
+/**
+ * @file Levels 11 to 20, the sunny reef: the sleeping starfish, and the moon
+ * returns (docs/level-plan.md sections 2 and 3). Each board is a shape that was
+ * drawn first; a search then placed the starfish and holes (`levels around`).
+ */
+
+/** @type {import('../contracts.js').Level[]} */
+export const LEVELS = [
+  // The mast: let go of either end of the deck, and it tips up and bumps her awake.
+  {
+    id: 11, place: 'reef', role: 'show', dots: 1,
+    holes: [[-1, -0.5], [1, -0.5], [0, 0.5], [-1, 1.5]],
+    stars: [0, 1, 2],
+    pieces: [
+      { kind: 'wood', holes: [[-1, -0.5], [0, -0.5], [1, -0.5]] },
+      { kind: 'wood', holes: [[0, 0.5], [0, 1.5]] },
+    ],
+    asleep: [2],
+    window: [0, -2, 1],
+    animal: 'turtle',
+    plan: [{ from: 0, to: 3 }, { from: 1, to: 0 }, { from: 2, to: 1 }],
+    lesson: { idea: 'sleeper' },
+  },
+  // The jetty: only one end of the iron beam drops on to her.
+  {
+    id: 12, place: 'reef', role: 'use', dots: 1,
+    holes: [[-1, 0.5], [1, 0.5], [-1, -1.5], [1, -1.5], [-2, -0.5]],
+    stars: [0, 1, 2, 3],
+    pieces: [
+      { kind: 'iron', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]] },
+      { kind: 'wood', holes: [[-1, -1.5], [-1, -0.5]] },
+      { kind: 'wood', holes: [[1, -1.5], [1, -0.5]] },
+    ],
+    asleep: [2],
+    window: [0, 2, 1],
+    animal: 'puffer',
+    plan: [{ from: 1, to: 4 }, { from: 0, to: 1 }, { from: 2, to: 0 }, { from: 3, to: 2 }],
+  },
+  // The gate: the crossbar stays until both posts hang loose; then its starfish makes way.
+  {
+    id: 13, place: 'reef', role: 'sly', dots: 3,
+    holes: [[-1, 0.5], [-1, -1.5], [1, -1.5], [1, 0.5], [0, -0.5], [2, -0.5]],
+    stars: [0, 1, 2, 3, 4],
+    pieces: [
+      { kind: 'wood', holes: [[-1, -1.5], [-1, -0.5], [-1, 0.5]] },
+      { kind: 'wood', holes: [[1, -1.5], [1, -0.5], [1, 0.5]] },
+      { kind: 'iron', holes: [[-1, -0.5], [0, -0.5], [1, -0.5]] },
+    ],
+    asleep: [3],
+    window: [0, 2, 1],
+    animal: 'octopus',
+    plan: [{ from: 1, to: 5 }, { from: 2, to: 1 }, { from: 4, to: 2 }, { from: 0, to: 4 }, { from: 3, to: 0 }],
+  },
+  // The ladder: a starfish catches the iron rung above; move her and it falls on to the sleeper.
+  {
+    id: 14, place: 'reef', role: 'stretch', dots: 2,
+    holes: [[1, 0.5], [-1, 0.5], [0, -0.5], [-1, -1.5], [0, -1.5], [-1, -2.5], [-2, 1.5]],
+    stars: [0, 1, 2, 3, 4],
+    pieces: [
+      { kind: 'iron', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]] },
+      { kind: 'wood', holes: [[-1, -0.5], [0, -0.5], [1, -0.5]] },
+      { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
+    ],
+    asleep: [4],
+    window: [0, 2, 1],
+    animal: 'crab',
+    plan: [{ from: 0, to: 5 }, { from: 2, to: 0 }, { from: 1, to: 6 }, { from: 3, to: 1 }, { from: 4, to: 2 }],
+  },
+  // The crossed oars: pull the middle starfish and they swing apart, one of them into her.
+  {
+    id: 15, place: 'reef', role: 'breather', dots: 1,
+    holes: [[-1, 1.5], [0, 0.5], [1, 1.5], [-1, 2.5]],
+    stars: [0, 1],
+    pieces: [
+      { kind: 'wood', holes: [[-1, 1.5], [0, 0.5], [1, -0.5]] },
+      { kind: 'wood', holes: [[1, 1.5], [0, 0.5], [-1, -0.5]] },
+    ],
+    asleep: [0],
+    window: [0, -1.5, 1],
+    animal: 'turtle',
+    plan: [{ from: 1, to: 2 }, { from: 0, to: 1 }, { from: 2, to: 0 }],
+  },
+  // The sailing boat on the sand: the mast only reaches her when the sea comes back.
+  {
+    id: 16, place: 'reef', role: 'twist', dots: 2,
+    holes: [[0, 0.5], [-2, -1.5], [0, -1.5], [1, -1.5], [-1, 2.5]],
+    stars: [0, 1, 2, 3],
+    pieces: [
+      { kind: 'wood', holes: [[-2, -1.5], [-1, -0.5], [0, 0.5]] },
+      { kind: 'wood', holes: [[0, -1.5], [0, -0.5], [0, 0.5], [0, 1.5]] },
+      { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    asleep: [3],
+    window: [1.5, 0, 1],
+    animal: 'puffer',
+    plan: [{ from: 0, to: 4 }, { from: 1, to: 0 }, { moon: true }, { from: 2, to: 1 }, { from: 3, to: 2 }],
+  },
+  // The tent: when the sea goes out, one side of the roof swings down on to her.
+  {
+    id: 17, place: 'reef', role: 'mix', dots: 2,
+    holes: [[-2, -0.5], [2, -0.5], [0, 1.5], [0, -0.5], [2, -1.5]],
+    stars: [0, 1, 2, 3],
+    pieces: [
+      { kind: 'wood', holes: [[-2, -0.5], [-1, 0.5], [0, 1.5]] },
+      { kind: 'wood', holes: [[0, 1.5], [1, 0.5], [2, -0.5]] },
+      { kind: 'iron', holes: [[-2, -0.5], [-1, -0.5], [0, -0.5], [1, -0.5]] },
+    ],
+    moon: true,
+    asleep: [0],
+    window: [0, -2, 1],
+    animal: 'octopus',
+    plan: [{ from: 1, to: 4 }, { from: 3, to: 1 }, { moon: true }, { from: 0, to: 3 }, { from: 2, to: 0 }],
+  },
+  // The fence: three posts in a row, and the first one tips over to her.
+  {
+    id: 18, place: 'reef', role: 'breather', dots: 1,
+    holes: [[-1, 0.5], [-1, -1.5], [0, -0.5], [1, -0.5], [1, 0.5], [-2, -1.5]],
+    stars: [0, 1, 2, 3, 4],
+    pieces: [
+      { kind: 'wood', holes: [[-1, -1.5], [-1, -0.5], [-1, 0.5]] },
+      { kind: 'wood', holes: [[0, -1.5], [0, -0.5], [0, 0.5]] },
+      { kind: 'wood', holes: [[1, -1.5], [1, -0.5], [1, 0.5]] },
+    ],
+    asleep: [2],
+    window: [0, 2, 1],
+    animal: 'crab',
+    plan: [{ from: 1, to: 5 }, { from: 0, to: 1 }, { from: 2, to: 0 }, { from: 3, to: 2 }, { from: 4, to: 3 }],
+  },
+  // The arch: clear the left side on the sand, then the water lifts the roof up to her.
+  {
+    id: 19, place: 'reef', role: 'peak', dots: 3,
+    holes: [[-1, 0.5], [0, 1.5], [1, 0.5], [-1, -1.5], [1, -1.5], [1, 2.5]],
+    stars: [0, 1, 2, 3, 4],
+    pieces: [
+      { kind: 'wood', holes: [[-1, 0.5], [0, 1.5]] },
+      { kind: 'wood', holes: [[0, 1.5], [1, 0.5]] },
+      { kind: 'iron', holes: [[-1, 0.5], [-1, -0.5], [-1, -1.5]] },
+      { kind: 'iron', holes: [[1, 0.5], [1, -0.5], [1, -1.5]] },
+    ],
+    moon: true,
+    sea: 'ebb',
+    asleep: [2],
+    window: [-1.5, 2, 1],
+    animal: 'turtle',
+    plan: [{ from: 0, to: 5 }, { from: 3, to: 0 }, { moon: true }, { from: 1, to: 3 }, { from: 2, to: 1 }, { from: 4, to: 2 }],
+  },
+  // The boat: hull, sail and a sleeping sailor. It looks full and it all splashes.
+  {
+    id: 20, place: 'reef', role: 'feast', dots: 1,
+    holes: [[1, -1.5], [-1, -1.5], [-2, -0.5], [2, -0.5], [0, 1.5], [0, -0.5], [1, 0.5], [-1, 2.5]],
+    stars: [0, 1, 2, 3, 4, 5, 6],
+    pieces: [
+      { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
+      { kind: 'wood', holes: [[-2, -0.5], [-1, -1.5]] },
+      { kind: 'wood', holes: [[2, -0.5], [1, -1.5]] },
+      { kind: 'wood', holes: [[0, -0.5], [0, 0.5], [0, 1.5]] },
+      { kind: 'wood', holes: [[0, 1.5], [1, 0.5]] },
+    ],
+    asleep: [6],
+    window: [-1.5, 1, 1],
+    animal: 'puffer',
+    plan: [{ from: 0, to: 7 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 5, to: 3 }, { from: 4, to: 5 }, { from: 6, to: 4 }],
+  },
+];

@@ -101,7 +101,7 @@ The sizes in 10 are the ones to change first when a real small phone shows that 
 - Can you say in one sentence what is special? That sentence is the comment above the level. If a level nearby has the same one, take another board.
 - Can you see who is waiting in the porthole at the start?
 
-**Draw first, search second.** [`reference/level-variety/`](reference/level-variety/README.md) holds 200 drafts for these places. A program chose them, and they look like loose heaps. In Pip's Fireflies nearly every such draft was made again by hand and eye. What works: think of a shape and one sentence, then let the program search starfish and holes around it. The drafts say what a place can ask, not how it should look. The first level 9 of the sketch was too hard for its place and fits around level 100; it is the last example in [`reference/rules/levels.mjs`](reference/rules/levels.mjs).
+**Draw first, search second.** [`reference/level-variety/`](reference/level-variety/README.md) holds 200 drafts for these places. A program chose them, and they look like loose heaps. In Pip's Fireflies nearly every such draft was made again by hand and eye. What works: think of a shape and one sentence, then let the program search starfish and holes around it. The drafts say what a place can ask, not how it should look. The first level 9 of the sketch was too hard for its place and fits around level 100; it is the last example in [`reference/rules/levels.mjs`](reference/rules/levels.mjs). How part 2 was made this way, step by step: [progress/L1.md](progress/L1.md).
 
 ## 5. Going live
 
