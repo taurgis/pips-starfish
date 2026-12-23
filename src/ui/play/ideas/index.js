@@ -32,5 +32,9 @@
  * }} CoachIdea
  */
 
+import { sleeper } from './sleeper.js';
+
 /** In the order in which a child meets them. @type {CoachIdea[]} */
-export const IDEAS = [];
+export const IDEAS = [
+  sleeper,
+];

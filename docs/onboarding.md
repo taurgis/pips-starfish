@@ -119,6 +119,8 @@ First level of a part, two pieces, that idea alone, no other new thing. The boar
 | Float | It stands up straight, the red end on top | Rood wil omhoog, ijzer omlaag. · *Red wants up, iron wants down.* | Hij staat altijd rechtop! · *It always stands up!* |
 | Anemone | It is ebb and she is closed. The moon opens her | Zij gaat open bij vloed. · *She opens when the water comes.* | De anemoon doet mee. · *The anemone joins in.* |
 
+While the sleeper is fresh, Pip also says "Goeiemorgen, zeester!" · *Good morning, starfish!* after a move that wakes one. A tap on her has the common words of section 2, with a snore.
+
 **Stuck in another way.** With a bell or a lamp a level can be lost while everything still moves. Then the usual line does not explain it. "De bel heeft nog niet geluid. Eén stap terug!" · *The bell has not rung yet. One step back!* and "Oei, de lamp is weg. Eén stap terug!" · *Oh, the lamp is gone. One step back!* The bell or the lamp's place glows while Pip says it.
 
 ## 6. Tests that belong to it

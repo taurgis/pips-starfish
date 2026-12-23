@@ -179,7 +179,7 @@ export function createBoard(engine) {
     safely('teach', () => teach.turn(turn));
     if (!turning) return Promise.resolve();
     const line = turning.timeline;
-    props.turn(turn, { lands: turning.lands, calm, at: line.at, span: line.span, cue });
+    props.turn(turn, { lands: turning.lands, still: turning.still, knock: turning.knock, calm, at: line.at, span: line.span, cue });
     // What is due at once happens now, and the first picture is the one before the move.
     safely('turning', () => turning.update(0));
     compose();
@@ -226,7 +226,8 @@ export function createBoard(engine) {
       const pose = now.shown.pieces[what.piece];
       if (now.calm && pose) now.flash = middleOf(now.level, what.piece, pose);
     }
-    stir(0.7);
+    props.refuse(what);
+    stir(0.9);
   }
 
   /* ---------------------------------------------------------------- the end of a level */

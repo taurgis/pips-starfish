@@ -48,10 +48,26 @@ export function createProps(root, { safely }, all = BOARD_IDEAS) {
         });
       }
     },
+    /** What the ideas of a level can make before it is loaded, in small steps.
+     * @param {Level} next @param {import('../../contracts.js').QualityPreset} preset
+     * @param {(object: any) => (() => void)[]} compile
+     * @yields {() => unknown} */
+    *steps(next, preset, compile) {
+      for (const idea of all) {
+        /** @type {Iterable<() => unknown>} */
+        let steps = [];
+        safely(idea.name, () => { if (idea.uses(next)) steps = idea.steps?.(preset, compile) ?? []; });
+        yield* steps;
+      }
+    },
     /** Change the figures of the picture.
      * @param {Picture} picture @param {import('../../contracts.js').State} state */
     dress(picture, state) {
-      for (const { idea } of here) safely(idea.name, () => idea.dress?.(picture, state, level));
+      for (const { idea, prop } of here) safely(idea.name, () => idea.dress?.(picture, state, level, prop));
+    },
+    /** A tap that could not do anything. @param {{ star: number } | { piece: number }} what */
+    refuse(what) {
+      for (const { idea, prop } of here) safely(idea.name, () => prop?.refuse?.(what));
     },
     /** @param {Picture} picture @param {import('../../contracts.js').State} state @param {number} dt @param {boolean} calm */
     update(picture, state, dt, calm) {

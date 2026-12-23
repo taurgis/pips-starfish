@@ -149,6 +149,18 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 | `src/audio/ideas/<idea>.js` | Its sounds: an object with each sound by name, in the form written at the top of `audio/sounds/board.js` (recipe, loudness target, limits). `audio/ideas/index.js` lists it |
 | `tools/levels/ideas/<idea>.js` | How the finder puts it on a board, how the check plays without it and how a picture draws it: a `ToolIdea`, whose form is in `tools/levels/ideas/index.js`. A level with a field or a kind of piece that no file there claims is refused |
 
+### How an idea is made
+
+The sleeper (`sleeper.js` in each of these folders) shows all of it. In this order:
+
+1. **Rule.** The `RuleIdea` with its line in `core/ideas/index.js`. Its test is `tests/core/ideas/<idea>.test.js`: random boards with the idea on them, through `compare(level, name)` of `tests/core/ideas/sketch.mjs`, which walks every position with the rules of the game and with those of the level research.
+2. **Board.** The `BoardIdea`, and a figure in `render/figures/` when there is something to draw. The test is `tests/render/scene/ideas/<idea>.test.js`: the examples played upright and on its side on a board without a screen, a step back, calm motion, and `withinBudget(uses, isOwn, say)` of `budget.mjs` beside it, which puts the fullest draft with the idea on the board. Give its meshes a `name`, so that `isOwn` finds them.
+3. **Sound.** Recipes in `audio/ideas/<idea>.js`. A new name goes into `SoundName` of the contract first. The board plays one with `story.cue` in `turn`; `tools/sounds.html` plays it, `node tools/sound-levels.mjs` measures it.
+4. **Words.** The `CoachIdea` in `ui/play/ideas/`, in Dutch and English, with its test in `tests/ui/play/ideas/`. The level that brings the idea has `lesson: { idea: '<idea>' }`.
+5. **Level tools.** The `ToolIdea`, with `put` so that `find` can search with it.
+
+What an idea does not find in these seams belongs to the game (`app/`): say it in your report.
+
 ### The idea on the board
 
 A `BoardIdea` is an object in `render/scene/ideas/<idea>.js` and one line in `BOARD_IDEAS` of `ideas/index.js`, where the types are written out. Only `name` and `uses` are needed.
@@ -157,11 +169,14 @@ A `BoardIdea` is an object in `render/scene/ideas/<idea>.js` and one line in `BO
 | --- | --- |
 | `name`, `uses(level)` | Whether the level has the idea. The rest is called only then |
 | `looks` | A kind of piece drawn in a way of its own, as `createPieces` takes it |
-| `props(level, preset)` | Things of its own, made with the level: `{ object, update?(picture, state, dt, calm), dispose() }`. `object` is added to the board and put under the water with it. `update` answers true while it needs every frame |
-| `dress(picture, state, level)` | Changes the figures of the picture, on every frame, after what moves. `picture.bubbles[i]` moves the bubble of a piece, and the finger finds it there |
-| `turn(turn, story, level)` | Its own moments when a turn plays. `story.lands` is when the starfish has landed or the bubble has popped; `at(s, run)` and `span(from, long, k => …)` are those of `timeline.js`; `cue` is heard when it is called |
+| `steps(preset, compile)` | What can be made before a level needs it, a small step at a time: shapes, and `yield* compile(object)` for the shader programs. The board runs it while it prepares a level or gets the next one ready |
+| `props(level, preset)` | Things of its own, made with the level: `{ object, update?(picture, state, dt, calm), refuse?(what), dispose() }`. `object` is added to the board and put under the water with it (a material of its own stays dry, as a sign does). `update` runs once a frame and answers true while it needs every frame. `refuse` is a tap that could not do anything: `{ star: hole }` or `{ piece }` that lies in the way |
+| `dress(picture, state, level, prop)` | Changes the figures of the picture, on every frame, after what moves. `prop` is what `props` gave, so that it can keep time there. `picture.bubbles[i]` moves the bubble of a piece, and the finger finds it there |
+| `turn(turn, story, level)` | Its own moments when a turn plays. `story.lands` is when the starfish has landed or the bubble has popped, `story.knock(piece)` when that swinging piece comes to rest against something (or null), `story.still` when the last swing is over; `at(s, run)` and `span(from, long, k => …)` are those of `timeline.js`; `cue` is heard when it is called |
 
-A movement that runs through `story` ends with the turn, also when a finger does not wait for it, so what it leaves behind has to come from `dress`, out of the state.
+A movement that runs through `story` ends with the turn, also when a finger does not wait for it, so what it leaves behind has to come from `dress` or `update`, out of the state. A moment can also be read off the picture: while a turn plays, the picture shows what has happened so far. The sleeper wakes when her starfish in the picture does.
+
+Nothing tells a thing on the board that the level is lost. It can ask its own rule (`lost(level, state)`) in `update`, which is how a bell or a lamp can glow while Pip says it.
 
 The hooks were laid beside the tested sketch rules of all nine ideas. This is how each fits:
 

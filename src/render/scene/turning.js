@@ -142,6 +142,13 @@ export function createTurning({ level, turn, calm, top, from, cue, depart, bump,
     /** Seconds it takes in all. */
     get long() { return line.long; },
     get lands() { return lands; },
+    /** When this swinging piece comes to rest against something, or null. @param {number} piece */
+    knock(piece) {
+      const swing = swings.find((one) => one.piece === piece);
+      return swing && swing.curve.knock !== null ? swing.start + swing.curve.knock : null;
+    },
+    /** When the last swing is over. */
+    get still() { return Math.max(lands, ...swings.map((swing) => swing.start + swing.curve.long)); },
     /** For what an idea adds to a turn. */
     timeline: line,
     /** @param {number} dt */

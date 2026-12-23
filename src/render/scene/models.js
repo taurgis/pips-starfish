@@ -115,11 +115,11 @@ export function createModels(engine, root, guard) {
     },
     /** @param {Level} next @param {Place} where_ */
     prepare: (next, where_) => prepareSteps(
-      { host, scenery, cast, friend, compile, extras: () => [sea.object, effects.object] }, next, where_, preset,
+      { host, scenery, cast, friend, props, compile, extras: () => [sea.object, effects.object] }, next, where_, preset,
     ),
     /** @param {Place} where_ @param {Level} [next] */
     // At the quality of the engine: that is the one the next level is loaded in.
-    ahead: (where_, next) => aheadSteps({ scenery, cast, friend, made: preset }, where_, next, engine.preset),
+    ahead: (where_, next) => aheadSteps({ scenery, cast, friend, props, compile, made: preset }, where_, next, engine.preset),
     /**
      * Wood that is under water gives off a small bubble now and then.
      * @param {number} dt @param {State} state
