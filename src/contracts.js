@@ -380,13 +380,13 @@
 /** @typedef {{ canSpeak(): boolean, silenced(): boolean, hasVoice(): boolean, onVoices(listener: () => void): void,
  *              speak(text: string): void, stop(): void }} Reader */
 
-/** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'pop'|'bell'|'crab'|'anemone'|'no'|'stuck'
+/** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'snore'|'pop'|'bell'|'crab'|'anemone'|'no'|'stuck'
  *            |'solved'|'pool'|'treasure'|'undo'|'button'|`animal-${AnimalSound}`} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. `keep`: play it when a sleeping context wakes, within a
  * second. `then`: what Pip says after the effect. Pip never talks over 'ebb', 'flood', 'solved',
- * 'pool' and 'treasure'. `kind` for 'swing', 'knock', 'up' and 'down': wood sounds like wood.
+ * 'pool' and 'treasure'. `kind` for 'swing', 'knock', 'up' and 'down': wood sounds like wood. 'snore': a tap on a sleeper.
  */
 /** @typedef {{
  *   unlock(): void, setMuted(muted: boolean): void,
