@@ -5,6 +5,7 @@
  */
 
 import { Group } from 'three';
+import { createLand } from '../land/index.js';
 import { createBackdrop } from './backdrop.js';
 import { createBubbles } from './bubbles.js';
 import { createSurface } from './surface.js';
@@ -19,10 +20,14 @@ export { soak, TIDE, wet } from './water.js';
 export function createSea(preset) {
   const object = new Group();
   object.name = 'sea';
-  const backdrop = createBackdrop();
+  // Battery saver has no painted bottom: its backdrop draws a flat one.
+  const flat = preset === 'saver';
+  const backdrop = createBackdrop({ bottom: flat });
+  const land = flat ? null : createLand(backdrop);
   const surface = createSurface(preset);
   const bubbles = createBubbles(preset);
   object.add(backdrop.mesh, surface.mesh);
+  if (land) object.add(land.mesh);
   if (bubbles) object.add(bubbles);
   water.uSeaY.value = TIDE.flood;
 
@@ -30,9 +35,11 @@ export function createSea(preset) {
     object,
     look(place) {
       backdrop.look(place.sea);
+      land?.look(place);
       surface.look(place.sea);
       water.uSeaTint.value.setHex(place.sea.shallow).lerp(water.uSeaTint.value.clone().setHex(place.sea.deep), 0.35);
     },
+    ahead: (place) => land?.steps(place.name) ?? [],
     set(y) {
       water.uSeaY.value = y;
     },
@@ -42,6 +49,7 @@ export function createSea(preset) {
       if (!calm) passTime(dt);
     },
     dispose() {
+      land?.dispose();
       object.traverse((node) => {
         const mesh = /** @type {any} */ (node);
         mesh.geometry?.dispose();
