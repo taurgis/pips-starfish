@@ -89,6 +89,7 @@ const lids = (d) => sides.flatMap((s) => {
  * @returns {Record<'inked'|'plain', [string, import('three').BufferGeometry[]][]>}
  */
 export function headParts(d) {
+  /** @type {[string, import('three').BufferGeometry[]][]} */
   const inked = [['head', [
     blob({ c: BALL.c, r: BALL.r, seg: d.big, shape: rounded }, { ...fur, gradient: 0.55, masks: [{ color: CREAM, w: face }] }),
     ...sides.map((s) => tuft(d, s)),
@@ -115,6 +116,7 @@ export function headParts(d) {
     blob({ c: [0, 0.516, 0.232], r: [0.03, 0.024, 0.048], seg: d.small }, '#6d2a2b'),
     blob({ c: [0, 0.502, 0.245], r: [0.02, 0.01, 0.034], seg: d.tiny }, '#ff8f86'),
   ];
+  /** @type {[string, import('three').BufferGeometry[]][]} */
   const plain = [['head', [...eyes, ...blush, nose]], ['gaze', pupils], ['lids', lids(d)], ['mouth', mouth]];
   return { inked, plain };
 }

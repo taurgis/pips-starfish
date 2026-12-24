@@ -21,7 +21,7 @@ const add = (/** @type {readonly number[]} */ a, /** @type {readonly number[]} *
  * `pole` points. A leg that is asked too far is drawn out straight.
  * @param {V} root @param {V} end @param {number} a @param {number} b @param {V} pole @returns {V}
  */
-export function bend(root, end, a, b, pole) {
+function bend(root, end, a, b, pole) {
   let [dx, dy, dz] = [end[0] - root[0], end[1] - root[1], end[2] - root[2]];
   const long = sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
   const d = min(a + b - 1e-4, max(Math.abs(a - b) + 1e-4, long));
