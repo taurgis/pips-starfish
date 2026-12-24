@@ -3,7 +3,7 @@
  * and the shader programs that draw them, so that no tap has to wait for them.
  */
 
-import { pipSteps } from '../pip/Pip.js';
+import { pipSteps } from '../pip/diver.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Place} Place */

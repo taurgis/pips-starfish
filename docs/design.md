@@ -157,7 +157,7 @@ Made, and not yet judged by the owner: moray eel, lobster, jellyfish and anglerf
 
 ## 8. Pip and rewards
 
-Pip guides and cheers, in a diving helmet as long as he is under water. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown. How he moves is made in a package of its own (PM), for all Pip games.
+Pip guides and cheers, in a diving helmet as long as he is under water. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown. He moves as a fox does, on four legs, and the same in every Pip game that has him. He sits with his tail round his feet; where he points, his whole body turns, nose out and one front paw up, as a dog that points; for joy he leaps off the sand laughing, eyes shut, front paws up, tail up behind him, and comes down on his front paws first; to wave he holds one paw out before him. Under the glass his paws stay below it. Under water he floats and falls slower. In calm motion he is simply there.
 
 - **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter.
 - **The tide pool.** When all ten levels of a part are solved, one of its animals comes to live in Pip's pool. A tap on the moon there makes it ebb, and they sit on the stones; at flood they swim around, each in its own way. With twenty parts and fewer animals, a kind can come twice: the second one is small.

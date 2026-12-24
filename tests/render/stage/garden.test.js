@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Box3, Vector3 } from 'three';
 import { createAnimal, KINDS } from '../../../src/render/animals/index.js';
-import { createPip } from '../../../src/render/pip/Pip.js';
+import { createPip } from '../../../src/render/pip/diver.js';
 import { TIDE, water } from '../../../src/render/sea/water.js';
 import { settleThing } from '../../../src/render/stage/garden.js';
 import { KEEP, SLOTS } from '../../../src/render/stage/layout.js';

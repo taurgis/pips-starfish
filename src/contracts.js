@@ -214,7 +214,7 @@
 
 /** Pip as a figure (`render/pip/Pip.js`): `createPip({ preset })`. Package PM owns how he moves.
  *  `look`: he turns his head to this point of the world, and `point` points there; null lets him look
- *  round by himself. `wet`: how far he is under water, 0 to 1. Then he wears his helmet and floats a
+ *  round by himself. `wet`: how far he is under water, 0 to 1. Then he wears his diving bubble and floats a
  *  little. `hop`: one hop on top of any mood. `say`: his mouth moves for so many seconds. `busy`: he
  *  needs every frame now; waiting does not. */
 /** @typedef {{ group: any, setPose(mood: PipMood|null): void, perk(): void, setCalm(calm: boolean): void,

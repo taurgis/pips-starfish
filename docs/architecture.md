@@ -43,7 +43,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
-| `render/pip/Pip.js` | `createPip({ preset })` → `PipFigure`, `pipSteps(preset)` to make his shape ahead, a part a frame |
+| `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble. `pipSteps(preset)` makes his shape ahead, a part a frame. The fox itself is `Pip.js`, `fox/`, `motion.js` and `gestures.js`, the same in every Pip game that has him: `fox/poses.js` says where his joints are (sitting, pointing, cheering), `fox/moves.js` goes from one to the next and lays his mood over it. His skin is numbers in `fox/data.js`, made from soft shapes by `npm run pip` (`tools/pip-fox/`) |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons, and `resize(room)` says which part is Pip's |
 | `render/stage/traffic.js`, `render/stage/fish.js` | What swims past on the start screen: `createTraffic(scene)`, with who comes and how in `SWIMMERS`; the small fish and the school. One passes at a time, is made a step every third update in the quiet before it and drawn once off the canvas. A new swimmer is a `pass` pose and one line in `SWIMMERS` |
@@ -266,7 +266,7 @@ Half of the triangles on Balanced, a fifth on Battery saver. The sea is the exce
 On Balanced and Battery saver what stands still (land, sand, things and weeds) is drawn once, copied to a texture and laid behind Pip in every later picture (`render/stage/print.js`); only Pip, the guests, their shades and what swims past are drawn again. So the weeds stand still there, what moves is always in front of the place, and a picture costs about what the bare screen with its rock did (drawn in software at 1024x768: 50 ms against 51, and 60 without the copy). On High nothing is copied: the weeds sway and the light moves over the sand. The copy is made again after a change of place, canvas or quality and after a lost canvas, and freed with the place.
 
 - **Few layers that you can see through.** An old iPad is limited by pixels, not by triangles. The sketch laid two see-through sheets as large as the screen over everything. Here the **water colours what lies below its line in the shared material**, with the height of the sea as one number for all of them. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
-- **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) with a helmet of which only the far side of the glass is drawn, so a raised paw is seen in front of it. With shadow, ink line and helmet: 5 calls and about 13,500 triangles on High, 5 and 9,800 on Balanced, 3 and 1,500 on Battery saver. Making him takes about 0.3 s on a processor six times slower, so a screen runs `pipSteps` first.
+- **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) in a bubble of which only the far side of the glass is drawn. His head stays inside it and his paws stay outside, in every pose. With shadow, ink line and bubble: 5 calls and about 16,200 triangles on High, 5 and 9,600 on Balanced, 3 and 1,800 on Battery saver. His shadow is drawn up to where his ink line stops: eyes and mouth cast none that could be seen. A screen runs `pipSteps` before it makes him.
 - **One animal moves at a time**, and only the places of its parts change. No new geometry while it moves.
 - **Pieces are made once for a level.** Swinging changes a few numbers.
 
@@ -292,7 +292,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 | `src/audio/` | The engine as it is; other tunes, themes and effects |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas |
 | `src/render/scene/{timeline,effects,fit,scenery,host}.js`, `src/render/figures/` (`createParts`), `src/render/places/{kit,shapes,anchors}.js` | The method |
-| `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place |
+| `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place. Since then he is the fox on four legs of Pip's Burrow, taken by way of Pip's Penguins |
 | `tools/levels*`, `tools/{gallery,places,sounds}.html`, `tools/sound-levels.mjs`, `tools/brand/`, `tests/e2e/` | The method |
 | `src/core/`, `src/levels/`, `src/render/lines/`, `src/input/` | Not. `src/core/feats.js` shows the form of the clever moments |
 
