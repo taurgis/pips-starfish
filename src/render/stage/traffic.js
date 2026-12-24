@@ -22,7 +22,7 @@ import { TILT } from './layout.js';
  * Who passes by. `size`: the longest side, in Pip's units. `speed`: units a
  * second. `beat`, `push`, `kick`: its speed swells with its stroke, which pushes
  * during the first `push` of every `beat` seconds, the more the higher `kick`.
- * `near`: small enough to pass in front of the rock. `react`: what Pip may do.
+ * `near`: small enough to pass in front, under Pip's feet. `react`: what Pip may do.
  * `only`, `not`: the places it is seen in, or is not.
  */
 export const SWIMMERS = Object.freeze({
@@ -196,9 +196,10 @@ export function createTraffic(scene, { random = Math.random } = {}) {
     const half = { x: (entry.size.x * scale) / 2, y: (entry.size.y * scale) / 2 };
     // Where Pip's feet are on the screen.
     const feet = -view.look * cos;
-    const low = feet + 0.3 + half.y;
+    // Far off stays above the far edge of the sand, which would hide it.
+    const low = feet + (depth === 'far' ? 0.75 : 0.3) + half.y;
     const high = Math.max(low, view.high - 0.15 - half.y - (swimmer.climb ?? 0));
-    // In front of the rock it passes under his feet, so never over his face.
+    // In front it passes under his feet, so never over his face.
     const v = depth === 'near' ? feet - between(0.5, 0.75) : between(low, high);
     entry.mesh.material = tinted(depth);
     entry.ink.visible = DEPTHS[depth].ink && preset !== 'saver';

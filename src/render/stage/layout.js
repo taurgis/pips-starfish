@@ -8,8 +8,12 @@
 export const TILT = 0.3;
 /** Room around Pip, and how much of it lies under his feet. */
 export const SCENE = Object.freeze({ width: 3.95, height: 2.95, under: 0.75 });
-/** Half the width and depth of the rock under him, and where its middle lies. */
-export const ROCK = Object.freeze({ x: 1.92, z: 1.15, middle: 0.3, high: 0.6 });
+/**
+ * The floor that belongs to Pip and the animals beside him: no tall thing of the
+ * place stands in it or in front of it, and nothing at all within it. `x` to both
+ * sides, `back` and `front` as z.
+ */
+export const KEEP = Object.freeze({ x: 1.92, back: -0.78, front: 1.55 });
 
 /**
  * Where up to three animals stand, in the order they are given: the middle of

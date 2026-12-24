@@ -58,6 +58,8 @@ export function createHome(root, callbacks, { pool = createPoolScreen } = {}) {
     // Without a screen for the pool there is only the start screen to show.
     if (name === 'pool' && !pool) name = 'start';
     clear();
+    // A start screen that is only drawn again keeps what it has.
+    if (name !== 'start') stage.leave();
     if (name === 'start') leave();
     else if (!leaveLayer) {
       leaveLayer = callbacks.onLayer(name, () => {
@@ -96,6 +98,7 @@ export function createHome(root, callbacks, { pool = createPoolScreen } = {}) {
     close() {
       leave();
       clear();
+      stage.leave();
     },
   };
 }

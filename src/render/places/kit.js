@@ -18,6 +18,8 @@
  *                 `extra` things are left out on Battery saver
  *   plants        [[x, z, height, colour]]: weeds, which sway under water and
  *                 lie low at ebb
+ *   litter        [(d, rnd) => shapes]: small flat things, strewn over the sand
+ *                 of the start screen
  *   front         { rim, hole, frame, rivet, glass }: colours of the holes and
  *                 the porthole
  *
@@ -25,13 +27,15 @@
  */
 
 import {
-  BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshStandardMaterial,
+  BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { blob, DETAIL, merge, ring } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
 import { wet } from '../sea/index.js';
 import { DEPTH, FLOOR, WALL } from './anchors.js';
+import { dunesGeometry } from './dunes.js';
+import { noise } from './noise.js';
 import { blade, face, patch, random } from './shapes.js';
 
 const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
@@ -40,6 +44,10 @@ const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, 
 export const sceneryMaterial = wet(soft());
 /** The sand, with light that moves over it under water. */
 export const sandMaterial = wet(soft(), { glints: true });
+
+/** The sand of the start screen: it fills the screen, so no lamp is worked out for it,
+ *  and the light on it is faint, or its painted dunes are lost. */
+export const plainSandMaterial = wet(new MeshBasicMaterial({ vertexColors: true, toneMapped: false }), { glints: 0.045 });
 
 /** Weeds: `bend.x` is how far a point stands above the sand, `bend.y` its own time. */
 export const plantMaterial = soft();
@@ -56,28 +64,11 @@ plantMaterial.onBeforeCompile = (shader) => {
 plantMaterial.customProgramCacheKey = () => 'pip-weed';
 wet(plantMaterial);
 
-const SHARED = new Set([sceneryMaterial, sandMaterial, plantMaterial, plainMaterial, tintedMaterial, actorInk, sceneInk]);
+const SHARED = new Set([sceneryMaterial, sandMaterial, plainSandMaterial, plantMaterial, plainMaterial, tintedMaterial, actorInk, sceneInk]);
 
 /** How far the sand reaches: to both sides, to the back and towards the camera. */
 const SAND = { side: 24, back: -9, front: 40 };
 const CELL = { high: 0.55, balanced: 0.7, saver: 1.2 };
-
-function hash(i, j) {
-  let h = Math.imul(i, 374761393) + Math.imul(j, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-
-/** Smooth noise from 0 to 1, one lump per unit. */
-function noise(x, z) {
-  const i = Math.floor(x);
-  const j = Math.floor(z);
-  const u = (x - i) * (x - i) * (3 - 2 * (x - i));
-  const v = (z - j) * (z - j) * (3 - 2 * (z - j));
-  const top = hash(i, j) * (1 - u) + hash(i + 1, j) * u;
-  const bottom = hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u;
-  return top * (1 - v) + bottom * v;
-}
 
 /** Grid lines: close together where the camera looks, wide apart beyond. */
 function lines(from, nearFrom, nearTo, to, cell) {
@@ -241,6 +232,57 @@ export function createPlace(recipe) {
         onSand(job.plants, plantMaterial, 'plants', { receive: false }),
       );
       return group;
+    },
+    yard() {
+      const mesh = onSand(dunesGeometry(recipe.sand), plainSandMaterial, 'sand', { receive: false });
+      mesh.position.y = 0;
+      mesh.frustumCulled = false;
+      return mesh;
+    },
+    garden(preset, { move, litter, settle, ink }) {
+      // Smaller than in a level, and behind the animals: the coarsest detail will do.
+      const d = DETAIL[preset === 'high' ? 'balanced' : 'saver'];
+      const things = [];
+      const weeds = [];
+      /** Put a thing where `settle` wants it, or leave it out. */
+      const place = (geometry, list) => {
+        geometry.computeBoundingBox();
+        const to = settle(geometry.boundingBox);
+        if (!to) {
+          geometry.dispose();
+          return;
+        }
+        const { min, max } = geometry.boundingBox;
+        const [x, z] = [(min.x + max.x) / 2, (min.z + max.z) / 2];
+        geometry.translate(-x, 0, -z).scale(to.k, to.k, to.k).translate(x + to.dx, 0, z + to.dz);
+        const { bend } = geometry.attributes;
+        if (bend) for (let i = 0; i < bend.count; i++) bend.setX(i, bend.getX(i) * to.k);
+        list.push(geometry);
+      };
+      /** @type {(spot: any[]) => any} the spot, where the start screen has it */
+      const moved = ([x, z, ...rest]) => [...move(x, z), ...rest];
+      const small = recipe.litter ?? [];
+      const steps = [
+        ...recipe.props.flatMap((prop, n) => prop.at.map((spot, i) => () => {
+          place(standing(prop, d, moved(spot), n * 31 + i + 1), things);
+        })),
+        ...recipe.plants.map((plant, n) => () => { place(join(tuft(d, moved(plant), n)), weeds); }),
+        // A few small things a step: each is little work.
+        ...Array.from({ length: Math.ceil(litter.length / 4) }, (_, n) => () => {
+          if (small.length) litter.slice(n * 4, n * 4 + 4).forEach(([x, z, size, turn], i) => place(standing({ make: small[(n * 4 + i) % small.length] }, d, [x, z, size, turn], n * 17 + i + 3), things));
+        }),
+      ];
+      return {
+        steps,
+        build() {
+          const group = new Group();
+          group.name = 'garden';
+          if (things.length) group.add(onSand(join(things), sceneryMaterial, 'solid', { ink, receive: false }));
+          if (weeds.length) group.add(onSand(join(weeds), plantMaterial, 'plants', { receive: false }));
+          for (const mesh of group.children) mesh.position.y = 0;
+          return group;
+        },
+      };
     },
     front(level, preset) {
       return onSand(frontGeometry(recipe.front, level, DETAIL[preset]), sceneryMaterial, 'front', { ink: true });

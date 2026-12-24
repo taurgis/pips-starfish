@@ -28,6 +28,14 @@ export const water = {
   uSeaTime: { value: 0 },
 };
 
+/** A day of waves, after which the clock starts again without being seen. */
+const LOOP = 20000 * Math.PI;
+
+/** The waves, the light on the sand and the weeds move on by `dt` seconds. */
+export function passTime(dt) {
+  water.uSeaTime.value = (water.uSeaTime.value + dt) % LOOP;
+}
+
 /** The small waves of the waterline, the same for materials, surface and sky. */
 export const WAVE_GLSL = /* glsl */`
 float seaWave( const in float x, const in float t ) {
@@ -60,25 +68,26 @@ const fragmentGlsl = /* glsl */`
 		#ifdef SEA_GLINTS
 			vec2 g = vSeaAt.xz * vec2( 2.3, 1.7 );
 			float glint = sin( g.x + sin( g.y + uSeaTime * 0.7 ) ) * sin( g.y * 1.3 - uSeaTime * 0.6 + sin( g.x * 0.7 ) );
-			gl_FragColor.rgb += vec3( 0.09 ) * under * smoothstep( 0.45, 0.95, glint );
+			gl_FragColor.rgb += vec3( SEA_GLINTS ) * under * smoothstep( 0.45, 0.95, glint );
 		#endif
 	}
 `;
 
 /**
  * Colour what lies below the waterline, on top of what the material did before.
- * `glints`: moving light, for the sand.
+ * `glints`: moving light, for the sand; a number says how strong.
  *
  * @template {import('three').Material} M
  * @param {M} material
- * @param {{ glints?: boolean }} [options]
+ * @param {{ glints?: boolean | number }} [options]
  * @returns {M} the same material
  */
 export function wet(material, { glints = false } = {}) {
   if (material.userData.wet) return material;
   const before = material.onBeforeCompile;
   // Asked before `onBeforeCompile` changes: the default key is its source.
-  const key = `${material.customProgramCacheKey()}|sea${glints ? '+glints' : ''}`;
+  const shine = Number(glints === true ? 0.09 : glints);
+  const key = `${material.customProgramCacheKey()}|sea${shine ? `+glints${shine}` : ''}`;
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
     Object.assign(shader.uniforms, water);
@@ -87,8 +96,8 @@ export function wet(material, { glints = false } = {}) {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${vertexGlsl}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-#define SEA_TINT ${glints ? '0.2' : '0.1'}
-${glints ? '#define SEA_GLINTS' : ''}
+#define SEA_TINT ${shine ? '0.2' : '0.1'}
+${shine ? `#define SEA_GLINTS ${shine.toFixed(3)}` : ''}
 uniform float uSeaY;
 uniform vec3 uSeaTint;
 uniform float uSeaTime;

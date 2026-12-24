@@ -100,6 +100,8 @@ export function createStageHost(createView, onSettled) {
       frame = window.requestAnimationFrame(tick);
       return canvas;
     },
+    /** The start screen is left: what its place made is freed. */
+    leave: () => view?.leave?.(),
     /** A screen without pictures is up: nothing will come in here. */
     none: settle,
     /** The animal or treasure under a finger. @param {number} x @param {number} y in the viewport */

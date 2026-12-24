@@ -77,16 +77,15 @@ test('a finger finds the animal it is on, and no animal where Pip sits', () => {
   }
 });
 
-test('Pip is made after the screen is up, one mesh a step, and then the animals show together', () => {
+test('Pip is made after the screen is up, one mesh a step; he shows with the land, then the place, then the animals together', () => {
   const content = createStageScene();
   content.resize(343, 260);
   content.showPip('wreck', ['octopus', 'crab']);
   assert.equal(content.settled, false);
   assert.equal(content.lively, true);
-  const floor = drawn(content.scene).length;
-  assert.equal(floor, 3, 'only the rock and its sand');
+  assert.deepEqual(drawn(content.scene).map((mesh) => mesh.name), ['shades'], 'nothing half made: the water of the style sheet until Pip is there');
 
-  let before = floor;
+  let before = 1;
   const arrivals = [];
   let seen = shown(content.scene).length;
   settle(content, (n) => {
@@ -94,14 +93,16 @@ test('Pip is made after the screen is up, one mesh a step, and then the animals 
     // A step sends at most one new mesh to the graphics chip, on or off the canvas.
     const visible = shown(content.scene).length;
     assert.ok(all - before <= 1 || visible > seen, `step ${n} makes ${all - before} meshes at once`);
-    if (visible !== seen) arrivals.push([n, visible - seen]);
+    if (visible !== seen) arrivals.push([n, visible - seen, shown(content.scene).map((mesh) => mesh.name)]);
     before = all;
     seen = visible;
   });
-  // Pip with his shade, and then both animals with theirs at once.
-  assert.equal(arrivals.length, 2, JSON.stringify(arrivals));
+  // Land, sand, Pip and his shade at once; then the things; then both animals with theirs.
+  assert.equal(arrivals.length, 3, JSON.stringify(arrivals));
   assert.ok(arrivals[0][0] > 3, 'the screen is up before the first figure is made');
-  assert.ok(arrivals[1][1] >= 6, JSON.stringify(arrivals));
+  assert.ok(arrivals[0][2].includes('seabed') && arrivals[0][2].includes('sand'), JSON.stringify(arrivals[0]));
+  assert.ok(arrivals[1][2].includes('solid') && arrivals[1][2].includes('plants'), JSON.stringify(arrivals[1]));
+  assert.ok(arrivals[2][1] >= 4, JSON.stringify(arrivals));
   for (let i = 0; i < 30; i++) content.update(DT);
   assert.equal(content.lively, false);
 });

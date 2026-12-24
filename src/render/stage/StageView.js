@@ -76,6 +76,7 @@ export function createStage(canvas) {
       return content.at(x - box.left, y - box.top);
     },
     dance: (key) => content.dance(key),
+    leave: () => pip.leave(),
     setQuality(choice) {
       const next = choice === 'auto' ? 'balanced' : choice;
       if (next === preset) return;

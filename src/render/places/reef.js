@@ -107,6 +107,7 @@ export default createPlace({
     { make: lifeRing, at: [[3.62, -0.25, 1, -0.3]], extra: true },
     { make: anchor, at: [[-5.0, 1.0, 1, 0.3]], extra: true },
   ],
+  litter: [(d, rnd) => [rock(d, 0.12, '#cfe3df', rnd)], (d) => [shell(d, '#ffb9a3')], (d, rnd) => [rock(d, 0.09, '#e9a79a', rnd)], (d) => [shell(d, '#fff1dc')]],
   plants: [
     [-3.4, 0.2, 3.3, '#2fa583'], [-3.85, 0.5, 2.2, '#3fb86a'], [3.45, 0.15, 2.9, '#3fb86a'], [3.95, 0.45, 1.9, '#2fa583'],
     [-4.9, 0.8, 2.5, '#3fb86a'], [4.7, 0.3, 3.4, '#2fa583'], [6.9, 0, 4, '#3fb86a'], [-7, -0.4, 3.8, '#2fa583'],
