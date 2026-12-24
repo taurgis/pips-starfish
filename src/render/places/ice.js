@@ -8,7 +8,7 @@ import { Color, CylinderGeometry } from 'three';
 import { blob, box, cyl, paint, slab, soft } from '../engine/geo.js';
 import { FLOOR, WALL } from './anchors.js';
 import { createPlace } from './kit.js';
-import { pole, stick, triangle } from './shapes.js';
+import { pole, rock, shell, stick, triangle } from './shapes.js';
 
 /** The top of the hull, as height above the sand. */
 const TOP = WALL.top - FLOOR;
@@ -193,6 +193,7 @@ export default createPlace({
     { make: crate, at: [[4.7, 0.9, 1, -0.35]], extra: true },
   ],
   // Only a little weed, short and pale: the forest of weed is another place.
+  litter: [(d, rnd) => [crystal({ at: [0, -0.02, 0], r: 0.13, top: 0.05, high: 0.14, sides: 5, turn: rnd() * 3 })], (d, rnd) => [rock(d, 0.12, '#dcebfa', rnd)], (d) => [shell(d, '#ffffff')], (d, rnd) => [rock(d, 0.09, '#b5cfe8', rnd)]],
   plants: [
     [-3.3, 0.1, 1.1, '#5aa39c'], [-3.8, 0.45, 0.7, '#7abab4'], [3.25, 0.05, 0.9, '#7abab4'],
     [5.3, 0.4, 1.3, '#5aa39c'], [-6.6, 0.3, 1.4, '#5aa39c'],

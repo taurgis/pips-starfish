@@ -213,7 +213,7 @@ src/app/                level-stage, game, touch, sag, place-ahead, guard, state
 src/core/               shape, rules, ideas/, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
-src/render/{engine,pip,figures,animals,sea,places,scene,stage}/
+src/render/{engine,pip,figures,animals,sea,land,places,scene,stage}/
 src/input/  src/audio/  src/platform/  src/i18n/
 src/ui/{base,play,home,settings,prompts}/
 tools/                  levels, brand, licences, the privacy page, lint rules, meters
@@ -258,6 +258,10 @@ The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 
 | Pip | 8 | 20,000 |
 
 Half of the triangles on Balanced, a fifth on Battery saver.
+
+**The start screen** (`render/stage/`): at most 16 draw calls and 50,000 triangles on Balanced with the three largest animals beside Pip, half of what a level may draw. It fills the screen, so its sand and its painted land (`render/land/`) are drawn without a lamp; the things of the place are made with the coarsest detail, those off the canvas not at all, with an ink line on High only, and not at all on Battery saver. The soft shades are one drawing. Land, sand and things are freed when the screen is left or the place changes. The sea over it is up only while it is drawn, because its height is one number that the board shares.
+
+On Balanced and Battery saver what stands still (land, sand, things and weeds) is drawn once, copied to a texture and laid behind Pip in every later picture (`render/stage/print.js`); only Pip, the guests, their shades and what swims past are drawn again. So the weeds stand still there, what moves is always in front of the place, and a picture costs about what the bare screen with its rock did (drawn in software at 1024x768: 50 ms against 51, and 60 without the copy). On High nothing is copied: the weeds sway and the light moves over the sand. The copy is made again after a change of place, canvas or quality and after a lost canvas, and freed with the place.
 
 - **Few layers that you can see through.** An old iPad is limited by pixels, not by triangles. The sketch laid two see-through sheets as large as the screen over everything. Here the **water colours what lies below its line in the shared material**, with the height of the sea as one number for all of them. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
 - **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) with a helmet of which only the far side of the glass is drawn, so a raised paw is seen in front of it. With shadow, ink line and helmet: 5 calls and about 13,500 triangles on High, 5 and 9,800 on Balanced, 3 and 1,500 on Battery saver. Making him takes about 0.3 s on a processor six times slower, so a screen runs `pipSteps` first.

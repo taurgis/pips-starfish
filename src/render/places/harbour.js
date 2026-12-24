@@ -8,7 +8,7 @@ import { CircleGeometry, Color } from 'three';
 import { blob, box, cyl, paint, ring, slab, soft } from '../engine/geo.js';
 import { FLOOR, WALL } from './anchors.js';
 import { createPlace } from './kit.js';
-import { pole, rock, stick, triangle } from './shapes.js';
+import { pole, rock, shell, stick, triangle } from './shapes.js';
 
 /** The top of the jetty, as height above the sand. */
 const TOP = WALL.top - FLOOR;
@@ -217,6 +217,7 @@ export default createPlace({
     { make: (d, rnd) => [rock(d, 0.12, '#c58a70', rnd)], at: [[-1.5, 1.6], [0.3, 1.2, 0.7], [1.9, 1.5, 0.8], [2.45, 2.6], [-2.9, 2.3, 1.2], [-0.7, 2.9]], extra: true },
     { make: (d) => [0, 1, 2].map((i) => ring({ c: [0, 0, 0], radius: 0.38 - i * 0.1, tube: 0.06, seg: [d.ring[0], d.ring[1] * 2] }, ROPE).rotateX(Math.PI / 2).translate(0, 0.06 + i * 0.05, 0)), at: [[-3.9, 2.1, 0.9]], extra: true },
   ],
+  litter: [(d, rnd) => [rock(d, 0.12, '#c58a70', rnd)], (d) => [shell(d, '#ffd8b0')], (d, rnd) => [rock(d, 0.09, '#9c6450', rnd)], (d) => [shell(d, '#ffc0a8')]],
   plants: [
     [-3.35, 0.0, 1.6, '#6f8a48'], [-3.95, 0.5, 1.0, '#8a9148'], [3.3, 0.35, 1.3, '#8a9148'], [4.6, 0.2, 2.0, '#6f8a48'],
     [-5.6, -0.5, 2.2, '#6f8a48'], [6.5, 0.4, 1.6, '#8a9148'],

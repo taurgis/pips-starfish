@@ -98,8 +98,6 @@ export function createStart({ callbacks, go, hasPool, stage: host, from }) {
   const node = el('main', { class: `home home--start home-at--${place}` }, [
     el('div', { class: 'home-water', 'aria-hidden': 'true' }),
     sea,
-    placeSign(place, 'home-floor home-floor--left'),
-    placeSign(place, 'home-floor home-floor--right'),
     el('div', { class: 'home-top' }, [globe, el('div', { class: 'home-tools' }, [sound, settings])]),
     // The name is a drawing; its words are there for a screen reader.
     el('h1', { class: 'home-title', dir: 'ltr' }, [el('span', { class: 'brand-words', text: t('home.name') }), wordmark()]),

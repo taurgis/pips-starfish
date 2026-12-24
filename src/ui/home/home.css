@@ -38,17 +38,17 @@
 .home-sign { flex: none; width: 44px; height: 44px; }
 .home-grows { flex: none; width: 48px; height: 48px; }
 
-/* The water of each place: near the surface, down below, and what lies on the floor. */
-.home-at--reef { --high: #3a9db8; --low: #17607f; --far: #c9a96a; --near: #f0d79a; }
-.home-at--wreck { --high: #7a6fb3; --low: #3d3470; --far: #8d7f9e; --near: #b9a5c9; }
-.home-at--kelp { --high: #3f9268; --low: #1c533f; --far: #7f9455; --near: #b9c27a; }
-.home-at--grotto { --high: #3c5a93; --low: #1c2752; --far: #8c7440; --near: #c9a95a; }
-.home-at--deep { --high: #1c3160; --low: #0b1430; --far: #2e3c63; --near: #4a5a80; }
-.home-at--ice { --high: #6fa9cc; --low: #3d7296; --far: #b9d6e8; --near: #eef7ff; }
-.home-at--harbour { --high: #d98a55; --low: #2f5f85; --far: #a8764a; --near: #e7b579; }
+/* The water of each place, near the surface and down below. The floor is painted in the canvas. */
+.home-at--reef { --high: #3a9db8; --low: #17607f; }
+.home-at--wreck { --high: #7a6fb3; --low: #3d3470; }
+.home-at--kelp { --high: #3f9268; --low: #1c533f; }
+.home-at--grotto { --high: #3c5a93; --low: #1c2752; }
+.home-at--deep { --high: #1c3160; --low: #0b1430; }
+.home-at--ice { --high: #6fa9cc; --low: #3d7296; }
+.home-at--harbour { --high: #d98a55; --low: #2f5f85; }
 
 .home--start { background: linear-gradient(var(--high), var(--low) 78%); overflow: hidden; }
-/* Light from above and a few bubbles, all drawn by the style sheet: nothing to load. */
+/* A few bubbles, drawn by the style sheet: nothing to load. */
 .home--start > .home-water {
   position: absolute;
   top: 0;
@@ -59,30 +59,14 @@
   background-image:
     radial-gradient(circle at 18px 42px, transparent 4px, rgba(255, 251, 241, 0.45) 5px, transparent 6.5px),
     radial-gradient(circle at 120px 130px, transparent 2.5px, rgba(255, 251, 241, 0.4) 3.5px, transparent 5px),
-    radial-gradient(circle at 60px 210px, transparent 6px, rgba(255, 251, 241, 0.3) 7px, transparent 8.5px),
-    linear-gradient(104deg, transparent 18%, rgba(255, 251, 241, 0.09) 24%, transparent 31%, transparent 56%, rgba(255, 251, 241, 0.07) 64%, transparent 72%);
-  background-size: 190px 290px, 230px 250px, 310px 370px, 100% 100%;
+    radial-gradient(circle at 60px 210px, transparent 6px, rgba(255, 251, 241, 0.3) 7px, transparent 8.5px);
+  background-size: 190px 290px, 230px 250px, 310px 370px;
 }
-/* Two banks of sand on the floor. */
-.home--start::before, .home--start::after {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  height: 24vmin;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.home--start::before { bottom: -11vmin; left: -40%; width: 110%; background: var(--far); }
-.home--start::after { bottom: -16vmin; right: -40%; width: 120%; background: var(--near); }
 .home--start > * { position: relative; }
 .home--start > .home-water { position: absolute; }
-/* Where Pip and the passers-by are drawn: the whole screen, above the floor and
-   under everything that can be tapped. It takes no tap itself. */
+/* Where Pip, his place and the passers-by are drawn: the whole screen, under
+   everything that can be tapped. It takes no tap itself. */
 .home--start > .home-open { position: absolute; top: 0; left: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
-/* What grows or lies on the floor of this place, in the two lower corners. */
-.home--start > .home-floor { position: absolute; z-index: 1; bottom: 1vmin; width: 19vmin; height: 19vmin; pointer-events: none; }
-.home-floor--left { left: 2vmin; }
-.home-floor--right { right: 2vmin; transform: scaleX(-1); }
 .home-top, .home-title, .home-actions, .home-stage { z-index: 1; }
 
 /* The language at the start of the top row, sound and settings at its end. */

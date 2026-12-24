@@ -62,8 +62,9 @@ async function take(browser, url, { screen, next, go }) {
   await page.goto(url);
   await page.waitForFunction(() => window.__pip);
   await go?.(page);
-  // The figures arrive, Pip settles and the card is up.
-  await page.waitForTimeout(6000);
+  // The figures arrive, Pip settles and the card is up. The start screen makes
+  // its place before the guests, which takes long without a graphics chip.
+  await page.waitForTimeout(go ? 6000 : 24_000);
   const picture = await page.screenshot({ type: 'jpeg', quality: 85 });
   await context.close();
   return picture;
