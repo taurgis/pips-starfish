@@ -172,8 +172,8 @@
 
 /** Places on the sand as `[x, z, size, turn]`. `move`: where a spot of the recipe goes on the start screen.
  *  `litter`: spots for small things over the front of the sand. `settle`: `dx`, `dz` shift a thing, `k`
- *  makes it smaller. */
-/** @typedef {{ move(x: number, z: number): [number, number], litter: number[][],
+ *  makes it smaller. `ink`: with a line around the things. */
+/** @typedef {{ move(x: number, z: number): [number, number], litter: number[][], ink: boolean,
  *              settle(box: { min: { x: number, y: number, z: number }, max: { x: number, y: number, z: number } }):
  *                { dx: number, dz: number, k: number } | null }} GardenPlan */
 
