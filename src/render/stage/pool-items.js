@@ -6,6 +6,7 @@
 
 import { Group, Vector3 } from 'three';
 import { animalSteps, createAnimal, soakAnimal } from '../animals/index.js';
+import { blendPoses } from '../animals/blend.js';
 import { ease } from '../animals/motion.js';
 
 /** These run about on their rock: the water does not take them off it. */
@@ -93,11 +94,6 @@ export function animalWork(item, detail) {
   ];
 }
 
-/** Where every bone is now, as plain numbers. */
-function snapshot(bones) {
-  return bones.map((bone) => ({ p: bone.position.clone(), q: bone.quaternion.clone(), s: bone.scale.clone() }));
-}
-
 /**
  * Pose it: sitting at 0, swimming at 1, in between a blend of the two.
  * @param {PoolAnimal} item @param {number} afloat 0 to 1 @param {number} t @param {boolean} calm
@@ -108,19 +104,7 @@ export function poseAnimal(item, afloat, t, calm) {
   const at = animal.long + t;
   if (afloat <= 0) animal.pose('sit', at, calm);
   else if (afloat >= 1) animal.pose('swim', at, calm);
-  else {
-    const mesh = /** @type {any} */ (animal.object.getObjectByName('animal'));
-    const { bones } = mesh.skeleton;
-    animal.pose('sit', at, calm);
-    const sat = snapshot(bones);
-    animal.pose('swim', at, calm);
-    const k = ease(afloat);
-    bones.forEach((bone, i) => {
-      bone.position.lerpVectors(sat[i].p, bone.position, k);
-      bone.quaternion.slerpQuaternions(sat[i].q, bone.quaternion.clone(), k);
-      bone.scale.lerpVectors(sat[i].s, bone.scale, k);
-    });
-  }
+  else blendPoses(animal, () => animal.pose('sit', at, calm), () => animal.pose('swim', at, calm), ease(afloat));
 }
 
 /**

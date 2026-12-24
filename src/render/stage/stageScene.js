@@ -23,32 +23,28 @@ import { installToonShading } from '../engine/materials.js';
 import { createPip, pipSteps } from '../pip/Pip.js';
 import { placeFor } from '../places/index.js';
 import { passTime, TIDE, water } from '../sea/water.js';
+import { arrive, ARRIVE_S } from './arrival.js';
 import { createGarden } from './garden.js';
 import { framing, slotAt, SLOTS, TILT } from './layout.js';
 import { createTraffic } from './traffic.js';
 
 installToonShading();
 
-/** How long a figure takes to come in. */
-const ARRIVE_S = 0.45;
 const JUMP_S = 1.3;
 const HOP_S = 0.8;
 /** Updates with nothing to do, so that the screen is up before the first figure is made. */
 const WAIT = 2;
 /** Far to the left of every screen: drawn, and not seen. */
 const AWAY = -1e4;
-const clamp = (x) => Math.min(1, Math.max(0, x));
-/** Past its size and back, for something that pops up. */
-const pop = (x) => {
-  const k = clamp(x) - 1;
-  return 1 + 2.7 * k * k * k + 1.7 * k * k;
-};
 
 /** @param {{ random?: () => number }} [options] a test passes its own dice */
 export function createStageScene(options) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   addLights(scene);
+  // The camera sees every layer (print.js), and the lights shine on all of them.
+  scene.traverse((node) => node.layers.enableAll());
+  camera.layers.enableAll();
 
   const traffic = createTraffic(scene, options);
   let frame = framing(300, 300);
@@ -174,9 +170,12 @@ export function createStageScene(options) {
     for (const figure of figures.values()) {
       const pip = figure.name === 'pip';
       const seen = garden.ready && figure.ready && (pip || (together && wanted.includes(figure.name)));
-      // Pip does not pop up: he is there when the land is.
-      if (seen && figure.since === null) figure.since = calm || pip ? ARRIVE_S : 0;
-      else if (!seen) figure.since = null;
+      // Pip is simply there when the land is. A guest comes in (arrival.js) the first
+      // time, and after that it is simply there too.
+      if (seen && figure.since === null) {
+        figure.since = calm || pip || figure.met ? ARRIVE_S : 0;
+        figure.met = true;
+      } else if (!seen) figure.since = null;
     }
   }
 
@@ -194,19 +193,20 @@ export function createStageScene(options) {
         holder.position.set(AWAY, 0, 0);
         continue;
       }
-      const grow = pop(since / ARRIVE_S);
       if (name === 'pip') {
         holder.position.set(0, 0, 0);
-        holder.scale.setScalar(grow);
         shadeAt(0, 0, 0.05, 1.3);
         continue;
       }
       const slot = SLOTS[wanted.indexOf(name)];
-      const fit = Math.min(slot.wide / figure.size.x, slot.tall / figure.size.y) * grow;
+      const fit = Math.min(slot.wide / figure.size.x, slot.tall / figure.size.y);
+      const way = since < ARRIVE_S ? arrive(figure.figure, name, slot, edges(), since / ARRIVE_S, figure.figure.long + time) : null;
       const hop = hopping.has(name) && !calm ? Math.abs(Math.sin(hopping.get(name) * 10)) * 0.18 : 0;
       holder.scale.setScalar(fit);
-      holder.position.set(slot.x - figure.foot.x * fit, slot.y + hop - figure.foot.y * fit, slot.z - figure.foot.z * fit);
-      shadeAt(1 + wanted.indexOf(name), slot.x, slot.z, 0.9);
+      const x = slot.x + (way?.x ?? 0);
+      holder.position.set(x - figure.foot.x * fit, slot.y + (way?.y ?? 0) + hop - figure.foot.y * fit, slot.z - figure.foot.z * fit);
+      // Its shade gathers on the sand as it comes down.
+      shadeAt(1 + wanted.indexOf(name), x, slot.z, 0.9 * (way?.down ?? 1));
     }
     dirty = true;
   }
@@ -255,6 +255,8 @@ export function createStageScene(options) {
     get settled() {
       return queue.length === 0 && !garden.busy && !arriving() && ['pip', ...wanted].every((name) => figures.get(name)?.since != null);
     },
+    /** Names what stands still behind them all, for print.js; null while it comes. */
+    get still() { return garden.still; },
     /** For tests: what swims past now. */
     get passing() { return traffic.passing; },
     /**

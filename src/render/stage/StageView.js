@@ -10,6 +10,7 @@ import { describeDevice } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
 import { createPoolScene } from './pool.js';
+import { createPrint } from './print.js';
 import { createStageScene } from './stageScene.js';
 
 /** @param {HTMLCanvasElement} canvas @returns {import('../../contracts.js').StageView} */
@@ -30,8 +31,10 @@ export function createStage(canvas) {
   /** Pip's part of a canvas that is the whole screen, or null when it is all his. */
   let room = null;
 
+  const print = createPrint(renderer);
+
   function draw() {
-    if (!lost) renderer.render(content.scene, content.camera);
+    if (!lost) print.draw(content);
   }
 
   /** Only after the canvas has its place: the size of another screen may still be on it. */
@@ -43,6 +46,7 @@ export function createStage(canvas) {
     // The open water has little in it, so it may have a quarter more pixels than a board.
     renderer.setPixelRatio(pixelRatioFor(preset, window.devicePixelRatio, room ? width * 0.8 : width, height, old));
     renderer.setSize(width, height, false);
+    print.reset();
     content.resize(width, height, room);
     content.update(0);
     draw();
@@ -54,6 +58,7 @@ export function createStage(canvas) {
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
+    print.reset();
     draw();
   });
 
@@ -65,6 +70,7 @@ export function createStage(canvas) {
       pip.showPip(place, animals);
     },
     showPool(shown) {
+      print.free();
       pool ??= createPoolScene();
       content = pool;
       pool.setCalm(calm);
@@ -76,7 +82,10 @@ export function createStage(canvas) {
       return content.at(x - box.left, y - box.top);
     },
     dance: (key) => content.dance(key),
-    leave: () => pip.leave(),
+    leave() {
+      print.free();
+      pip.leave();
+    },
     setQuality(choice) {
       const next = choice === 'auto' ? 'balanced' : choice;
       if (next === preset) return;
@@ -97,6 +106,7 @@ export function createStage(canvas) {
     dispose() {
       pip.dispose();
       pool?.dispose();
+      print.dispose();
       renderer.dispose();
     },
   };

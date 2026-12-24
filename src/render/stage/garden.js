@@ -14,6 +14,7 @@ import { YARD } from '../places/dunes.js';
 import { freeScenery, placeFor } from '../places/index.js';
 import { random } from '../places/shapes.js';
 import { KEEP } from './layout.js';
+import { LAYER } from './print.js';
 import { createSeabed } from './seabed.js';
 
 /** The things of a level stand around a wall; around Pip they are this much smaller. */
@@ -119,13 +120,24 @@ export function createGarden(scene, oneByOne) {
   let group = null;
   /** @type {[string, any, number, { side: number, from: number }]|null} what the land is painted for */
   let view = null;
+  /** Counts every change to what stands still. */
+  let changes = 0;
+  /** On High the weeds sway and the light moves over the sand: nothing is copied. */
+  let live = false;
 
-  const paintLand = () => seabed.show(...view);
+  /** @param {import('three').Object3D} node with all in it, on `layer` of print.js */
+  const onLayer = (node, layer) => node.traverse((each) => each.layers.set(layer));
+  function paintLand() {
+    seabed.show(...view);
+    onLayer(ground.holder, LAYER.painted);
+    changes++;
+  }
 
   function freeThings() {
     thingWork = [];
     if (group) freeScenery(group);
     group = null;
+    changes++;
     thingsKey = '';
     things.ready = false;
   }
@@ -153,8 +165,8 @@ export function createGarden(scene, oneByOne) {
       step(() => { groundWork.unshift(...seabed.steps(...view).map(step)); }),
       step(() => {
         // The canvas may have changed while it was painted.
-        paintLand();
         ground.holder.add(sand);
+        paintLand();
         oneByOne(ground, groundWork);
       }),
     ];
@@ -170,6 +182,7 @@ export function createGarden(scene, oneByOne) {
       step(() => {
         group = made.build();
         things.holder.add(group);
+        onLayer(group, LAYER.painted);
         grown = 0;
         oneByOne(things, thingWork);
       }),
@@ -197,6 +210,7 @@ export function createGarden(scene, oneByOne) {
      */
     set({ place, preset, edges, look, quiet }) {
       view = [place, edges, look, quiet];
+      live = preset === 'high';
       if (groundKey !== place) {
         free();
         groundKey = place;
@@ -218,6 +232,10 @@ export function createGarden(scene, oneByOne) {
     get ready() { return ground.ready; },
     get busy() { return groundWork.length + thingWork.length > 0; },
     get growing() { return things.ready && grown < GROW_S; },
+    /** Names what stands still now, for print.js, or null while it is being made or grows. */
+    get still() {
+      return !live && ground.ready && !this.busy && !this.growing ? `${groundKey} ${thingsKey} ${changes}` : null;
+    },
     step() {
       (groundWork.length ? groundWork : thingWork).shift()?.();
       write();
