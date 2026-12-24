@@ -5,7 +5,8 @@
  * a camera without perspective, as on the start screen).
  */
 
-import { Color, ShaderMaterial } from 'three';
+import { BufferGeometry, Color, Mesh, ShaderMaterial, Vector3 } from 'three';
+import { MOON_GLSL } from '../sea/moon.js';
 import { water, WAVE_GLSL } from '../sea/water.js';
 import { arch, branches, dome, post, ribbon, rise, soup, spike } from './paint.js';
 import { LANDS } from './recipes.js';
@@ -24,6 +25,7 @@ const fragmentShader = /* glsl */`
 	uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uAir; uniform vec3 uSky; uniform float uFlat;
 	varying vec3 vAt; varying vec2 vPlain; varying vec3 vColour; varying float vHaze;
 	${WAVE_GLSL}
+	${MOON_GLSL}
 	void main() {
 		// The same height on the plane of the board as the backdrop uses, so that the waterlines meet.
 		vec2 p = mix( cameraPosition.xy + ( vAt.xy - cameraPosition.xy ) * ( cameraPosition.z / ( cameraPosition.z - vAt.z ) ), vPlain, uFlat );
@@ -35,6 +37,9 @@ const fragmentShader = /* glsl */`
 		under = mix( under, mix( sea, uShallow, 0.16 ), vHaze );
 		vec3 air = mix( uAir, uSky, smoothstep( -2.4, 4.6, p.y ) );
 		vec3 dry = mix( vColour, air, vHaze * 0.85 );
+		vec4 moon = moonAt( p );
+		dry = mix( dry, moon.rgb, moon.a );
+		under = mix( under, moon.rgb, 0.3 * moon.a );
 		gl_FragColor = vec4( mix( dry, under, smoothstep( -0.02, 0.02, above ) ), 1.0 );
 		#include <colorspace_fragment>
 	}
@@ -86,10 +91,10 @@ export function landGeometry(name, options) {
   return build();
 }
 
-/** @param {{ flat?: boolean }} [options] */
-export function landMaterial({ flat = false } = {}) {
+/** @param {{ flat?: boolean, moon?: Record<string, { value: any }> }} [options]  `moon`: uniforms of the backdrop; without them there is none. */
+export function landMaterial({ flat = false, moon = { uMoon: { value: new Vector3() }, uMoonShows: { value: 0 } } } = {}) {
   const colour = () => ({ value: new Color() });
-  const uniforms = { uSeaY: water.uSeaY, uSeaTime: water.uSeaTime, uDeep: colour(), uShallow: colour(), uAir: colour(), uSky: colour(), uFlat: { value: flat ? 1 : 0 } };
+  const uniforms = { uSeaY: water.uSeaY, uSeaTime: water.uSeaTime, uDeep: colour(), uShallow: colour(), uAir: colour(), uSky: colour(), uFlat: { value: flat ? 1 : 0 }, ...moon };
   const material = new ShaderMaterial({ uniforms, vertexShader, fragmentShader, vertexColors: true, toneMapped: false });
   return {
     material,
@@ -99,6 +104,47 @@ export function landMaterial({ flat = false } = {}) {
       uniforms.uShallow.value.setHex(sea.shallow);
       uniforms.uAir.value.setHex(sea.air);
       uniforms.uSky.value.setHex(sea.sky ?? sea.air);
+    },
+  };
+}
+
+/**
+ * The far bottom behind a board, in the sea (render/sea), on High and Balanced.
+ * Each place is painted once, a rise a step when it is asked for ahead, and kept.
+ * @param {{ mesh: import('three').Mesh, moon: Record<string, { value: any }> }} backdrop
+ */
+export function createLand(backdrop) {
+  const { material, look } = landMaterial({ moon: backdrop.moon });
+  const mesh = new Mesh(new BufferGeometry(), material);
+  mesh.name = 'land';
+  // It comes before the backdrop, so it asks the same where the moon hangs.
+  mesh.onBeforeRender = backdrop.mesh.onBeforeRender;
+  // After the things of the board, so that only what they leave free is worked out, and before the backdrop.
+  mesh.renderOrder = 9;
+  mesh.frustumCulled = false;
+  /** @type {Map<string, import('three').BufferGeometry>} */
+  const painted = new Map();
+
+  /** What it takes to paint the land of this place; nothing when it is painted. */
+  function steps(name) {
+    if (painted.has(name)) return [];
+    const land = landSteps(name);
+    return [...land.steps, () => { if (!painted.has(name)) painted.set(name, land.build()); }];
+  }
+
+  return {
+    mesh,
+    steps,
+    /** @param {import('../../contracts.js').Place} place */
+    look(place) {
+      look(place.sea);
+      for (const run of steps(place.name)) run();
+      mesh.geometry = painted.get(place.name);
+    },
+    /** The one on the mesh is freed with the mesh, by the sea. */
+    dispose() {
+      for (const geometry of painted.values()) if (geometry !== mesh.geometry) geometry.dispose();
+      painted.clear();
     },
   };
 }
