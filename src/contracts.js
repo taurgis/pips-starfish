@@ -159,11 +159,23 @@
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
  * level to level. `front` gives what belongs to one level: the holes and the porthole in the wall.
  * `sea`: how its water looks (`sky`, `far`: upper sky and far land). `steps`: `build`, in pieces.
+ * For the start screen, where there is no wall: `yard` is the sand with soft dunes, and `garden` the
+ * things, weeds and litter of the place, one step at a time. `settle` gets the box of each thing and
+ * says where it goes, so that nothing stands inside Pip or an animal, or null to leave it out.
  */
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(level: Level, preset: QualityPreset): any,
  *              sea: { deep: number, shallow: number, air: number, tides: boolean, sky?: number, far?: number },
- *              steps?(preset: QualityPreset): Iterable<() => unknown> }} Place */
+ *              steps?(preset: QualityPreset): Iterable<() => unknown>,
+ *              yard?(preset: QualityPreset): any,
+ *              garden?(preset: QualityPreset, plan: GardenPlan): { steps: (() => unknown)[], build(): any } }} Place */
+
+/** Places on the sand as `[x, z, size, turn]`. `move`: where a spot of the recipe goes on the start screen.
+ *  `litter`: spots for small things over the front of the sand. `settle`: `dx`, `dz` shift a thing, `k`
+ *  makes it smaller. */
+/** @typedef {{ move(x: number, z: number): [number, number], litter: number[][],
+ *              settle(box: { min: { x: number, y: number, z: number }, max: { x: number, y: number, z: number } }):
+ *                { dx: number, dz: number, k: number } | null }} GardenPlan */
 
 /** The water of every place (`render/sea/index.js`): `createSea(preset)`. `set` puts the waterline at
  *  a height in world units. The board moves it; pieces, animals and Pip only ask `height`. */
@@ -259,11 +271,12 @@
  *  `dance`: that one does something of its own. `resize(room)`: with `room`, in CSS pixels of the canvas,
  *  the canvas is the whole start screen: Pip keeps to `room` and animals pass by in the open water.
  *  `update` makes what a screen needs, one small step at a time, before anything moves; `settled`
- *  says that everything has come in. `setQuality`: the quality chosen in the settings. */
+ *  says that everything has come in. `setQuality`: the quality chosen in the settings. `leave`: the
+ *  start screen is left, and what the place made for it is freed. */
 /** @typedef {{ showPip(place: PlaceName, animals?: AnimalName[]): void,
  *              showPool(pool: { animals: string[], treasures: string[], sea: 'flood'|'ebb', arriving?: string }): void,
  *              at(x: number, y: number): string | null, dance(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
- *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void,
+ *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void, leave?(): void,
  *              resize(room?: { x: number, y: number, width: number, height: number } | null): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
 
