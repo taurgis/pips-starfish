@@ -125,13 +125,15 @@ test('a cheer leaps twice, on land and under water, also when it is ended after 
   }
 });
 
-test('a wave shows a paw beside the bubble and passes by itself', () => {
+test('a wave holds a paw out before him, under the bubble, and passes by itself', () => {
   const pip = soaked();
-  const low = where(pip, 'pawL').y;
+  const low = where(pip, 'pawL');
   pip.setPose('wave');
   run(pip, 1);
-  assert.ok(where(pip, 'pawL').y > low + 0.3, `${where(pip, 'pawL').y - low}`);
-  assert.ok(Math.abs(where(pip, 'pawL').x) > 0.3);
+  const up = where(pip, 'pawL');
+  assert.ok(up.y > low.y + 0.3, `raised ${up.y - low.y}`);
+  assert.ok(up.z > low.z + 0.3, `forward ${up.z - low.z}`);
+  assert.ok(Math.abs(up.x) < 0.3, `aside ${up.x}`);
   run(pip, 2);
   assert.equal(pip.pose, 'idle');
 });
@@ -258,4 +260,23 @@ test('made in steps he is the same, and he takes what the steps made', () => {
     }
     assert.notEqual(part(createPip({ preset }), 'pip').geometry, made, 'used once');
   }
+});
+
+test('at the top of a leap for joy his paws are up and his eyes shut, and his front paws come down first', () => {
+  const pip = soaked();
+  const low = where(pip, 'pawL').y;
+  const shut = () => pip.bones.lids.scale.y > 0.8 && pip.bones.lids.scale.x > 0.8;
+  let highest = 0;
+  let laughed = false;
+  let lead = 0;
+  pip.setPose('cheer');
+  run(pip, 2, () => {
+    const front = where(pip, 'pawL').y;
+    highest = Math.max(highest, front - low);
+    laughed ||= shut() && front - low > 0.3;
+    lead = Math.max(lead, where(pip, 'toesL').y - front);
+  });
+  assert.ok(highest > 0.35, `paws up ${highest}`);
+  assert.ok(laughed, 'eyes shut while his paws are up');
+  assert.ok(lead > 0.05, `front paws under his hind paws by ${lead}`);
 });

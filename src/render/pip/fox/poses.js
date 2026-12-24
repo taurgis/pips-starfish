@@ -69,6 +69,10 @@ const TAIL_OUT = [[0, 0.018, -0.04], [0, 0.02, -0.088], [0, -0.002, -0.122], [0,
 const TAIL_LEVEL = [[0, 0.015, -0.045], [0, 0.028, -0.105], [0, 0.035, -0.17], [0, 0.04, -0.245], [0, 0.048, -0.32], [0, 0.062, -0.4]];
 /** High and happy, while he holds something down with his front paws. */
 const TAIL_UP = [[0, 0.02, -0.04], [0, 0.06, -0.085], [0, 0.118, -0.11], [0, 0.182, -0.11], [0, 0.245, -0.09], [0, 0.29, -0.048]];
+/** Thrown up behind him for joy. */
+const TAIL_JOY = [[0, -0.015, -0.052], [0.02, 0.0, -0.11], [0.06, 0.04, -0.15], [0.11, 0.1, -0.175], [0.15, 0.175, -0.18], [0.16, 0.25, -0.165]];
+/** The same, round to his right, where it shows when he is turned a little to his left. */
+const TAIL_JOY_ASIDE = [[0, -0.015, -0.052], [-0.05, 0.0, -0.105], [-0.125, 0.035, -0.125], [-0.2, 0.09, -0.12], [-0.255, 0.165, -0.1], [-0.27, 0.25, -0.075]];
 /** Sitting with both front paws up it comes round in front of his hind feet, or his underside
  *  would show there as a bare band. */
 export const TAIL_WRAP = Object.freeze([[0, -0.023, -0.052], [0.08, -0.046, -0.078], [0.16, -0.04, -0.01], [0.165, -0.044, 0.095], [0.05, -0.048, 0.182], [-0.095, -0.056, 0.175]]);
@@ -110,31 +114,44 @@ export function standing() {
 /** On his haunches, front legs straight, tail round to one side. @returns {Sheet} */
 export function sitting() {
   const s = standing();
-  spine(s, [[0.115, -0.14], [0.19, -0.088], [0.28, -0.029], [0.344, -0.003], [0.505, 0.033]]);
-  Object.assign(s, { shy: 0, shz: 0.038, hpy: 0, hpz: 0, knee: 0.9, free: 1, neck: 0.95, size: SIT, tr: 1 });
+  spine(s, [[0.085, -0.122], [0.17, -0.08], [0.27, -0.028], [0.34, -0.003], [0.505, 0.033]]);
+  Object.assign(s, { shy: 0, shz: 0.038, hpy: 0, hpz: 0, knee: 0.2, free: 1, neck: 0.95, size: SIT, tr: 1 });
   pair(s, 'f', 0.06, 0.024, 0.045);
-  pair(s, 'h', 0.105, 0.024, -0.007, -1.25);
+  pair(s, 'h', 0.09, 0.024, -0.02, -1.35);
   tail(s, TAIL_SIT);
   return s;
 }
 
-/** Up off the floor for joy, seen mostly from the front: as he sits, haunches at both sides and his
- *  tail round one of them, with both front paws up and apart. With something round about his head
- *  (`tucked` 1) he cannot get them up there: then they are before his chest, as a fox that begs.
+/** Up off the floor for joy, at the top of a hop: his back arched and his head thrown back, eyes shut
+ *  and mouth open with laughing, both front paws up and apart and his tail up behind him. With
+ *  something round about his head (`tucked` 1) he cannot get them up beside it: then he turns a little
+ *  and reaches forward and up with them, under it.
  *  @param {number} [tucked] 0 to 1 @returns {Sheet} */
 export function hopping(tucked = 0) {
   const s = sitting();
-  spine(s, [[0.125, -0.125], [0.2, -0.082], [0.29, -0.042], [0.354, -0.03], [0.515, -0.018]]);
-  Object.assign(s, { free: 0 });
+  spine(s, [[0.125, -0.13], [0.215, -0.078], [0.3, -0.03], [0.362, -0.026], [0.52, -0.02]]);
+  Object.assign(s, { free: 0, hp: -0.2, ear: -0.15, mouth: 1, lids: 1, knee: 0.05 });
   // Well apart and up beside his cheeks: a cheer has to change his outline, or a phone does not show it.
-  pair(s, 'f', 0.2, 0.37, 0.085, 0.4, -0.4);
-  pair(s, 'h', 0.115, 0.018, -0.012, -1.1);
+  pair(s, 'f', 0.22, 0.4, 0.13, 0.5, -0.5);
+  pair(s, 'h', 0.1, 0.02, -0.17, -0.45, 0.8);
+  tail(s, TAIL_JOY);
   if (tucked > 0) {
-    const near = { ...s };
-    pair(near, 'f', 0.1, 0.28, 0.15, 0.9, 0.7);
+    const near = { ...s, turn: 0.55, hw: -0.4 };
+    paw(near, 'fL', 0.31, 0.45, 0.2, 0.3, -0.7);
+    paw(near, 'fR', -0.35, 0.45, 0.08, 0.3, -0.7);
+    tail(near, TAIL_JOY_ASIDE);
     return mix(s, near, clamp(tucked));
   }
   return s;
+}
+
+/** Coming down from it: his front paws reach for the floor first, his haunches still up.
+ *  @param {Sheet} s the top of the hop @returns {Sheet} */
+export function landing(s) {
+  const down = { ...s, hp: 0.05, mouth: 0.8, lids: 0 };
+  pair(down, 'f', 0.1, 0.01, 0.17, -0.15);
+  pair(down, 'h', 0.13, 0.1, -0.13, -0.8, 0.3);
+  return down;
 }
 
 /** Gathered for a leap: haunches down, chest low, all four paws under him. @returns {Sheet} */

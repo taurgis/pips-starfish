@@ -27,7 +27,7 @@ Pip is a fox on four legs, in a scarf, **the same in every Pip game that has him
 ## The diving bubble
 - It goes where his **head** goes, `HELMET_OFF` from the pivot of the head and `HELMET_R` wide (`helmet.js`). Head, ears and muzzle stay inside, whichever way he turns it.
 - Only the far side of the glass is drawn, and it is open at the bottom, so his neck and chest are seen in front of it.
-- His front paws give way to the side and downwards (`setGuard`), so that no raised paw goes into it. For joy he holds them before his chest, as a fox that begs (`tucked`): spread out to both sides they pulled the skin of his chest out flat, seen from the front. The room for all this grows as the water comes, so nothing snaps.
+- His front paws give way to the side and downwards (`setGuard`), so that no raised paw goes into it. A paw that would go up high, as in a wave, he holds out forward instead. For joy he turns a little and reaches forward and up with them, under it (`tucked`). The room for all this grows as the water comes, so nothing snaps.
 - It stays round while he squashes and stretches, and its shine stays on the same side while he turns.
 - It is on from `wet` 0.6.
 
