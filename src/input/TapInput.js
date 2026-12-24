@@ -101,6 +101,10 @@ export function createTapInput(canvas, handlers) {
   canvas.addEventListener('pointercancel', lost);
   canvas.addEventListener('lostpointercapture', lost);
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  // Also with `touch-action: none` a quick swipe can set off a scroll that is not seen, and the
+  // next tap, on a button too, is used to stop it.
+  const still = (/** @type {Event} */ event) => event.preventDefault();
+  canvas.addEventListener('touchmove', still, { passive: false });
 
   /** @param {ScreenPoint} stop */
   function place(stop) {
@@ -148,6 +152,7 @@ export function createTapInput(canvas, handlers) {
     dispose() {
       release();
       mark.remove();
+      canvas.removeEventListener('touchmove', still);
       canvas.ownerDocument.removeEventListener('keydown', onKey);
     },
   };

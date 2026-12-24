@@ -13,6 +13,7 @@ function setUp() {
     cancelAnimationFrame: () => { waiting.length = 0; },
   });
   const listeners = {};
+  const options = {};
   const keys = {};
   const mark = { hidden: true, style: {}, setAttribute() {}, remove() {} };
   const body = { appendChild() {} };
@@ -23,7 +24,8 @@ function setUp() {
       addEventListener: (type, run) => { keys[type] = run; },
       removeEventListener() {},
     },
-    addEventListener: (type, run) => { listeners[type] = run; },
+    addEventListener: (type, run, how) => { listeners[type] = run; options[type] = how; },
+    removeEventListener: (type, run) => { if (listeners[type] === run) delete listeners[type]; },
     setPointerCapture() {},
     releasePointerCapture() {},
   };
@@ -40,7 +42,7 @@ function setUp() {
   const finger = (type, pointerId, x = 0, y = 0, button = 0) => listeners[type]({ pointerId, clientX: x, clientY: y, button, preventDefault() {} });
   const key = (name, target = body) => keys.keydown({ key: name, target, preventDefault() {} });
   const frame = () => waiting.splice(0).forEach((run) => run(0));
-  return { heard, input, mark, finger, key, frame };
+  return { heard, input, mark, finger, key, frame, listeners, options };
 }
 
 test('a tap, a drag that starts after 14 pixels, once a frame', () => {
@@ -67,6 +69,17 @@ test('a second finger and a second button change nothing, and a lost finger is s
   finger('pointercancel', 2);
   finger('lostpointercapture', 2);
   assert.deepEqual(heard, [['down', 50, 60], ['cancel']]);
+});
+
+test('a finger that moves over the board scrolls nothing, so that the next tap is not lost', () => {
+  const { input, listeners, options } = setUp();
+  let stopped = 0;
+  listeners.touchmove({ preventDefault: () => { stopped += 1; } });
+  assert.equal(stopped, 1);
+  // A passive listener may not stop anything.
+  assert.deepEqual(options.touchmove, { passive: false });
+  input.dispose();
+  assert.equal(listeners.touchmove, undefined);
 });
 
 test('the arrows go the way they point, and round', () => {
