@@ -24,14 +24,15 @@
 <script type="module">
 // Run with `npm run dev` and open /tools/pip.html. Every mood of Pip, at flood and at ebb, with
 // something that moves for him to look at, and calm.
-// ?mood=cheer  &ebb  &look  &calm  &side (the start screen's view)  &q=high|balanced|saver
+// ?mood=cheer  &ebb  &look  &calm  &side (the start screen's view)  &q=high|balanced|saver  &around=1.57 (radians)
 // &t=seconds (stands still there)  &bare (no buttons)
 import { Mesh, MeshBasicMaterial, SphereGeometry, CircleGeometry } from 'three';
 import { createEngine } from '../src/render/engine/Engine.js';
-import { createPip } from '../src/render/pip/Pip.js';
+import { createPip } from '../src/render/pip/diver.js';
 import { TILT } from '../src/render/stage/layout.js';
 
 const query = new URLSearchParams(location.search);
+const around = Number(query.get('around') ?? 0);
 const still = query.has('t') ? Number(query.get('t')) : null;
 const now = {
   mood: query.get('mood'), ebb: query.has('ebb'), look: query.has('look'),
@@ -52,7 +53,7 @@ function aim() {
   const tan = Math.tan((engine.camera.fov * Math.PI) / 360);
   const distance = Math.max((3.4 * engine.height) / engine.width, 3.6) / (2 * tan);
   const tilt = now.side ? TILT : 0;
-  engine.camera.position.set(0, 0.95 + Math.sin(tilt) * distance, Math.cos(tilt) * distance);
+  engine.camera.position.set(Math.sin(around) * Math.cos(tilt) * distance, 0.95 + Math.sin(tilt) * distance, Math.cos(around) * Math.cos(tilt) * distance);
   engine.camera.lookAt(0, 0.95, 0);
 }
 

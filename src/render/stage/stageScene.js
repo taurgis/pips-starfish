@@ -20,7 +20,7 @@ import { INK } from '../../shared/colors.js';
 import { animalSteps, createAnimal } from '../animals/index.js';
 import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
-import { createPip, pipSteps } from '../pip/Pip.js';
+import { createPip, pipSteps } from '../pip/diver.js';
 import { placeFor } from '../places/index.js';
 import { passTime, TIDE, water } from '../sea/water.js';
 import { arrive, ARRIVE_S } from './arrival.js';

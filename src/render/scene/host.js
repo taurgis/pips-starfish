@@ -4,7 +4,7 @@
  * is said.
  */
 
-import { createPip, pipSteps } from '../pip/Pip.js';
+import { createPip, pipSteps } from '../pip/diver.js';
 import { FLOOR, PIP_SPOT } from '../places/anchors.js';
 import { soak } from '../sea/index.js';
 import { clamp01 } from './motion.js';

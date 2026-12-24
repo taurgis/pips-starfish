@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { box, cyl, DETAIL, merge } from '../../../src/render/engine/geo.js';
-import { createPip } from '../../../src/render/pip/Pip.js';
+import { createPip } from '../../../src/render/pip/diver.js';
 
 /** For each place of a shape: the ink directions and normals of the corners there. */
 function corners(geometry) {
