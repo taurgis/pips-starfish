@@ -249,7 +249,7 @@ The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 
 | Part | Calls at most (High) | Triangles at most (High) |
 | --- | --- | --- |
 | Place, with the wall, holes and porthole | 8 | 60,000 |
-| Sea: surface, rays, bubbles | 4 | 6,000 |
+| Sea: surface, rays, bubbles, the far bottom | 4 | 6,000 |
 | Pieces: one mesh for wood, one for iron | 6 | 24,000 |
 | Starfish, with their faces | 6 | 27,000 |
 | Rings, hand, help, effects | 6 | 6,000 |
@@ -257,7 +257,9 @@ The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 
 | The animal | 16 | 24,000 |
 | Pip | 8 | 20,000 |
 
-Half of the triangles on Balanced, a fifth on Battery saver.
+Half of the triangles on Balanced, a fifth on Battery saver. The sea is the exception on Balanced: the far bottom is the same shape as on High, so it keeps to 6,000 there.
+
+**The far bottom** (`render/land/`, in the sea of the board and of the tide pool): three rows of rises that fade into the water, with what stands on them, one drawing without a lamp for each place, between 2,000 and 4,000 triangles. It is drawn after the things of the place, so only what they leave free is worked out, and it draws the moon again over itself (`render/sea/moon.js`), so that nothing far off covers what is tapped. A place is painted a rise a step, ahead of time (`Sea.ahead`), and kept. Battery saver has none: its backdrop draws two flat rows.
 
 **The start screen** (`render/stage/`): at most 16 draw calls and 50,000 triangles on Balanced with the three largest animals beside Pip, half of what a level may draw. It fills the screen, so its sand and its painted land (`render/land/`) are drawn without a lamp; the things of the place are made with the coarsest detail, those off the canvas not at all, with an ink line on High only, and not at all on Battery saver. The soft shades are one drawing. Land, sand and things are freed when the screen is left or the place changes. The sea over it is up only while it is drawn, because its height is one number that the board shares.
 

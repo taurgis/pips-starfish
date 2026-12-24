@@ -7,18 +7,22 @@ import { FLOOR, moonSpot, WALL } from '../../../src/render/places/anchors.js';
 import { placeFor } from '../../../src/render/places/index.js';
 import { createSea, soak, TIDE, wet } from '../../../src/render/sea/index.js';
 import { DRY, water } from '../../../src/render/sea/water.js';
+import { PARTS } from '../../../src/shared/campaign.js';
 
 const PRESETS = ['high', 'balanced', 'saver'];
 
 const parts = (sea) => sea.object.children;
-const trianglesOf = (mesh) => (mesh.geometry.index.count / 3) * (mesh.geometry.instanceCount ?? 1);
+const trianglesOf = (mesh) => ((mesh.geometry.index ?? mesh.geometry.attributes.position).count / 3) * (mesh.geometry.instanceCount ?? 1);
 
 for (const preset of PRESETS) {
   test(`${preset}: within its draw calls and triangles, and nothing large that you see through`, () => {
     const sea = createSea(preset);
-    assert.ok(parts(sea).length <= 4, `${parts(sea).length} calls`);
-    const triangles = parts(sea).reduce((sum, mesh) => sum + trianglesOf(mesh), 0);
-    assert.ok(triangles <= 6000 * (preset === 'saver' ? 0.2 : 1), `${triangles} triangles`);
+    for (const name of new Set(PARTS)) {
+      sea.look(placeFor(name));
+      assert.ok(parts(sea).length <= 4, `${name}: ${parts(sea).length} calls`);
+      const triangles = parts(sea).reduce((sum, mesh) => sum + trianglesOf(mesh), 0);
+      assert.ok(triangles <= 6000 * (preset === 'saver' ? 0.2 : 1), `${name}: ${triangles} triangles`);
+    }
     const through = parts(sea).filter((mesh) => mesh.material.transparent).map((mesh) => mesh.name);
     // A thin band and small bubbles: no sheet over the screen.
     assert.deepEqual(through, preset === 'saver' ? ['surface'] : ['surface', 'bubbles']);
@@ -68,17 +72,47 @@ test('with calm motion the water stands still', () => {
   sea.dispose();
 });
 
-test('the sea is freed, and leaves everything dry', () => {
+test('the far bottom is painted ahead, once for a place, and not on Battery saver', () => {
+  const sea = createSea('balanced');
+  const steps = sea.ahead(placeFor('reef'));
+  assert.ok(steps.length > 3, 'a rise a step');
+  steps.forEach((run) => run());
+  assert.equal(sea.ahead(placeFor('reef')).length, 0);
+  sea.look(placeFor('reef'));
+  const land = () => parts(sea).find((mesh) => mesh.name === 'land');
+  const reef = land().geometry;
+  sea.look(placeFor('ice'));
+  assert.notEqual(land().geometry, reef);
+  sea.look(placeFor('reef'));
+  assert.equal(land().geometry, reef);
+  sea.dispose();
+
+  const saver = createSea('saver');
+  assert.deepEqual(saver.ahead(placeFor('reef')), []);
+  assert.ok(!parts(saver).some((mesh) => mesh.name === 'land'));
+  saver.dispose();
+});
+
+test('the sea is freed, every place it painted with it, and leaves everything dry', () => {
   const sea = createSea('high');
-  let left = 0;
-  for (const mesh of parts(sea)) {
-    for (const owned of [mesh.geometry, mesh.material]) {
-      left += 1;
-      owned.addEventListener('dispose', () => { left -= 1; });
+  const owned = new Set();
+  const left = new Map();
+  const follow = () => {
+    for (const mesh of parts(sea)) {
+      for (const thing of [mesh.geometry, mesh.material]) {
+        if (owned.has(thing)) continue;
+        owned.add(thing);
+        left.set(thing, 1);
+        thing.addEventListener('dispose', () => { left.set(thing, left.get(thing) - 1); });
+      }
     }
+  };
+  for (const name of ['reef', 'ice', 'kelp']) {
+    sea.look(placeFor(name));
+    follow();
   }
   sea.dispose();
-  assert.equal(left, 0);
+  assert.deepEqual([...left.values()].filter((n) => n !== 0), []);
   assert.equal(water.uSeaY.value, DRY);
 });
 
