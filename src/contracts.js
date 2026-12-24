@@ -178,8 +178,10 @@
  *                { dx: number, dz: number, k: number } | null }} GardenPlan */
 
 /** The water of every place (`render/sea/index.js`): `createSea(preset)`. `set` puts the waterline at
- *  a height in world units. The board moves it; pieces, animals and Pip only ask `height`. */
-/** @typedef {{ object: any, look(place: Place): void, set(y: number): void, readonly height: number,
+ *  a height in world units. The board moves it; pieces, animals and Pip only ask `height`. `ahead`: the
+ *  steps that paint the far bottom of a place to come, so that `look` has no long wait for it. */
+/** @typedef {{ object: any, look(place: Place): void, ahead(place: Place): (() => unknown)[],
+ *              set(y: number): void, readonly height: number,
  *              update(dt: number, calm: boolean): void, dispose(): void }} Sea */
 
 /** @typedef {'grip'|'push'|'bump'|'puff'|'splash'|'step'|'flap'|'out'} AnimalSound */
