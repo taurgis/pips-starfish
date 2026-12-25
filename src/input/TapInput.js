@@ -4,6 +4,7 @@
  * hole that way.
  */
 
+import { isZoomed } from '../shared/zoom.js';
 import './input.css';
 
 /** A finger that moved less than this is a tap, in CSS pixels. */
@@ -103,7 +104,11 @@ export function createTapInput(canvas, handlers) {
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   // Also with `touch-action: none` a quick swipe can set off a scroll that is not seen, and the
   // next tap, on a button too, is used to stop it.
-  const still = (/** @type {Event} */ event) => event.preventDefault();
+  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
+  const still = (/** @type {Event} */ event) => {
+    // A gesture that the browser is busy with cannot be cancelled any more.
+    if (event.cancelable !== false && !isZoomed(canvas.ownerDocument.defaultView)) event.preventDefault();
+  };
   canvas.addEventListener('touchmove', still, { passive: false });
 
   /** @param {ScreenPoint} stop */
