@@ -39,6 +39,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
 | `shared/{play-time,pace,settings}.js` | As in Fireflies |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/engine/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
