@@ -242,3 +242,30 @@ test('the hand that points at Step back leaves Pip’s words free', { timeout: 2
     await context.close();
   }
 });
+
+/** A finger that slides a little while it taps. */
+async function shakyTap(page, { x, y }, slide) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  const point = (dx) => [{ x: x + dx, y, id: 0, radiusX: 8, radiusY: 8, force: 0.5 }];
+  await send('touchStart', point(0));
+  await page.waitForTimeout(40);
+  await send('touchMove', point(slide));
+  await page.waitForTimeout(80);
+  await send('touchEnd', []);
+  await page.waitForTimeout(150);
+}
+
+test('a tap that slides a little still lifts the starfish', { timeout: 120_000 }, async () => {
+  for (const [size, slide] of [[{ width: 1024, height: 768 }, 30], [PORTRAIT, 20]]) {
+    const { context, page, problems } = await game.open(size, { solved: [1, 2] });
+    await page.click(key('play'));
+    await arrived(page, 3);
+    await shakyTap(page, await screenOf(page, { star: 0 }), slide);
+    await tap(page, { hole: 4 });
+    await quiet(page);
+    assert.equal(await page.locator(key('undo')).isDisabled(), false, `${size.width}x${size.height}: she went`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});

@@ -20,8 +20,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * @param {(why: 'covered'|'asleep'|'held'|'full'|'shut', what: { star: number }|{ piece: number }|null) => void} deps.refused
  * @param {() => void} deps.changed a starfish went up or down
  * @param {() => void} deps.lifting
+ * @param {(x: number, y: number, hole: number) => boolean} deps.atHome this point is still at that hole
  */
-export function createTouch({ board, session, play, refused, changed, lifting }) {
+export function createTouch({ board, session, play, refused, changed, lifting, atHome }) {
   /** @type {number|null} the hole of the starfish that is up */
   let lifted = null;
   /** The finger that is down: what it landed on, and whether that starfish was up before. */
@@ -94,7 +95,7 @@ export function createTouch({ board, session, play, refused, changed, lifting })
       if (!target || target === 'pip') return false;
       if ('star' in target) {
         const was = lifted === target.star;
-        if (takeUp(target.star)) finger = { drag: target.star, was };
+        if (takeUp(target.star)) finger = { drag: target.star, was, left: false };
       } else {
         finger = { drag: null, target };
       }
@@ -102,7 +103,10 @@ export function createTouch({ board, session, play, refused, changed, lifting })
     },
     /** The finger moved far enough to be dragging. */
     move(x, y) {
-      if (finger?.drag !== null && finger?.drag !== undefined && lifted === finger.drag) ask(() => board.carry(x, y));
+      if (finger?.drag === null || finger?.drag === undefined || lifted !== finger.drag) return;
+      // Once it has been well away from her hole it is a drag, wherever it ends.
+      finger.left ||= !atHome(x, y, finger.drag);
+      ask(() => board.carry(x, y));
     },
     up(x, y, moved) {
       const was = finger;
@@ -116,8 +120,10 @@ export function createTouch({ board, session, play, refused, changed, lifting })
           return;
         }
         const over = ask(() => board.carry(x, y));
-        if (over === null) putBack();
-        else play({ from: was.drag, to: over });
+        if (over !== null) play({ from: was.drag, to: over });
+        // A shaky tap: it never left her hole, so it counts as the tap it was meant to be.
+        else if (was.left || !atHome(x, y, was.drag) || was.was) putBack();
+        else guard(() => board.lift(was.drag, session().open));
         return;
       }
       // A shaky finger still counts, as long as it ends where it began.

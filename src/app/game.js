@@ -11,7 +11,7 @@ import { createSession } from '../core/session.js';
 import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
-import { nearerThanPip, stopsOf } from './aim.js';
+import { nearerThanPip, stopsOf, tapReach } from './aim.js';
 import { guard, waited } from './guard.js';
 import { createHopeless } from './hopeless.js';
 import { createPlaceAhead } from './place-ahead.js';
@@ -81,6 +81,10 @@ export function createGame({
     play: (move) => turn(move),
     changed: sync,
     lifting: () => sound('lift'),
+    atHome(x, y, hole) {
+      const at = board.screenOf({ hole });
+      return Math.hypot(at.x - x, at.y - y) <= tapReach(board, level, hole);
+    },
     refused(why, what) {
       if (what) guard(() => board.refuse(what));
       sound(why === 'asleep' ? 'snore' : 'no');

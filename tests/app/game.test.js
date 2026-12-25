@@ -331,3 +331,22 @@ test('a finger on Pip’s button that lies nearer to the board than to him is a 
   t.point(null);
   assert.equal(aim(70, 2), false);
 });
+
+test('a shaky finger that never left her hole lifts her; one that did puts her back', () => {
+  const t = setUp();
+  t.game.start(1);
+  const shake = (x, far) => {
+    t.point({ star: 0 });
+    t.game.down(90, 2);
+    if (far !== undefined) t.game.move(far, 2);
+    t.game.up(x, 2, true);
+  };
+  shake(110);
+  assert.equal(t.state().lifted, true);
+  shake(110);
+  assert.equal(t.state().lifted, false, 'she was up: the same as a tap on her');
+  shake(90, 200);
+  assert.equal(t.state().lifted, false, 'away and back again is a drag that was let go');
+  shake(200);
+  assert.equal(t.state().lifted, false);
+});
