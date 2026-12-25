@@ -22,8 +22,8 @@ A button appears when it is first of use. A child that comes back to a solved le
 | | The child sees | It does | It learns | Buttons besides Home |
 | --- | --- | --- | --- | --- |
 | 1 | One plank, two starfish. A hand taps one, then a hole | Moves both. The plank swings up, then drifts away | Tap, tap. Wood floats | none |
-| 2 | Wood and iron share a starfish | Moves the one in the middle last or first: one piece goes up, one goes down | Iron sinks | Step back, once something moved |
-| 3 | A plank of iron, a plank of wood, one free hole | Chooses which goes first | A piece can lie in front of a hole. **Here it can really get stuck for the first time** | Step back, Pip as help |
+| 2 | A piece of wood and one of iron, meeting at one hole | Takes both off: one goes up, one goes down | Iron sinks | Step back, once something moved |
+| 3 | A plank of iron, a plank of wood, one free hole, and over the porthole a plank that a starfish in a sailor's cap holds | Chooses which goes first. Sets her free last | A piece can lie in front of a hole. **Here it can really get stuck for the first time** | Step back, Pip as help |
 | 4 | The wood swings in front of the only free hole. No hole is open. **The moon lights up** | Taps the moon | **The moon takes the water away** | and the moon |
 | 5 | It is ebb already | Taps the moon to let the wood rise | The moon works both ways | and Again |
 | 6 | Two of wood, one of iron | Finds out that the iron stays | The moon moves wood, not iron | all |
@@ -35,6 +35,8 @@ A button appears when it is first of use. A child that comes back to a solved le
 Levels 1 to 4 open one at a time. **Level 6 shows whether the moon landed:** the child taps it by itself.
 
 The moment of level 4 cannot be missed. Without the moon there are only three positions. In one of them no hole is open at all, and the other two lead nowhere else. So the child taps the moon because nothing else is left. If it waits or goes round, the moon pulses and Pip says it.
+
+In every level the pieces in front of the porthole keep the animal in until the end ([design.md](design.md) section 3). Levels 1 and 2 do it by where their pieces lie. From level 3 on most levels have a **guard**, a starfish in a sailor's cap with one more piece over the porthole. Pip says nothing about her until the child taps her too early ("She waits until the rest is gone.") or her turn comes ("Now she may go too!").
 
 ### What Pip says
 
@@ -70,7 +72,7 @@ When the animal gets out, always: "De octopus is vrij!" · *The octopus is free!
 
 ## 3. Getting stuck
 
-In level 3, 13 of the 48 positions are hopeless. That is on purpose: the level is small, and one step back mends it. Level 2 has one such position, level 5 has nine of 188, the other seven levels have none.
+In level 3, 13 of the 48 positions are hopeless. That is on purpose: the level is small, and one step back mends it. Level 5 has nine of 188, the other eight levels have none. (The guard is not counted: her move comes last.)
 
 1. The game sees it as soon as the picture of the move is over.
 2. The piece that can no longer leave sags a little. Pip shakes his head kindly and says the line.

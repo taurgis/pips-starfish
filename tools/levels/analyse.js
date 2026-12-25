@@ -120,12 +120,12 @@ function roleFaults(/** @type {Level} */ level, /** @type {Facts} */ facts, fail
 
 /**
  * @param {Level} level
- * @param {{ quick?: boolean, fill?: boolean }} [options] `quick`: stop at the first
+ * @param {{ quick?: boolean, fill?: boolean, open?: boolean }} [options] `quick`: stop at the first
  *   fault, for the finder. `fill`: a level without a plan gets a shortest way,
- *   written into it
+ *   written into it. `open`: rule 13 is left out, for a board that still gets a guard
  * @returns {Result}
  */
-export function analyse(level, { quick = false, fill = false } = {}) {
+export function analyse(level, { quick = false, fill = false, open = false } = {}) {
   /** @type {Result} */
   const result = { id: level.id, failures: [], notes: [] };
   const fail = (/** @type {keyof typeof RULES} */ rule, /** @type {string} */ text) => {
@@ -174,7 +174,8 @@ export function analyse(level, { quick = false, fill = false } = {}) {
     const hole = almostOpen(level, node.state);
     if (hole < 0) return;
     doubtful += 1;
-    if (depth[i] <= length + ALMOST.beyond) early ??= { hole, moves: depth[i] };
+    // The guard's own move comes last and leads nowhere new, so it does not stretch the way.
+    if (depth[i] <= length - (level.guard ? 1 : 0) + ALMOST.beyond) early ??= { hole, moves: depth[i] };
   });
   if (early) fail('almost', `hole [${level.holes[early.hole].join(', ')}] looks open through a piece and is closed, after ${early.moves} move(s)`);
   else if (doubtful / study.size >= ALMOST.share) fail('almost', `${percent(doubtful / study.size)} of the positions have a hole that is almost open`);
@@ -183,7 +184,7 @@ export function analyse(level, { quick = false, fill = false } = {}) {
   const reach = way.reduce((found, state) => found || reachFault(level, state), '');
   if (reach) fail('fits', reach);
 
-  if (level.guard) for (const text of portholeFaults(level, study, depth)) fail('porthole', text);
+  if (!open) for (const text of portholeFaults(level, study, depth)) fail('porthole', text);
 
   // What a level asks of a child is measured without the guard: she adds one move and no thinking.
   const puzzle = level.guard ? withoutGuard(level) : level;

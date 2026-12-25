@@ -81,20 +81,20 @@ Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](
 7. **The rule of thumb wins less than half the time** in every thinking place from part 2 on: free a piece when you can, else tap the moon, else try something new. In a sly level it never wins.
 8. **At most 60% of its positions are hopeless.** In easy places at most 30%.
 9. **It is not too alike.** At most seven of ten features (ideas, number, shape and material of pieces, cause of the difficulty, order and so on) in common with any other level, and not nearly the same picture as any, mirrored too.
-10. **It fits.** Holes one unit apart or more, inside x -2 to 2 and y -2.5 to 2.5. At most 5 pieces, 9 starfish, 11 holes. No hole within 1.15 times the radius of the porthole plus 0.32 from its middle. Hanging still, no piece on the way reaches further than 3.4 sideways or 5.4 up and down. On a screen on its side a long piece may stick out over the edge, but never more than half of it, and every hole and starfish stays in view.
+10. **It fits.** Holes one unit apart or more, inside x -2 to 2 and y -2.5 to 2.5. At most 5 pieces, 9 starfish, 11 holes, and one more of each for a guard. No hole within 0.95 times the radius of the porthole plus 0.2 from its middle: a starfish may sit against the brass. Hanging still, no piece on the way reaches further than 3.4 sideways or 5.4 up and down. On a screen on its side a long piece may stick out over the edge, but never more than half of it, and every hole and starfish stays in view.
 11. **It can be looked at.** At most 6,000 positions.
-12. Bell and crab never lie in a hole of a piece. The lamp hangs between two holes, never behind a starfish: none sits nearer than 0.55 to it at the start.
-13. **The pieces keep the animal in until the end.** For a level with a guard: while a piece other than the lamp's is left, in every position that can be reached, one lies over the middle of the porthole. The piece of the lamp never comes within 0.8 radius of it. When the level opens nothing hides the eyes of the animal, and the guard's piece reaches from her side to at least half a radius past the middle.
+12. Bell and crab never lie in a hole of a piece. The bell hangs beside a porthole, not on its brass. The lamp hangs between two holes, never behind a starfish: none sits nearer than 0.55 to it at the start.
+13. **The pieces keep the animal in until the end.** While a piece other than the lamp's is left, in every position that can be reached, one comes within 0.12 of the middle of the porthole or lies over it. When only the lamp's piece is left it is at least 0.8 radius from the middle. When the level opens neither eye of the animal is behind a piece or near a starfish (the spots are `EYES` in `tools/levels/porthole.js`; `tests/render/scene/eyes.test.js` holds them to the figures). The piece of a guard reaches from her side to at least half a radius past the middle. Two levels after one another do not have a guard's piece of the same kind, length, lie and side (`tests/levels/guard.test.js`, not the check).
 
 **How the check reads them** (`tools/levels/`):
-- **A guard** holds her piece until all others are gone: she adds one move and no thinking. So rules 3, 6 to 9 are measured on the level without her, her hole and her piece, and rule 10 allows one piece, starfish and hole more.
+- **A guard** holds her piece until all others are gone: she adds one move and no thinking. So rules 3, 6 to 9 are measured on the level without her, her hole and her piece. Her move comes last, so rule 4 does not count it as part of the way.
 - A *show* level may also pass rule 3 when the child meets the idea on the way: it takes a move away, or a move does something else.
 - In rule 10, "on the way" is every position that the plan passes through. Off the plan a piece may reach further: in level 9 one reaches about 5.3 sideways.
 - From part 2 on, rule 6 also asks the pieces and dots of the role.
 - **Part 1** keeps the tested levels as they are. Its roles follow [onboarding.md](onboarding.md), its pieces and dots are free, rule 5 lets a *shorter* way with thinner starfish through (level 5 has one), and rule 9 compares two levels of part 1 only by their picture.
 - The simulated child and the rule of thumb play 60 times with a fixed seed.
 
-**The tools.** `npm run levels check`, `show 37` or `show 31-40`, `draft 37`, `around <file>` for pieces drawn by hand and `find 37`. The head of [`tools/levels.mjs`](../tools/levels.mjs) says what each takes. They can search with the moon, the sleeper, the current, the bubble, the bell, the lamp, hooks and wheels and the hermit crab; each later idea package adds its own.
+**The tools.** `npm run levels check`, `show 37` or `show 31-40`, `draft 37`, `around <file>` for pieces drawn by hand and `find 37`. The head of [`tools/levels.mjs`](../tools/levels.mjs) says what each takes. `find` and `around` give every board they find a guard. They can search with the moon, the sleeper, the current, the bubble, the bell, the lamp, hooks and wheels and the hermit crab; each later idea package adds its own.
 
 The sizes in 10 are the ones to change first when a real small phone shows that 43 px a step is too small.
 
@@ -108,7 +108,7 @@ The sizes in 10 are the ones to change first when a real small phone shows that 
 ## 5. Going live
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
-- **A level number never changes its level** once it is online.
+- **A level number never changes its level** once it is online. Once it did, when the pieces came to keep the animals in (section 4, rule 13): every board changed, in 163 of them only by a guard and her piece. Each number kept its place, ideas and role, and the save holds numbers only, so what was solved stays solved.
 - All twenty parts are live, so the card of the last part to be finished ends the journey, and offers the map ([design.md](design.md) section 9).
 
 ## 6. Tests that grow with the levels

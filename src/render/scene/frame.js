@@ -62,6 +62,7 @@ export function createFrame(now, { picture, guard, glide, fingers, leaving, prop
     fingers.apply(picture, now.clock, calm);
     leaving.apply(picture);
     safely('friend', () => friend.makeRoom(picture.stars));
+    picture.passing = friend.moving;
     props.dress(picture, shown);
     safely('help', () => { help.droop(picture, now.clock, calm); help.apply(level, picture, fit.aspect); });
     safely('teach', () => teach.apply(picture, targets.spot));

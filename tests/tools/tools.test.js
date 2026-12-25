@@ -14,7 +14,7 @@ import { listOf, ROOT } from '../../tools/levels/load.js';
 import { outputDir } from '../../tools/levels/output.js';
 import { sheetOf, stepsOf } from '../../tools/levels/picture.js';
 import { TOOL_IDEAS, toolIdeasOf } from '../../tools/levels/ideas/index.js';
-import { FIRST } from '../../docs/reference/rules/levels.mjs';
+import { PLAIN as FIRST } from '../helpers/plain-levels.mjs';
 
 const folder = mkdtempSync(join(tmpdir(), 'starfish-levels-test-'));
 test.after(() => rmSync(folder, { recursive: true, force: true }));
@@ -60,6 +60,7 @@ test('find fills a place, and the same seed gives the same answer', async () => 
   assert.deepEqual(two.candidates.map((c) => c.level), one.candidates.map((c) => c.level));
   for (const { level } of one.candidates) {
     assert.equal(level.asleep.length, 1);
+    assert.ok(level.guard, 'somebody keeps the animal in');
     assert.deepEqual(analyse(level).failures, []);
   }
 });
@@ -69,7 +70,9 @@ test('around keeps the pieces that were drawn', async () => {
   const found = await find(askFor(11, { ideas: ['sleeper'], drawing: { pieces } }), limits);
   assert.ok(found.candidates.length);
   for (const { level } of found.candidates) {
-    assert.deepEqual(level.pieces.map((piece) => piece.holes), pieces.map((piece) => piece.holes));
+    // The guard's piece over the porthole comes on top of the drawing.
+    const drawn = level.pieces.filter((_, i) => i !== level.guard?.piece);
+    assert.deepEqual(drawn.map((piece) => piece.holes), pieces.map((piece) => piece.holes));
   }
 });
 
