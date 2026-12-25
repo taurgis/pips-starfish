@@ -18,10 +18,11 @@
   font-size: 17px;
   font-weight: 700;
   color: var(--ink);
-  /* The buttons work from the first frame of the pop. */
   animation: play-pop 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
 @keyframes play-pop { from { transform: scale(0.8); opacity: 0.3; } }
+/* It has only just come up, maybe under a finger that is still tapping (index.js). */
+.play .card.play-card--wait, .play .play-card--wait button { pointer-events: none; }
 .play-card > * { flex: none; max-width: 100%; }
 .play-card h2 { font-size: 24px; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 
@@ -48,11 +49,12 @@
 .play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: var(--space-2); }
 .play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: 0; padding: 4px; font-family: var(--display); line-height: 1.1; }
 .play-card .play-choices .btn span { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
-.play-card .play-choices .play-small { flex: 0 0 76px; font-size: 13px; }
+.play-card .play-choices .play-small { flex: 0 0 76px; padding-left: 2px; padding-right: 2px; font-size: 15px; }
 @media (max-width: 359px) {
-  .play-card .play-choices .play-small { flex-basis: 66px; }
+  .play-card .play-choices .play-small { flex-basis: 66px; font-size: 14px; }
   /* The Russian word for "level" is long: it gets the room not to be cut. */
   :root:lang(ru) .play-card .play-choices .play-small { flex-basis: 76px; }
+  :root:lang(de) .play-card .play-choices .play-small { flex-basis: 76px; }
 }
 .play-card .play-choices .play-main { flex: 1 1 100px; max-width: 220px; font-size: 21px; }
 /* For a grown-up: smaller than what is for the child. */
@@ -66,6 +68,18 @@
   .play--left .play-card { left: max(var(--space-2), var(--safe-left)); right: auto; }
   .play-card .play-choices .play-main { order: -1; flex-basis: 100%; max-width: none; }
   .play-card .play-choices .play-small { flex: 1 1 0; }
+}
+
+/* A small phone on its side: a treasure makes the card too tall, and what hangs
+ * off it is Again and the other level. So the picture and the words are smaller
+ * and Next stands flatter. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-card { gap: 2px; }
+  .play-card h2 { font-size: 18px; line-height: 1.2; }
+  .play-card .play-treasure { width: 44px; height: 44px; }
+  .play-card .play-choices { gap: 6px; }
+  .play-card .play-choices .play-main { flex-direction: row; justify-content: center; gap: var(--space-1); min-height: 52px; }
+  .play-card .play-choices .play-small { min-height: 52px; }
 }
 
 /* A tablet has room for larger words and buttons. */

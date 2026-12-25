@@ -9,7 +9,7 @@ import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { noise } from './noise.js';
 
 /** Where the sand ends at the back (the painted land begins there) and at the front. */
-export const YARD = Object.freeze({ back: -3.6, front: 40, side: 24 });
+export const YARD = Object.freeze({ back: -3.6, front: 120, side: 24 });
 /** Where the crests lie, from back to front: further apart than their slopes are wide. */
 const CRESTS = [-0.9, 3.7, 8.4, 13.4, 19.5];
 /** The slopes around a crest: how far from it, and how much lighter or darker. */

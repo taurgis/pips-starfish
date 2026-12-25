@@ -51,9 +51,16 @@
   .settings-switch > .settings-icon { display: none; }
 }
 
+/* A phone on its side: the parts in one row that a finger pushes along, so
+ * that the open part is in sight under them. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .settings-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
+  .settings-tab { flex: 0 0 auto; flex-direction: row; gap: var(--space-1); }
+}
+
 @media (min-width: 900px) and (min-height: 501px) {
   .settings-corner { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
-  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; position: sticky; top: 0; gap: var(--space-2); }
+  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; position: sticky; top: var(--button-small); gap: var(--space-2); }
   .settings-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-2); min-height: var(--button); font-size: 17px; text-align: start; }
   .settings-part { flex: 1; text-align: start; }
 }

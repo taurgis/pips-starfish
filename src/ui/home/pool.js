@@ -124,6 +124,8 @@ export function createPoolScreen({ callbacks, back, stage }) {
       if (canvas) {
         canvas.onclick = (event) => {
           const key = stage.at(event.clientX, event.clientY);
+          // The moon in the sky does what the moon button does.
+          if (key === 'moon') return moon.click();
           const thing = things.find((one) => one.key === key);
           if (thing) choose(thing);
         };

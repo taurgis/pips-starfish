@@ -3,6 +3,7 @@
  * reach, so that a finger never has to aim.
  */
 
+import { moonSpot } from '../places/anchors.js';
 import { PIP_AT, PIP_MIDDLE } from './host.js';
 import { middleOf } from './picture.js';
 
@@ -26,6 +27,10 @@ export function createTargets({ level, state, fit, fingers, picture }) {
   /** Where a target is, in the world. @param {Target} what @returns {[number, number]} */
   function spot(what) {
     if (what === 'pip') return [PIP_AT[0], PIP_AT[1] + PIP_MIDDLE];
+    if (what === 'moon') {
+      const [x, y] = moonSpot(fit.aspect);
+      return [x, y];
+    }
     const here = level();
     if (!here) return [0, 0];
     if ('star' in what) return here.holes[what.star];
@@ -58,6 +63,10 @@ export function createTargets({ level, state, fit, fingers, picture }) {
     const held = fingers.held;
     if (held) look({ star: held.hole }, [held.x, held.y]);
     now.air.forEach((air, piece) => { if (air && now.pieces[piece]) look({ bubble: piece }, spot({ bubble: piece })); });
+    if (!best && here.moon) {
+      const [mx, my, r] = moonSpot(fit.aspect);
+      if (Math.hypot(mx - bx, my - by) <= Math.max(r * 1.5, near)) return 'moon';
+    }
     if (!best) {
       const [px, py] = spot('pip');
       if (Math.hypot(px - bx, py - by) <= Math.max(PIP_REACH, near)) return 'pip';

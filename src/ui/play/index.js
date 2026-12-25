@@ -7,6 +7,7 @@
  */
 
 import './play.css';
+import { readSafe } from '../base/layout.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { createCard } from './card.js';
 import { createCoach } from './coach.js';
@@ -19,6 +20,14 @@ import { bubbleSpot, pipSpot, sideways } from './place.js';
 import './words.css';
 
 registerMessages('play', messages);
+
+/** A card comes up by itself, so its buttons answer only after this long without a tap, in
+ *  seconds, and in the end after LATEST_S whatever the finger does. */
+const WAIT_S = 0.5;
+const LATEST_S = 2.5;
+
+/** How far above its button a hand that points down reaches, its tap included (play.css). */
+const HAND_UP = 49;
 
 /** @param {HTMLElement} node @param {import('./place.js').Spot} spot */
 function setSpot(node, { left, right, top, maxWidth }) {
@@ -61,6 +70,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   let level = null;
   /** @type {import('../../contracts.js').ScreenPoint | null} */
   let pip = null;
+  /** What a notch or a round corner takes: read when the screen is laid out. */
+  let safe = readSafe();
   let shows = { undo: true, restart: true, help: true };
   /** @type {Parameters<import('../../contracts.js').PlayUi['sync']>[0]} */
   let now = { canUndo: false, moon: null, open: 0, lifted: false };
@@ -72,6 +83,10 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   let asking = false;
   /** The line Pip last said aloud, so that he says it once. */
   let said = '';
+  /** The bubble lies over the board, and the line the child has touched away. */
+  let over = false;
+  /** @type {object|null} */
+  let away = null;
 
   const size = () => {
     const { clientWidth: width, clientHeight: height } = hud.node;
@@ -92,20 +107,43 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     hud.help.style.top = `${spot.y}px`;
   }
 
+  /** The button the hand points at, if any. */
+  function pointed() {
+    const name = card || freeing || held ? null : /** @type {{ point?: string|null }} */ (coach).point;
+    const target = name === 'undo' || name === 'moon' ? hud[name] : null;
+    return target && !target.hidden ? target : null;
+  }
+
   function placeBubble() {
     const { bubble, bar, top, node } = hud;
     if (bubble.hidden) return;
     const at = size();
     const edge = node.getBoundingClientRect().top;
-    const floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - edge;
-    setSpot(bubble, bubbleSpot({
-      ...at, pip, floor, under: at.sides ? 0 : top.offsetTop + top.offsetHeight,
+    let floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - edge;
+    // A hand that points down stands on top of its button: the bubble stays above the hand.
+    const target = at.sides ? null : pointed();
+    if (target) floor = Math.min(floor, target.getBoundingClientRect().top - edge - HAND_UP);
+    const spot = bubbleSpot({
+      ...at, pip, floor, safe, under: at.sides ? 0 : top.offsetTop + top.offsetHeight,
       measure(maxWidth) {
         setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
         return bubble.offsetHeight;
       },
-    }));
+    });
+    over = Boolean(spot.over);
+    setSpot(bubble, spot);
   }
+
+  /** A sentence over the board may hide a starfish or a hole: it goes at the first touch. */
+  function moveAway() {
+    if (!over || !hud || hud.bubble.hidden) return;
+    away = coach.line;
+    hud.bubble.hidden = true;
+  }
+  // A tap on the bubble itself is read aloud first (`tapBubble`).
+  const elsewhere = (/** @type {Event} */ event) => {
+    if (!hud?.bubble.contains(/** @type {Node} */ (event.target))) moveAway();
+  };
 
   /**
    * The hand taps the edge of the button the coach points at, never its word: from above,
@@ -113,10 +151,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
    */
   function placeHand() {
     const { hand, node } = hud;
-    const name = card || freeing || held ? null : /** @type {{ point?: string|null }} */ (coach).point;
-    const target = name === 'undo' || name === 'moon' ? hud[name] : null;
-    hand.hidden = !target || target.hidden;
-    if (hand.hidden) return;
+    const target = pointed();
+    hand.hidden = !target;
+    if (!target) return;
     const box = target.getBoundingClientRect();
     const edge = node.getBoundingClientRect();
     const { sides } = size();
@@ -153,7 +190,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     const next = card ? null : coach.line;
     const text = next ? t(next.key, next.vars) : '';
     if (!text) said = '';
-    bubble.hidden = !text || held;
+    bubble.hidden = !text || held || next === away;
     line.textContent = text;
     const readable = callbacks.canReadAloud();
     // Without a voice a tap has Pip chirp his line, so the bubble is not named after reading.
@@ -170,9 +207,19 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     }
   }
 
-  /** A tap on Pip: an end to the animal's way out, or the next step of help. */
-  function askPip() {
+  /** Where the finger on Pip's button came down. @type {import('../../contracts.js').ScreenPoint | null} */
+  let pressed = null;
+
+  /**
+   * A tap on Pip: an end to the animal's way out, or the next step of help.
+   * @param {MouseEvent} [event] `detail` is 0 when it came from a key
+   */
+  function askPip(event) {
+    const at = event?.detail ? pressed : null;
+    pressed = null;
     if (!hud || card || callbacks.skip()) return;
+    // A browser rounds a finger on a hole beside Pip to his button: the board gets that tap.
+    if (at && callbacks.boardTap?.(at.x, at.y)) return;
     said = '';
     asking = true;
     try {
@@ -188,9 +235,27 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (callbacks.canReadAloud()) callbacks.onReadAloud(said);
     // Without a voice Pip chirps the line again; with sound off that is silent too.
     else callbacks.onPipSay(said, coach.line?.mood ?? 'talk');
+    moveAway();
+  }
+
+  /** While the card waits: how long still, and how long it has waited. Null when it answers. */
+  let waiting = null;
+  const tapped = () => { if (waiting) waiting.left = WAIT_S; };
+
+  function answer() {
+    waiting = null;
+    card?.node.classList.remove('play-card--wait');
+    globalThis.document?.removeEventListener?.('pointerdown', tapped, true);
+  }
+
+  function wait() {
+    waiting = { left: WAIT_S, gone: 0 };
+    card.node.classList.add('play-card--wait');
+    globalThis.document?.addEventListener?.('pointerdown', tapped, true);
   }
 
   function removeCard() {
+    answer();
     card?.dispose?.();
     card?.node.remove();
     card = null;
@@ -198,6 +263,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
 
   function close() {
     removeCard();
+    globalThis.document?.removeEventListener?.('pointerdown', elsewhere, true);
     hud?.node.remove();
     hud = null;
     level = null;
@@ -224,7 +290,10 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onBubble: tapBubble,
       });
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
+      // Where the finger really was: the click that follows may carry a rounded point.
+      hud.help.addEventListener('pointerdown', (event) => { pressed = { x: event.clientX, y: event.clientY }; });
       root.append(hud.node);
+      globalThis.document?.addEventListener?.('pointerdown', elsewhere, true);
       // `canHelp`: whether Pip offers help on this level, for the coach's words.
       const visit = { resumed, isNew, canHelp: shows.help };
       coach.start(next, visit);
@@ -273,6 +342,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       render();
       hud.node.append(card.node);
       card.primary.focus();
+      wait();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? extra.line?.mood ?? 'cheer');
     },
@@ -286,6 +356,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     },
     pipAt(point) {
       pip = point;
+      safe = readSafe();
       if (!hud) return;
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       placePip();
@@ -308,6 +379,11 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       return { left: offsetLeft + offsetWidth };
     },
     update(dt) {
+      if (waiting) {
+        waiting.left -= dt;
+        waiting.gone += dt;
+        if (waiting.left <= 0 || waiting.gone >= LATEST_S) answer();
+      }
       if (hud && coach.update(dt)) render();
     },
     close,

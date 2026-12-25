@@ -4,7 +4,7 @@
  * PIP_SHOTS to a folder to get a picture of the steps that ask for one, and
  * PIP_CHROMIUM to use a browser that is there already.
  */
-import { after, before } from 'node:test';
+import { after, afterEach, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -19,11 +19,17 @@ export function serveGame() {
   const game = { url: '', open: null };
   let server;
   let browser;
+  const devices = new Set();
 
   before(async () => {
     server = await preview({ preview: { port: 4174, strictPort: false } });
     game.url = server.resolvedUrls.local[0];
     browser = await chromium.launch({ executablePath: process.env.PIP_CHROMIUM || undefined });
+  });
+  // A test that fails leaves its page drawing, and that slows every test after it.
+  afterEach(async () => {
+    for (const device of devices) await device.close().catch(() => {});
+    devices.clear();
   });
   after(async () => {
     await browser?.close();
@@ -33,9 +39,11 @@ export function serveGame() {
   /**
    * A fresh device, with a record of anything that went wrong.
    * @param {{ width: number, height: number }} viewport @param {object} [save] what it kept from before
+   * @param {import('playwright').BrowserContextOptions} [options] more about the device
    */
-  game.open = async (viewport, save) => {
-    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL' });
+  game.open = async (viewport, save, options = {}) => {
+    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-NL', ...options });
+    devices.add(context);
     await context.addInitScript((text) => {
       window.__PIP_TEST__ = { attach: (api) => { window.__pip = api; } };
       // Only the first time: a reload has to find what the game stored itself.
@@ -98,5 +106,6 @@ export async function arrived(page, level) {
   await page.waitForTimeout(200);
 }
 
-/** Wait until nothing moves any more. */
-export const quiet = (page) => page.waitForFunction(() => !window.__pip.busy(), null, { timeout: 30_000 });
+/** Wait until nothing moves any more. Game time runs behind on a slow machine that draws without a
+ * graphics card, on a tablet most of all. */
+export const quiet = (page) => page.waitForFunction(() => !window.__pip.busy(), null, { timeout: 90_000 });

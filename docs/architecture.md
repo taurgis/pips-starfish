@@ -209,7 +209,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                level-stage, game, touch, sag, place-ahead, guard, state, menus, loop, warm-up
+src/app/                level-stage, game, touch, aim, sag, hopeless, place-ahead, guard, state, menus, loop, warm-up
 src/core/               shape, rules, ideas/, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
@@ -278,7 +278,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 
 **Fingers.** The nearest starfish, open hole or bubble within 30 CSS pixels counts, and never less than half a step between two holes. The moon is at least 64 px high, Home 52, nothing under 44.
 
-**Board on the screen.** One step between holes is at least 58 px on 390x844, 42 on 320x568 and 37 on its side at 375 high. On a phone or tablet on its side the buttons are at the sides, so that the board gets the height; a tablet has its larger buttons from 700 by 600 px, so that an older iPad in a browser tab has them too.
+**Board on the screen.** One step between holes is at least 58 px on 390x844, 42 on 320x568 and 37 on its side at 375 high. On a phone or tablet on its side the buttons are at the sides, so that the board gets the height; a tablet has its larger buttons from 700 by 600 px, so that an older iPad in a browser tab has them too. What that means for a finger, and what a fit per level would give, is in [research/screens.md](research/screens.md).
 
 ## 6. Where code comes from
 

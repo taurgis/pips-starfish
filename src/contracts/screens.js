@@ -32,6 +32,8 @@
  * finger can tap. `onRestart` puts the level back to its start, `onAgain` plays a solved one again.
  * `skip` is asked first at a tap on Pip or the bubble: true when the tap ended the
  * animal's way out, and then it does nothing else.
+ * `boardTap` is asked next at a tap on Pip's button, with where the finger came down (CSS pixels):
+ * true when it lies nearer to something on the board than to Pip, which then got the tap.
  * `showPart`: the picture on the card at the end of a part, its animal swimming into the pool, put
  * into `parent`; the answer takes it away again. `everyone`: the last level of the journey is solved,
  * and the picture is the whole pool.
@@ -44,6 +46,7 @@
  *   onReadAloud(text: string): void, canReadAloud(): boolean, readingSilenced(): boolean,
  *   leftHanded(): boolean, locate(what: Target): ScreenPoint,
  *   onPipSay(text: string, mood: PipMood): void, skip(): boolean,
+ *   boardTap?(x: number, y: number): boolean,
  *   showPart?(parent: HTMLElement, part: number, everyone?: boolean): () => void
  * }} PlayCallbacks */
 

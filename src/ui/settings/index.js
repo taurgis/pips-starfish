@@ -17,6 +17,7 @@ import { icon } from '../base/icons.js';
 import { openLayer } from '../base/layer.js';
 import { childView } from './child.js';
 import { grownupsView, PARTS } from './grownups.js';
+import { watchMore } from './more.js';
 import { languageView } from './language.js';
 import messages from './messages.js';
 import { PAGES } from './pages.js';
@@ -136,6 +137,8 @@ export function createSettings(_root, callbacks) {
     body.className = `settings settings--${view}`;
     // The corner keeps one size, so that its parts do not move when another opens.
     dialog.card.className = `modal-card settings-card${view === 'grownups' ? ' settings-card--corner' : ''}`;
+    // What is behind the sum may be zoomed; what a child reaches stays still (ui/base/zoom.js).
+    dialog.overlay.setAttribute('data-grownup', String(!OPEN_VIEWS.includes(view)));
     body.replaceChildren(header, ...content(view));
     if (focused) body.querySelector(`[data-key="${focused}"]`)?.focus();
   }
@@ -168,11 +171,13 @@ export function createSettings(_root, callbacks) {
   }
 
   function openShell() {
+    let unwatch = () => {};
     dialog = openDialog({
       label: t('settings.title'),
       closeLabel: t('base.close'),
       cardClass: 'settings-card',
       onClose: () => {
+        unwatch();
         if (stepping) return;
         dialog = null;
         finish();
@@ -181,6 +186,7 @@ export function createSettings(_root, callbacks) {
     body = el('div', { class: 'settings' });
     dialog.card.append(body);
     render();
+    unwatch = watchMore(dialog.card);
   }
 
   function finish() {

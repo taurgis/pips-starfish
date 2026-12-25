@@ -36,7 +36,7 @@ function setUp({ solved = [] } = {}) {
     finish: () => finishPlay(),
     free: () => new Promise((resolve) => { finishFree = () => resolve(undefined); }),
     skip: () => finishFree(),
-    screenOf: () => ({ x: 1, y: 2 }),
+    screenOf: (what) => (what === 'pip' ? { x: 1, y: 2 } : { x: 90, y: 2 }),
     arrive: () => Promise.resolve(),
     rest: () => Promise.resolve(),
   });
@@ -169,6 +169,27 @@ test('dragging over an open hole plays the move, elsewhere she goes back', async
   assert.equal(t.of('board.play').length, 1);
 });
 
+test('a tap on the moon in the sky does what the moon button does', () => {
+  const t = setUp();
+  t.game.start(4);
+  t.tap('moon');
+  assert.deepEqual(t.of('board.play').map((call) => call[0].move), [{ moon: true }]);
+});
+
+test('a finger on nothing, or on a hole with nobody up, says it took nothing', () => {
+  const t = setUp();
+  t.game.start(1);
+  t.point(null);
+  assert.equal(t.game.down(0, 0), false);
+  t.point({ hole: 2 });
+  assert.equal(t.game.down(0, 0), false);
+  t.point({ star: 0 });
+  assert.equal(t.game.down(0, 0), true);
+  t.game.up(0, 0, false);
+  t.point({ hole: 2 });
+  assert.equal(t.game.down(0, 0), true);
+});
+
 test('a closed hole shakes what lies over it', () => {
   const t = setUp();
   t.game.start(3);
@@ -294,8 +315,59 @@ test('a tap on Pip ends the animal’s way out', async () => {
   const t = setUp();
   t.game.start(1);
   await solveFirst(t);
+  t.game.update(1);
   assert.equal(t.callbacks().skip(), true);
   await settled();
   assert.equal(t.of('ui.solved').length, 1);
   assert.equal(t.callbacks().skip(), false);
+});
+
+test('a child who goes on tapping does not miss the animal: the first moment does not end it', async () => {
+  const t = setUp();
+  t.game.start(1);
+  await solveFirst(t);
+  t.game.update(0.5);
+  t.tap({ hole: 0 });
+  assert.equal(t.callbacks().skip(), true, 'and Pip offers nothing for it');
+  assert.deepEqual(t.of('board.skip').length, 1, 'only the one at the start of the level');
+  await settled();
+  assert.deepEqual(t.of('ui.solved'), []);
+  t.game.update(0.5);
+  t.tap({ hole: 0 });
+  await settled();
+  assert.equal(t.of('ui.solved').length, 1);
+});
+
+test('a finger on Pip’s button that lies nearer to the board than to him is a tap on the board', async () => {
+  const t = setUp();
+  t.game.start(1);
+  const aim = t.callbacks().boardTap;
+  t.point({ star: 0 });
+  assert.equal(aim(40, 2), false, 'nearer to Pip');
+  assert.deepEqual(t.of('board.lift'), []);
+  assert.equal(aim(70, 2), true);
+  assert.equal(t.of('board.lift').length, 1);
+  t.point('pip');
+  assert.equal(aim(70, 2), false);
+  t.point(null);
+  assert.equal(aim(70, 2), false);
+});
+
+test('a shaky finger that never left her hole lifts her; one that did puts her back', () => {
+  const t = setUp();
+  t.game.start(1);
+  const shake = (x, far) => {
+    t.point({ star: 0 });
+    t.game.down(90, 2);
+    if (far !== undefined) t.game.move(far, 2);
+    t.game.up(x, 2, true);
+  };
+  shake(110);
+  assert.equal(t.state().lifted, true);
+  shake(110);
+  assert.equal(t.state().lifted, false, 'she was up: the same as a tap on her');
+  shake(90, 200);
+  assert.equal(t.state().lifted, false, 'away and back again is a drag that was let go');
+  shake(200);
+  assert.equal(t.state().lifted, false);
 });

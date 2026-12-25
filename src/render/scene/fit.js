@@ -8,6 +8,9 @@
 export const VIEW = Object.freeze({ left: -3.05, right: 3.05, bottom: -4.45, top: 3.5 });
 /** The lowest the picture may reach: the sand ends towards the camera, and under it is nothing. */
 const LOWEST = -6.6;
+/** The lowest the eye goes. A card moves the picture far down, and from under the sand there is no
+ *  sand to see: then the eye stays here and the picture is shifted instead, as a lens can. */
+const EYE_LOW = -1.5;
 /** How fast the camera closes in on where it should be, a second. */
 const GLIDE = 9;
 
@@ -35,8 +38,13 @@ export function createFit(engine) {
 
   function write() {
     const distance = engine.height / now.scale / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    camera.position.set(now.x, now.y, distance);
-    camera.lookAt(now.x, now.y, 0);
+    const eye = Math.max(now.y, EYE_LOW);
+    camera.position.set(now.x, eye, distance);
+    camera.lookAt(now.x, eye, 0);
+    // At the board the picture is the same either way.
+    const { width, height } = engine;
+    if (eye > now.y) camera.setViewOffset?.(width, height, 0, (eye - now.y) * now.scale, width, height);
+    else camera.clearViewOffset?.();
   }
 
   function snap() {

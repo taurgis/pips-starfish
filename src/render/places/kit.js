@@ -67,7 +67,9 @@ wet(plantMaterial);
 const SHARED = new Set([sceneryMaterial, sandMaterial, plainSandMaterial, plantMaterial, plainMaterial, tintedMaterial, actorInk, sceneInk]);
 
 /** How far the sand reaches: to both sides, to the back and towards the camera. */
-const SAND = { side: 24, back: -9, front: 40 };
+/** `front` is where the fine floor ends. One flat strip goes on to `far`, past the camera: when a
+ *  card comes up the picture moves down, and there is nothing under the sand. */
+const SAND = { side: 24, back: -9, front: 40, far: 160 };
 const CELL = { high: 0.55, balanced: 0.7, saver: 1.2 };
 
 /** Grid lines: close together where the camera looks, wide apart beyond. */
@@ -89,7 +91,7 @@ function sandGeometry(sand, preset) {
   const [a, b] = sand.colours.map((colour) => new Color(colour));
   const shade = new Color(sand.shade);
   const xs = lines(-SAND.side, -8, 8, SAND.side, CELL[preset]);
-  const zs = lines(SAND.back, -3, 4, SAND.front, CELL[preset]);
+  const zs = [...lines(SAND.back, -3, 4, SAND.front, CELL[preset]), SAND.far];
   const position = [];
   const colours = [];
   const colour = new Color();

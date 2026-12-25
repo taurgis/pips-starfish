@@ -85,7 +85,11 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 - Tapping a starfish lifts her and rings the holes she can go to. Tapping her again puts her back. Tapping another one lifts that one instead.
 - Dragging does the same: she follows the finger, leans towards an open hole, and goes back when she is let go elsewhere.
 - **A finger is answered at once.** If something still swings, it stands still in its place in that same frame, and the tap counts.
-- One finger plays. A palm or a second finger changes nothing. When the system takes the finger away, the starfish goes back.
+- A tap on the moon in the sky does what the moon button does, in a level and in the tide pool.
+- A tap that slides a little is still a tap.
+- Pip's words stand beside him, under the board. Where there is no room there they lie over the top of the board, and then they go at the first touch.
+- The buttons, the board and the start screen do not zoom under two fingers. A page that is zoomed all the same can be pinched back.
+- One finger plays, and while it does, a palm or a second finger changes nothing. A finger that lands on nothing does not count as playing: a thumb may rest beside the board while another finger taps. (A button does not answer beside a resting finger: the browser makes no click for a second finger.) When the system takes the finger away, the starfish goes back.
 
 | A tap that cannot do anything | What happens |
 | --- | --- |
@@ -169,7 +173,7 @@ Pip guides and cheers, in a diving helmet as long as he is under water. He is no
 
 When a level is solved the sea is back before he cheers, so in this game he nearly always cheers swimming. Under the glass his paws stay below it. Under water he floats and falls slower. In calm motion he is simply there.
 
-- **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter.
+- **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter. A child who is still tapping sees it first: a tap does not end the way out at once, and the card takes none until the fingers have rested for half a second.
 - **The tide pool.** When all ten levels of a part are solved, one of its animals comes to live in Pip's pool. A tap on the moon there makes it ebb, and they sit on the stones; at flood they swim around, each in its own way. With twenty parts and fewer animals, a kind can come twice: the second one is small.
 - **Treasures.** Eight clever moments bring something for the pool, the first time only, the rarest first: a compass (the shortest way), a snail shell (a way of one's own), a moon fish (one tap on the moon), a shell horn (a sleeper woken), a little chest (many pieces), a clam with two pearls (two in one move), a sand dollar (no step back) and an anchor (kept trying). On the card stands what the child did.
 - At most one of these after a level. **Nothing shows what is still missing:** no empty places, no outlines, no counts. Praise says what the child did, never what the child is.
@@ -193,12 +197,12 @@ A level that was solved before never counts as the first time. If the idea of a 
 | --- | --- |
 | Start | As in the other Pip games: globe, speaker and gear in the top row, Pip, the name, one large yellow Play with the level on its second line, and smaller buttons for the sea map and the tide pool. Two columns on a device on its side. Pip sits on the sand of the place of the next level, between its corals, weeds or crates, with painted land behind him and soft dunes with shells and pebbles in front, and up to three animals of the pool beside him. Land, sand and Pip show together; then the things grow out of the sand, and the animals swim in, each from its own side and head first where it can (a crab, a lobster and a flounder sink down from above). Once they have come in they are simply there, as they are in calm motion. Nothing stands inside him or an animal, and behind the name the place stays calm. On Battery saver there are no things; the button for the pool comes with the first animal or treasure. Now and then an animal or a small fish swims by behind it all, each in its own way, from either side, near or far, with quiet water in between. Pip follows it with eyes and head, and sometimes waves or hops. In calm motion nothing passes |
 | Sea map | One winding way through seven places and twenty parts, the first at the bottom. Only parts that can be played have a sign, a lighthouse, and tapping it shows their levels. A finished part is lit: its lighthouse shines and the way past it turns solid |
-| Game | Top: Home and the level. Bottom, from left to right: a small Again, Step back beside it, and the moon, large, with an arrow that shows where the water goes. Left-handed turns this round; a phone or tablet on its side has them in a column, the moon lowest. Pip stands at the edge of the board and is the button for help, with a sign that says so |
+| Game | Top: Home and the level. Bottom, from left to right: a small Again, Step back beside it, and the moon, large, with an arrow that shows where the water goes. Left-handed turns this round; a phone or tablet on its side has them in a column, the moon lowest. Pip stands at the edge of the board and is the button for help, with a sign at his feet that says so |
 | Solved | Low card at the edge. Pip and the animal stay in view |
 | End of a part | Calm. The animal swims to the pool, Pip waves, and two buttons of the same size and colour offer "Done for now" and "On along the coast" |
 | End of the journey | The card of the last part to be finished: "The whole coast is free!", the whole pool with every animal and treasure, Pip cheers, and "Done for now" beside "Sea map". Nothing says that there is more |
 | Tide pool | The animals and treasures that were earned, and the moon. Tapping one makes it do something and says what it was for |
-| Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about |
+| Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about. The cross, the title and Back stay at the top while a page scrolls, and a soft shadow says that there is more. On a phone on its side the parts of the corner stand in one row |
 
 **Which level is open.** A level is open when at most one level before it is unsolved and the first level of its part is solved. Levels 1 to 4 are the exception: they open one at a time, so that no child passes over wood, iron or the moon. A solved level stays open. The solved card offers the second open level as a small second button.
 

@@ -17,3 +17,19 @@ export function readInsets() {
   probe.remove();
   return insets;
 }
+
+/** The edges a notch or a round corner takes, in CSS pixels. */
+export function readSafe() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;'
+    + 'padding:0 var(--safe-right) var(--safe-bottom) var(--safe-left)';
+  document.body.appendChild(probe);
+  const style = window.getComputedStyle(probe);
+  const safe = {
+    right: parseFloat(style.paddingRight) || 0,
+    bottom: parseFloat(style.paddingBottom) || 0,
+    left: parseFloat(style.paddingLeft) || 0,
+  };
+  probe.remove();
+  return safe;
+}

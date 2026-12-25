@@ -23,7 +23,9 @@
   align-items: center;
   gap: var(--space-2);
 }
-.play-top .play-home { flex: none; min-width: 52px; min-height: 52px; }
+.play-top .play-home { position: relative; flex: none; min-width: 52px; min-height: 52px; }
+/* A finger at the very edge of the screen counts for Home too. */
+.play-top .play-home::after { content: ''; position: absolute; top: -12px; right: -10px; bottom: -4px; left: -12px; }
 .play-label { min-width: 0; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; }
 
 /* Again, Step back and the moon: the moon at the right thumb. */
@@ -46,7 +48,7 @@
 .play-word { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .play-bottom .play-undo { flex: 0 1 108px; min-width: 76px; min-height: 68px; font-size: 15px; }
 /* As wide as its word: "Recommencer" stays whole. */
-.play-bottom .play-again { flex: 0 0 auto; min-width: 76px; min-height: 56px; font-size: 13px; }
+.play-bottom .play-again { flex: 0 0 auto; min-width: 76px; min-height: 56px; font-size: 15px; }
 .play-again .play-icon { width: 22px; height: 22px; }
 
 /* The moon: a piece of night sky, with where the water goes beside it. */
@@ -85,11 +87,13 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-/* The sign that says: ask me. */
+/* The sign that says: ask me. It stands low, at Pip's feet: at his head it lay
+ * over his eyes when he looks up at a hint, and higher than this a piece that
+ * hangs beside him would come under it. */
 .play-sign {
   position: absolute;
-  top: -2px;
-  right: 0;
+  right: -6px;
+  bottom: -10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -146,6 +150,7 @@
   .play-label { font-size: 17px; }
   .play-bottom { gap: var(--space-2); }
   .play-bottom .play-undo { flex-basis: 84px; font-size: 14px; }
+  .play-bottom .play-again { font-size: 14px; }
   .play-bottom .play-moon { min-width: 96px; }
   .play-art--moon { width: 40px; height: 40px; }
   .play-bubble { font-size: 15px; }
@@ -165,7 +170,7 @@
   .play-art--moon { width: 60px; height: 60px; }
   .play-art--down, .play-art--up { width: 28px; height: 56px; }
   .play-pip { width: 104px; height: 96px; margin: -30px 0 0 -52px; }
-  .play-sign { width: 44px; height: 44px; }
+  .play-sign { bottom: -16px; width: 44px; height: 44px; }
   .play-art--ask { width: 30px; height: 30px; }
   .play-bubble { font-size: 24px; padding: var(--space-2) var(--space-3); }
   .play-speaker { width: 30px; height: 30px; }
@@ -191,7 +196,7 @@
   }
   .play-bottom .play-undo, .play-bottom .play-again, .play-bottom .play-moon { flex: none; width: 100%; min-width: 0; }
   /* Beside its picture, or under it when the word is long. */
-  .play-bottom .play-again { min-height: var(--button-small); flex-direction: row; flex-wrap: wrap; align-content: center; gap: 0 var(--space-1); }
+  .play-bottom .play-again { min-height: 52px; padding-left: 0; padding-right: 0; font-size: 14px; flex-direction: row; flex-wrap: wrap; align-content: center; gap: 0 var(--space-1); }
   /* Left and right are sides of the hand here, not of the language. */
   :root[dir="rtl"] .play-top { align-items: flex-end; }
   .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }
@@ -200,7 +205,12 @@
   :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
 }
 
-/* A phone on its side has a narrow column: a smaller word for the level. */
+/* A phone on its side has a narrow column: a smaller word for the level. The
+ * lowest holes come down to Pip there, so his button begins at his head and the
+ * sign stands at his feet: a finger on a hole never lands on him. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-label { font-size: 17px; }
+  .play-pip { height: 52px; margin-top: -4px; }
+  /* Pip stands near the lower edge here: the sign stays on the screen. */
+  .play-sign { right: -10px; bottom: 0; }
 }
