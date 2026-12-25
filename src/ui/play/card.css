@@ -70,6 +70,18 @@
   .play-card .play-choices .play-small { flex: 1 1 0; }
 }
 
+/* A small phone on its side: a treasure makes the card too tall, and what hangs
+ * off it is Again and the other level. So the picture and the words are smaller
+ * and Next stands flatter. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-card { gap: 2px; }
+  .play-card h2 { font-size: 18px; line-height: 1.2; }
+  .play-card .play-treasure { width: 44px; height: 44px; }
+  .play-card .play-choices { gap: 6px; }
+  .play-card .play-choices .play-main { flex-direction: row; justify-content: center; gap: var(--space-1); min-height: 52px; }
+  .play-card .play-choices .play-small { min-height: 52px; }
+}
+
 /* A tablet has room for larger words and buttons. */
 @media (min-width: 700px) and (min-height: 600px) {
   .play-card { gap: var(--space-2); padding: var(--space-3); font-size: 22px; }

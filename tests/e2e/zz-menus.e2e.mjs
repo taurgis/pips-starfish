@@ -1,12 +1,13 @@
 /**
- * The settings and the grown-ups corner on small screens: the way out stays in
- * reach while a page scrolls, it is seen that there is more, and no word is
- * broken in two.
+ * The settings, the grown-ups corner, the sea map and the card after a level on
+ * small screens: the way out stays in reach, it is seen that there is more, no
+ * word is broken in two, and no button hangs off a card.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { challengeWords } from '../../src/ui/base/parental-gate.js';
-import { key, serveGame } from './game.mjs';
+import { LEVELS } from '../../src/levels/index.js';
+import { arrived, key, quiet, serveGame, tap } from './game.mjs';
 
 const game = serveGame();
 
@@ -111,6 +112,28 @@ test('a finger at the edge counts for Home, and a part shows its levels whole on
   await page.waitForTimeout(500);
   await page.touchscreen.tap(3, 3);
   await page.waitForFunction(() => window.__pip.level() === null, null, { timeout: 10_000 });
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
+test('on a small phone on its side nothing hangs off the card with a treasure', { timeout: 200_000 }, async () => {
+  const { context, page, problems } = await game.open(SIDEWAYS, { solved: [1, 2, 3, 4, 5, 6, 7, 8], locale: 'ja', localeChosen: true });
+  await press(page, key('play'));
+  await arrived(page, 9);
+  for (const move of LEVELS[8].plan) {
+    if ('moon' in move) await press(page, key('moon'));
+    else if ('pop' in move) await tap(page, { bubble: move.pop });
+    else {
+      await tap(page, { star: move.from });
+      await page.waitForTimeout(200);
+      await tap(page, { hole: move.to });
+    }
+    await quiet(page);
+  }
+  await page.waitForSelector('.play-treasure', { timeout: 60_000 });
+  await page.waitForTimeout(1000);
+  const hidden = await page.locator('.play-card').evaluate((card) => card.scrollHeight - card.clientHeight);
+  assert.equal(hidden, 0, 'pixels of the card out of sight');
   assert.deepEqual(problems, []);
   await context.close();
 });
