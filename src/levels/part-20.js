@@ -82,38 +82,40 @@ export const LEVELS = [
   // The little boat at its bell: burst the bubble under the mast, and it sails home.
   {
     id: 195, place: 'harbour', role: 'breather', dots: 1,
-    holes: [[0, -1.5], [-1, -1.5], [1, -0.5], [0, 0.5], [-2, 0.5], [0.01, 1.55]],
+    holes: [[0, -1.5], [-1, -1.5], [1, -0.5], [0, 0.5], [-2, 0.5], [1.25, 2.5]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'iron', holes: [[-1.349, 2.184], [0.01, 1.55], [1.369, 0.916]] },
+      { kind: 'iron', holes: [[1.25, 2.5], [1.25, 1.5], [1.25, 0.5]] },
       { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
       { kind: 'iron', holes: [[0, -1.5], [0, -0.5], [0, 0.5]], air: true },
       { kind: 'wood', holes: [[0, 0.5], [1, -0.5]] },
     ],
     bell: [-2, -0.75],
     guard: { piece: 0, hole: 5 },
-    window: [1.25, 1.25, 1],
+    window: [1.25, 1, 1],
     animal: 'flounder',
     plan: [{ from: 2, to: 4 }, { from: 3, to: 2 }, { pop: 2 }, { from: 0, to: 3 }, { from: 1, to: 0 }, { from: 5, to: 1 }],
   },
   // The harbour gate: one post sinks at once, the beam waits for the flood, the lamp post stays.
   {
     id: 196, place: 'harbour', role: 'twist', dots: 2,
-    holes: [[-0.5, 0.5], [1.5, -0.5], [0.5, 1.5], [2, 0.5], [1, -2.5], [0, -0.5]],
-    stars: [0, 1, 2],
+    holes: [[-2, -0.5], [1, -1.5], [1, -2.5], [-2, 0.5], [-0.5, 1], [-2, 1.5], [0, 2.5], [-0.47, -1.38]],
+    stars: [0, 1, 2, 3, 4, 7],
     pieces: [
-      { kind: 'wood', holes: [[-0.5, -0.5], [-0.5, 0.5], [-0.5, 1.5]] },
-      { kind: 'wood', holes: [[1.5, -2.5], [1.5, -1.5], [1.5, -0.5], [1.5, 0.5]] },
-      { kind: 'wood', holes: [[-1, 1], [0.5, 1.5], [2, 2]] },
+      { kind: 'wood', holes: [[-1.354, -0.496], [-0.47, -1.38], [0.414, -2.264]] },
+      { kind: 'iron', holes: [[-2, -1.5], [-2, -0.5], [-2, 0.5]] },
+      { kind: 'iron', holes: [[1, -2.5], [1, -1.5], [1, -0.5], [1, 0.5]] },
+      { kind: 'iron', holes: [[-2, 0.5], [-0.5, 1], [1, 1.5]] },
     ],
     moon: true,
     sea: 'ebb',
-    lamp: 1,
-    crab: 4,
-    anemones: [2],
-    window: [-1.25, 1.25, 0.9],
+    lamp: 2,
+    crab: 6,
+    anemones: [4],
+    guard: { piece: 0, hole: 7 },
+    window: [-1, -0.5, 0.8],
     animal: 'flounder',
-    plan: [{ moon: true }, { moon: true }, { from: 0, to: 3 }, { moon: true }, { from: 2, to: 4 }],
+    plan: [{ from: 0, to: 5 }, { from: 3, to: 6 }, { moon: true }, { from: 4, to: 0 }, { from: 7, to: 3 }],
   },
   // The pulley: the hook wakes her as the water comes back, and the rope swings right over.
   {
@@ -155,10 +157,10 @@ export const LEVELS = [
   // The great crane: three taps on the moon; the arm wakes her and the mast rings the bell.
   {
     id: 199, place: 'harbour', role: 'peak', dots: 3,
-    holes: [[-1, 1.5], [-1, -2.5], [1, 1.5], [1, -0.5], [0, 0.5], [2, -2.5], [0.75, -1.5]],
+    holes: [[-1, 1.5], [-1, -2.5], [1, 1.5], [1, -0.5], [0, 0.5], [2, -2.5], [0.38, -1.63]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'iron', holes: [[-0.75, -1.5], [0.75, -1.5], [2.25, -1.5]] },
+      { kind: 'iron', holes: [[-0.681, -0.569], [0.38, -1.63], [1.441, -2.691]] },
       { kind: 'wood', holes: [[-1, -2.5], [-1, -1.5], [-1, -0.5], [-1, 0.5], [-1, 1.5]] },
       { kind: 'iron', holes: [[-1, 1.5], [0, 1.5], [1, 1.5], [2, 1.5]] },
       { kind: 'wood', holes: [[1, -0.5], [1, 0.5], [1, 1.5]] },
@@ -170,17 +172,17 @@ export const LEVELS = [
     bell: [-2, -1.5],
     anemones: [1, 5],
     guard: { piece: 0, hole: 6 },
-    window: [-0.5, -1.25, 1],
+    window: [-0.5, -0.75, 1],
     animal: 'flounder',
     plan: [{ moon: true }, { from: 0, to: 5 }, { moon: true }, { from: 3, to: 0 }, { moon: true }, { from: 1, to: 3 }, { from: 4, to: 1 }, { from: 2, to: 4 }, { from: 6, to: 2 }],
   },
   // The great ship comes home: she rings the harbour bell, and her wheel stays with its lamp lit.
   {
     id: 200, place: 'harbour', role: 'feast', dots: 1,
-    holes: [[-1, -1.5], [1, -1.5], [1, -0.5], [0, 2.5], [0, 1.5], [2, 1.5], [-1.9, 0.5]],
+    holes: [[-1, -1.5], [1, -1.5], [1, -0.5], [0, 2.5], [0, 1.5], [2, 1.5], [-0.42, -0.44]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'wood', holes: [[-1.9, -0.75], [-1.9, 0.5], [-1.9, 1.75]] },
+      { kind: 'wood', holes: [[-1.553, -0.968], [-0.42, -0.44], [0.713, 0.088]] },
       { kind: 'float', holes: [[2, -1.5], [1, -1.5], [0, -1.5], [-1, -1.5], [-2, -1.5]] },
       { kind: 'wood', holes: [[-1, 0.5], [-1, -0.5], [-1, -1.5]] },
       { kind: 'wood', holes: [[1, 0.5], [1, -0.5], [1, -1.5]] },

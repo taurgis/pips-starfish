@@ -75,7 +75,7 @@ export const LEVELS = [
       { kind: 'wood', holes: [[1, 0.5], [0, 0.5], [2, 0.5], [1, -0.5], [1, 1.5]], body: { line: [[1, 0.5]], r: 1.34 } },
       { kind: 'wood', holes: [[-0.5, -2.5], [-0.5, -1.5], [-0.5, -0.5]] },
     ],
-    window: [-0.25, 0.5, 0.8],
+    window: [-0.4, 0.65, 1],
     animal: 'ray',
     plan: [{ from: 1, to: 5 }, { from: 0, to: 1 }, { from: 5, to: 3 }, { from: 2, to: 5 }],
     lesson: { idea: 'hook' },
@@ -133,10 +133,10 @@ export const LEVELS = [
   // The captain's corner: the helm goes first; then two swings of the chart hook reach the sleeper.
   {
     id: 39, place: 'wreck', role: 'peak', dots: 3,
-    holes: [[0, 0], [2, 0], [-2, 0], [-1, 1], [-1, -1], [-2, -2], [0, -2], [2, 2.5], [1.21, -1.71]],
+    holes: [[0, 0], [2, 0], [-2, 0], [-1, 1], [-1, -1], [-2, -2], [0, -2], [2, 2.5], [-0.5, 2]],
     stars: [0, 1, 2, 3, 4, 5, 6, 8],
     pieces: [
-      { kind: 'wood', holes: [[0.326, -0.826], [1.21, -1.71], [2.094, -2.594]] },
+      { kind: 'iron', holes: [[-1.75, 2], [-0.5, 2], [0.75, 2]] },
       { kind: 'wood', holes: [[1, 0], [2, 0], [0, 0], [1, 1], [1, -1]], body: { line: [[1, 0]], r: 1.34 } },
       { kind: 'wood', holes: [[-2, -1], [-2, 0], [-2, 1]] },
       { kind: 'iron', holes: [[-2, 1], [-1, 1], [-1, 0], [-1, -1]], body: { line: [[-2, 1], [-1, 1], [-1, -1]] } },
@@ -144,7 +144,7 @@ export const LEVELS = [
     ],
     asleep: [5],
     guard: { piece: 0, hole: 8 },
-    window: [0.5, -1, 0.8],
+    window: [0.5, 2, 0.8],
     animal: 'ray',
     plan: [{ from: 0, to: 7 }, { from: 1, to: 0 }, { from: 3, to: 1 }, { from: 2, to: 3 }, { from: 4, to: 2 }, { from: 5, to: 4 }, { from: 6, to: 5 }, { from: 8, to: 6 }],
   },

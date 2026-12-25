@@ -6,7 +6,7 @@ import { HALF, atStart, distance } from '../../src/core/shape.js';
 import { start } from '../../src/core/rules.js';
 import { analyse } from './analyse.js';
 import { BOARD } from './limits.js';
-import { EYES, OVER_MIDDLE } from './porthole.js';
+import { ON_AN_EYE, OVER_MIDDLE, eyesOf } from './porthole.js';
 
 /** @typedef {import('../../src/contracts.js').Level} Level */
 /** @typedef {import('../../src/contracts.js').Point} Point */
@@ -40,11 +40,10 @@ function portholes(/** @type {Level} */ level) {
 /** Whether a piece held at `held` lies well over this porthole and leaves the eyes and holes free. */
 function fits(/** @type {Level} */ level, /** @type {[number, number, number]} */ window, /** @type {Point} */ held, /** @type {Piece} */ piece) {
   const [x, y, r] = window;
-  const [low, high] = EYES[level.animal];
   const pose = atStart(piece);
   return Math.abs(held[0]) <= BOARD.x && Math.abs(held[1]) <= BOARD.y && apart(held, window) >= r * BOARD.porthole + BOARD.ring
     && level.holes.every((hole) => apart(hole, held) >= BOARD.apart && distance(hole, piece, pose) >= HALF * 0.75)
-    && distance([x, y], piece, pose) <= OVER_MIDDLE && distance([x, y + (r * (low + high)) / 2], piece, pose) > 0.05;
+    && distance([x, y], piece, pose) <= OVER_MIDDLE && eyesOf(level, window).every((eye) => distance(eye, piece, pose) > ON_AN_EYE);
 }
 
 /** Every board with a guard that looks right, the nearest to the drawn porthole first. */

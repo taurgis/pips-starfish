@@ -38,10 +38,10 @@ export const LEVELS = [
   // The davit with its chain: let the chain go, and the ebb drops the arm to the bell.
   {
     id: 23, place: 'wreck', role: 'twist', dots: 2,
-    holes: [[-1, 0], [-1, 1], [1, 1], [1, 0], [2, -2.5], [1.21, -1.54]],
+    holes: [[-1, 0], [-1, 1], [1, 1], [1, 0], [2, -2.5], [1.16, -1.08]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'iron', holes: [[0.149, -2.601], [1.21, -1.54], [2.271, -0.479]] },
+      { kind: 'iron', holes: [[0.027, -1.608], [1.16, -1.08], [2.293, -0.552]] },
       { kind: 'wood', holes: [[-1, -2], [-1, -1], [-1, 0], [-1, 1]] },
       { kind: 'wood', holes: [[-1, 1], [0, 1], [1, 1]] },
       { kind: 'iron', holes: [[1, 0], [1, 1]] },
@@ -49,7 +49,7 @@ export const LEVELS = [
     moon: true,
     bell: [-2.25, -0.25],
     guard: { piece: 0, hole: 5 },
-    window: [0.5, -2.25, 0.8],
+    window: [0.25, -1.5, 0.8],
     animal: 'ray',
     plan: [{ from: 0, to: 4 }, { from: 2, to: 0 }, { from: 3, to: 2 }, { moon: true }, { from: 1, to: 3 }, { from: 5, to: 1 }],
   },
@@ -164,10 +164,10 @@ export const LEVELS = [
   // The little ship on the sand: the water comes in, her mast rings the bell, and she comes loose.
   {
     id: 30, place: 'wreck', role: 'feast', dots: 1,
-    holes: [[-2, -2], [-1, -2], [-1, 0], [1, 0], [1, 1], [-1.13, 1.12]],
+    holes: [[-2, -2], [-1, -2], [-1, 0], [1, 0], [1, 1], [-1.13, 1.63]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'wood', holes: [[-2.191, 0.059], [-1.13, 1.12], [-0.069, 2.181]] },
+      { kind: 'wood', holes: [[-2.191, 2.691], [-1.13, 1.63], [-0.069, 0.569]] },
       { kind: 'iron', holes: [[-2, -2], [-1, -2], [0, -2], [1, -2], [2, -2]] },
       { kind: 'wood', holes: [[-1, -2], [-1, -1], [-1, 0]] },
       { kind: 'wood', holes: [[1, -2], [1, -1], [1, 0], [1, 1]] },
@@ -177,7 +177,7 @@ export const LEVELS = [
     sea: 'ebb',
     bell: [2, 0.5],
     guard: { piece: 0, hole: 5 },
-    window: [-0.25, 2, 0.9],
+    window: [-0.25, 0.75, 0.9],
     animal: 'seahorse',
     plan: [{ moon: true }, { from: 0, to: 4 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 5, to: 3 }],
   },

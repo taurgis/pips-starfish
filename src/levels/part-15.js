@@ -46,10 +46,10 @@ export const LEVELS = [
   // The sledge with a lamp: the wooden sides float off and the iron runner stays, with its light.
   {
     id: 143, place: 'ice', role: 'twist', dots: 2,
-    holes: [[1, -1.5], [-1, -1.5], [1, 0.5], [-1, 0.5], [-1, -2.5], [-0.91, 1.58]],
+    holes: [[1, -1.5], [-1, -1.5], [1, 0.5], [-1, 0.5], [-1, -2.5], [-0.91, 2.17]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'iron', holes: [[-2.043, 1.052], [-0.91, 1.58], [0.223, 2.108]] },
+      { kind: 'iron', holes: [[-2.043, 2.698], [-0.91, 2.17], [0.223, 1.642]] },
       { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5], [2, -1.5]] },
       { kind: 'wood', holes: [[-1, -1.5], [-1, -0.5], [-1, 0.5]] },
       { kind: 'wood', holes: [[-2, 0.5], [-1, 0.5], [0, 0.5], [1, 0.5]] },
@@ -59,7 +59,7 @@ export const LEVELS = [
     anemones: [2],
     lamp: 1,
     guard: { piece: 0, hole: 5 },
-    window: [0, 2, 0.8],
+    window: [0, 1.75, 0.8],
     animal: 'seal',
     plan: [{ from: 0, to: 4 }, { from: 4, to: 0 }, { from: 1, to: 4 }, { moon: true }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 5, to: 3 }],
   },
@@ -76,7 +76,7 @@ export const LEVELS = [
     moon: true,
     sea: 'ebb',
     anemones: [0],
-    window: [1, -0.5, 1],
+    window: [1.05, -0.5, 1],
     animal: 'penguin',
     plan: [{ from: 1, to: 2 }, { moon: true }, { from: 0, to: 1 }],
   },

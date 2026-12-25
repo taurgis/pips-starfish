@@ -17,7 +17,7 @@ export const LEVELS = [
       { kind: 'iron', holes: [[1, 1.5], [0, 0.5]] },
     ],
     crab: 3,
-    window: [1, -0.25, 1],
+    window: [1.05, -0.25, 1],
     animal: 'jellyfish',
     plan: [{ from: 0, to: 2 }, { from: 1, to: 3 }],
   },

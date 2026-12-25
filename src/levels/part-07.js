@@ -94,10 +94,10 @@ export const LEVELS = [
   // The marker post: the two arms make way, and only then can the post swing round to the bell.
   {
     id: 66, place: 'kelp', role: 'sly', dots: 3,
-    holes: [[0, 0.5], [0, -0.5], [-2, 0.5], [2, -0.5], [2, -2.5], [-0.75, -2.35]],
+    holes: [[0, 0.5], [0, -0.5], [-2, 0.5], [2, -0.5], [2, -2.5], [-1, -2.35]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'wood', holes: [[-2, -2.35], [-0.75, -2.35], [0.5, -2.35]] },
+      { kind: 'wood', holes: [[-2.25, -2.35], [-1, -2.35], [0.25, -2.35]] },
       { kind: 'wood', holes: [[0, -1.5], [0, -0.5], [0, 0.5], [0, 1.5]] },
       { kind: 'wood', holes: [[-2, 0.5], [-1, 0.5], [0, 0.5]] },
       { kind: 'wood', holes: [[0, -0.5], [1, -0.5], [2, -0.5]] },
@@ -105,7 +105,7 @@ export const LEVELS = [
     bell: [1.75, 1.5],
     lamp: 3,
     guard: { piece: 0, hole: 5 },
-    window: [0.25, -2, 0.9],
+    window: [0, -2, 0.9],
     animal: 'cuttlefish',
     plan: [{ from: 2, to: 4 }, { from: 3, to: 2 }, { from: 0, to: 3 }, { from: 1, to: 0 }, { from: 3, to: 1 }, { from: 0, to: 3 }, { from: 5, to: 0 }],
   },
@@ -147,10 +147,10 @@ export const LEVELS = [
   // The lighthouse: its tower leans on the upper deck to make way, and the foot can reach the bell.
   {
     id: 69, place: 'kelp', role: 'peak', dots: 3,
-    holes: [[0, 1.5], [0, -1.5], [1, 1.5], [0, -2.5], [1.9, -1.1]],
+    holes: [[0, 1.5], [0, -1.5], [1, 1.5], [0, -2.5], [0.57, -0.42]],
     stars: [0, 1, 2, 4],
     pieces: [
-      { kind: 'iron', holes: [[1.9, -2.6], [1.9, -1.1], [1.9, 0.4]] },
+      { kind: 'iron', holes: [[-0.491, 0.641], [0.57, -0.42], [1.631, -1.481]] },
       { kind: 'wood', holes: [[0, -1.5], [0, -0.5], [0, 0.5], [0, 1.5]] },
       { kind: 'wood', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
       { kind: 'wood', holes: [[-1, 1.5], [0, 1.5], [1, 1.5]] },
@@ -159,9 +159,9 @@ export const LEVELS = [
     bell: [-1, -2.75],
     lamp: 1,
     guard: { piece: 0, hole: 4 },
-    window: [1.5, -2.25, 0.9],
+    window: [1.4500000000000015, -0.95, 0.8],
     animal: 'otter',
-    plan: [{ from: 1, to: 3 }, { moon: true }, { from: 0, to: 1 }, { from: 2, to: 0 }, { from: 4, to: 2 }],
+    plan: [{ from: 1, to: 3 }, { from: 0, to: 1 }, { moon: true }, { from: 2, to: 0 }, { from: 4, to: 2 }],
   },
   // The row of lamps: three posts come off the long beam that carries the lamp.
   {

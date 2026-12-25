@@ -116,10 +116,10 @@ export const LEVELS = [
   // The tent: everything floats away but the side with the lamp on it.
   {
     id: 157, place: 'ice', role: 'mix', dots: 2,
-    holes: [[-1, 0.5], [0, 1.5], [1, 0.5], [-1, -1.5], [0, -1.5], [-1, -2.5], [1.9, -1.1]],
+    holes: [[-1, 0.5], [0, 1.5], [1, 0.5], [-1, -1.5], [0, -1.5], [-1, -2.5], [1.95, -1.1]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'iron', holes: [[1.9, -2.6], [1.9, -1.1], [1.9, 0.4]] },
+      { kind: 'iron', holes: [[1.95, -2.6], [1.95, -1.1], [1.95, 0.4]] },
       { kind: 'iron', holes: [[-2, -0.5], [-1, 0.5], [0, 1.5]] },
       { kind: 'wood', holes: [[0, 1.5], [1, 0.5], [2, -0.5]] },
       { kind: 'wood', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
@@ -157,10 +157,10 @@ export const LEVELS = [
   // The sledge: the sleeper on the left and the anemone on the upright, with four irons to take apart in order.
   {
     id: 159, place: 'ice', role: 'peak', dots: 3,
-    holes: [[-1, -1.5], [0, -1.5], [1, -0.5], [-1, -0.5], [1, 1.5], [0, 0.5], [-0.59, 1.67]],
+    holes: [[-1, -1.5], [0, -1.5], [1, -0.5], [-1, -0.5], [1, 1.5], [0, 0.5], [-1.03, 0.62]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'wood', holes: [[-1.949, 1.036], [-0.59, 1.67], [0.769, 2.304]] },
+      { kind: 'iron', holes: [[-2.091, -0.441], [-1.03, 0.62], [0.031, 1.681]] },
       { kind: 'iron', holes: [[-2, -0.5], [-1, -0.5], [0, -0.5], [1, -0.5], [2, -0.5]] },
       { kind: 'iron', holes: [[-2, -1.5], [-1, -1.5], [0, -1.5], [1, -1.5]] },
       { kind: 'iron', holes: [[-1, -1.5], [-1, -0.5]] },
@@ -171,7 +171,7 @@ export const LEVELS = [
     anemones: [4],
     asleep: [3],
     guard: { piece: 0, hole: 6 },
-    window: [-1.5, 1.25, 0.8],
+    window: [-0.5, 1.5, 0.8],
     animal: 'seal',
     plan: [{ from: 1, to: 5 }, { from: 0, to: 1 }, { moon: true }, { from: 4, to: 0 }, { from: 2, to: 4 }, { from: 3, to: 2 }, { from: 0, to: 3 }, { from: 6, to: 0 }],
   },

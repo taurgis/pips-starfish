@@ -39,17 +39,17 @@ export const LEVELS = [
   // The tube worms: the bell hangs high, and the tallest worm wears a bubble.
   {
     id: 123, place: 'deep', role: 'twist', dots: 2,
-    holes: [[-1, -0.5], [1, -1.5], [0, -1.5], [0, -2.5], [0.76, 2.04]],
+    holes: [[-1, -0.5], [1, -1.5], [0, -1.5], [0, -2.5], [0.94, 1.69]],
     stars: [0, 1, 2, 4],
     pieces: [
-      { kind: 'iron', holes: [[-0.599, 2.674], [0.76, 2.04], [2.119, 1.406]] },
+      { kind: 'iron', holes: [[-0.289, 2.55], [0.94, 1.69], [2.169, 0.83]] },
       { kind: 'iron', holes: [[-1, -1.5], [-1, -0.5], [-1, 0.5]] },
       { kind: 'iron', holes: [[0, -1.5], [0, -0.5], [0, 0.5], [0, 1.5]], air: true },
       { kind: 'wood', holes: [[1, -1.5], [1, -0.5]] },
     ],
     bell: [-1, 1.75],
     guard: { piece: 0, hole: 4 },
-    window: [1.5, 1.25, 0.8],
+    window: [1.5, 0.75, 0.8],
     animal: 'anglerfish',
     plan: [{ from: 0, to: 3 }, { from: 1, to: 0 }, { pop: 2 }, { from: 2, to: 1 }, { from: 4, to: 2 }],
   },

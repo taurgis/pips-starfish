@@ -9,17 +9,17 @@ export const LEVELS = [
   // The lighthouse: the gallery goes with the current, and the tower with its lamp stays.
   {
     id: 181, place: 'harbour', role: 'show', dots: 1,
-    holes: [[0, 0.5], [0, -0.5], [-1, 0.5], [1, -0.5], [0.24, 2.05]],
+    holes: [[0, 0.5], [0, -0.5], [-1, 0.5], [1, -0.5], [1.75, 1]],
     stars: [0, 1, 2, 4],
     pieces: [
-      { kind: 'iron', holes: [[-1.119, 1.416], [0.24, 2.05], [1.599, 2.684]] },
+      { kind: 'iron', holes: [[1.75, -0.5], [1.75, 1], [1.75, 2.5]] },
       { kind: 'wood', holes: [[0, -2.5], [0, -1.5], [0, -0.5], [0, 0.5]] },
       { kind: 'wood', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]] },
     ],
     current: 'left',
     lamp: 1,
     guard: { piece: 0, hole: 4 },
-    window: [-1, 1.75, 1],
+    window: [1.5, 2, 0.8],
     animal: 'flounder',
     plan: [{ from: 0, to: 3 }, { from: 2, to: 0 }, { from: 4, to: 2 }],
   },
@@ -44,10 +44,10 @@ export const LEVELS = [
   // The tripod of the bell: the crossbar wakes her, and then one leg swings up to the bell.
   {
     id: 183, place: 'harbour', role: 'twist', dots: 2,
-    holes: [[-1, -0.5], [0, 0.5], [1, -0.5], [2, 1.5], [-2, -1.5], [1, -2.5], [0.49, -1.45]],
+    holes: [[-1, -0.5], [0, 0.5], [1, -0.5], [2, 1.5], [-2, -1.5], [1, -2.5], [-0.55, -1.9]],
     stars: [0, 1, 2, 6],
     pieces: [
-      { kind: 'iron', holes: [[-0.869, -2.084], [0.49, -1.45], [1.849, -0.816]] },
+      { kind: 'iron', holes: [[-1.909, -2.534], [-0.55, -1.9], [0.809, -1.266]] },
       { kind: 'iron', holes: [[-2, -1.5], [-1, -0.5], [0, 0.5]] },
       { kind: 'wood', holes: [[2, -1.5], [1, -0.5], [0, 0.5]] },
       { kind: 'float', holes: [[1, -0.5], [0, -0.5], [-1, -0.5]] },
@@ -55,7 +55,7 @@ export const LEVELS = [
     asleep: [2],
     bell: [0.25, 1.75],
     guard: { piece: 0, hole: 6 },
-    window: [-0.75, -1.75, 1],
+    window: [0.25, -1.25, 0.8],
     animal: 'flounder',
     plan: [{ from: 0, to: 4 }, { from: 1, to: 5 }, { from: 4, to: 1 }, { from: 2, to: 0 }, { from: 1, to: 2 }, { from: 6, to: 1 }],
   },

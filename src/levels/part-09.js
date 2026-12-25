@@ -61,16 +61,16 @@ export const LEVELS = [
   // The goblet: pop the bubble in the stem, and the two sides of the cup float away.
   {
     id: 84, place: 'grotto', role: 'breather', dots: 1,
-    holes: [[0, -0.5], [-2, 1.5], [2, 1.5], [0, -2.5], [1, -2.5], [0.28, 1.12]],
+    holes: [[0, -0.5], [-2, 1.5], [2, 1.5], [0, -2.5], [1, -2.5], [0.74, 2.05]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'wood', holes: [[-0.781, 2.181], [0.28, 1.12], [1.341, 0.059]] },
+      { kind: 'wood', holes: [[-0.619, 1.416], [0.74, 2.05], [2.099, 2.684]] },
       { kind: 'wood', holes: [[-2, 1.5], [-1, 0.5], [0, -0.5]] },
       { kind: 'wood', holes: [[2, 1.5], [1, 0.5], [0, -0.5]] },
       { kind: 'iron', holes: [[0, -2.5], [0, -1.5], [0, -0.5]], air: true },
     ],
     guard: { piece: 0, hole: 5 },
-    window: [-0.25, 2, 0.8],
+    window: [-0.5, 1.75, 0.9],
     animal: 'octopus',
     plan: [{ from: 0, to: 4 }, { pop: 3 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 5, to: 3 }],
   },
@@ -103,7 +103,7 @@ export const LEVELS = [
       { kind: 'iron', holes: [[0, -0.5], [0, -1.5]] },
     ],
     asleep: [1],
-    window: [-0.25, 1.75, 1],
+    window: [-0.3, 1.75, 1],
     animal: 'lobster',
     plan: [{ pop: 0 }, { from: 0, to: 2 }, { from: 1, to: 3 }, { from: 3, to: 1 }],
   },
@@ -135,7 +135,7 @@ export const LEVELS = [
       { kind: 'iron', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]], air: true },
     ],
     bell: [-2.25, -1.5],
-    window: [-0.25, 1.75, 1],
+    window: [-0.3, 1.75, 1],
     animal: 'lobster',
     plan: [{ from: 1, to: 2 }, { from: 2, to: 1 }, { pop: 2 }, { from: 0, to: 2 }],
   },
@@ -143,10 +143,10 @@ export const LEVELS = [
   // to pop at the right moment.
   {
     id: 89, place: 'grotto', role: 'peak', dots: 3,
-    holes: [[1, 1.5], [-1, 1.5], [0, -0.5], [-1, -0.5], [-1, -1.5], [-2, 0.5], [1.38, -1.47]],
+    holes: [[1, 1.5], [-1, 1.5], [0, -0.5], [-1, -0.5], [-1, -1.5], [-2, 0.5], [1.01, -1.8]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'iron', holes: [[0.496, -2.354], [1.38, -1.47], [2.264, -0.586]] },
+      { kind: 'iron', holes: [[-0.123, -2.328], [1.01, -1.8], [2.143, -1.272]] },
       { kind: 'iron', holes: [[-1, 1.5], [0, 1.5], [1, 1.5]] },
       { kind: 'wood', holes: [[0, -0.5], [0, 0.5], [0, 1.5]] },
       { kind: 'iron', holes: [[-1, -0.5], [0, -0.5], [1, -0.5]], air: true },
@@ -154,9 +154,9 @@ export const LEVELS = [
     ],
     asleep: [4],
     guard: { piece: 0, hole: 6 },
-    window: [0.5, -2, 0.8],
+    window: [0, -2, 0.8],
     animal: 'moray',
-    plan: [{ from: 0, to: 5 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { pop: 3 }, { from: 3, to: 2 }, { from: 4, to: 3 }, { from: 3, to: 4 }, { from: 6, to: 3 }],
+    plan: [{ from: 2, to: 5 }, { from: 0, to: 2 }, { from: 1, to: 0 }, { pop: 3 }, { from: 5, to: 1 }, { from: 3, to: 5 }, { from: 4, to: 3 }, { from: 3, to: 4 }, { from: 6, to: 3 }],
   },
   // The chandelier: five arms and candles, and it all comes down piece by piece.
   {

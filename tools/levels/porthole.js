@@ -7,18 +7,37 @@ import { start } from '../../src/core/rules.js';
 /** @typedef {import('../../src/contracts.js').Level} Level */
 /** @typedef {ReturnType<typeof import('./graph.js').studyOf>} Study */
 
-/** From where to where each animal has its eyes, up from the middle of a porthole of radius 1. */
+/**
+ * Where each animal has its two eyes while it waits, from the middle of a porthole of radius 1.
+ * Measured on the figures, and held to them by tests/render/scene/eyes.test.js.
+ */
 export const EYES = Object.freeze({
-  octopus: [0.2, 0.48], crab: [0.17, 0.44], turtle: [0.4, 0.69], puffer: [-0.06, 0.26],
-  seahorse: [0.44, 0.73], ray: [-0.88, -0.66], otter: [0.55, 0.74], cuttlefish: [-0.04, 0.33],
-  moray: [0.21, 0.52], lobster: [-0.04, 0.17], jellyfish: [0.28, 0.54], anglerfish: [-0.18, 0.18],
-  penguin: [0.5, 0.7], seal: [0.4, 0.8], dolphin: [0.52, 0.72], flounder: [-0.14, 0.47],
+  octopus: [[-0.17, 0.35], [0.17, 0.35]], crab: [[-0.17, 0.3], [0.13, 0.3]], turtle: [[-0.15, 0.57], [0.14, 0.57]],
+  puffer: [[-0.24, 0.1], [0.24, 0.1]], seahorse: [[0.05, 0.58], [0.15, 0.58]], ray: [[-0.17, -0.75], [0.17, -0.75]],
+  otter: [[-0.1, 0.68], [0.11, 0.68]], cuttlefish: [[-0.24, 0.19], [0.24, 0.19]], moray: [[-0.04, 0.37], [0.3, 0.37]],
+  lobster: [[-0.11, 0.06], [0.11, 0.06]], jellyfish: [[-0.2, 0.44], [0.09, 0.44]], anglerfish: [[-0.2, -0.02], [0.2, -0.02]],
+  penguin: [[-0.13, 0.6], [0.13, 0.6]], seal: [[-0.06, 0.69], [0.16, 0.51]], dolphin: [[-0.1, 0.59], [-0.02, 0.59]],
+  flounder: [[0.51, 0], [0.46, 0.32]],
 });
+/** Where the way out is to the left, these lie the other way round (render/animals/rig.js). */
+export const TURNED = Object.freeze({
+  seal: [[-0.16, 0.51], [0.06, 0.69]], dolphin: [[0.02, 0.59], [0.1, 0.59]], flounder: [[-0.39, 0.32], [-0.57, 0.03]],
+});
+
+/** The two eyes of who waits behind this porthole, on the board. @returns {[number, number][]} */
+export function eyesOf(/** @type {Level} */ level, window = level.window) {
+  const [x, y, r] = window;
+  const spots = (x / r > 0.2 && TURNED[level.animal]) || EYES[level.animal] || [];
+  return spots.map(([ex, ey]) => [x + r * ex, y + r * ey]);
+}
+
+/** A piece whose edge comes this near the middle of an eye hides it. */
+export const ON_AN_EYE = 0.01;
+/** So does a starfish this near. */
+export const BY_AN_EYE = 0.36;
 
 /** A piece whose edge comes this near the middle of a porthole lies over its middle. */
 export const OVER_MIDDLE = 0.12;
-/** A starfish nearer than this to the eyes hides them. */
-const BY_A_STAR = 0.42;
 /** The piece of the lamp stays at the end, so then it is at least this far from the middle. */
 const LAMP_OFF = 0.8;
 
@@ -27,11 +46,8 @@ function atTheStart(/** @type {Level} */ level) {
   const out = [];
   const [x, y, r] = level.window;
   const state = start(level);
-  const [low, high] = EYES[level.animal] ?? [0, 0];
-  /** @type {[number, number]} */
-  const eye = [x, y + (r * (low + high)) / 2];
-  const hidden = state.stars.some((h) => Math.hypot(level.holes[h][0] - eye[0], level.holes[h][1] - eye[1]) < BY_A_STAR)
-    || state.pieces.some((pose, i) => pose && distance(eye, level.pieces[i], pose) <= 0.05);
+  const hidden = eyesOf(level).some((eye) => state.stars.some((h) => Math.hypot(level.holes[h][0] - eye[0], level.holes[h][1] - eye[1]) < BY_AN_EYE)
+    || state.pieces.some((pose, i) => pose && distance(eye, level.pieces[i], pose) <= ON_AN_EYE));
   if (hidden) out.push('the eyes of the animal are covered at the start');
   if (level.guard) {
     const piece = level.pieces[level.guard.piece];

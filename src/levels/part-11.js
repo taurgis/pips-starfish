@@ -26,17 +26,17 @@ export const LEVELS = [
   // The lamp over the golden V: the two arms lean on one peg and leave together.
   {
     id: 102, place: 'grotto', role: 'use', dots: 1,
-    holes: [[-1, -1.5], [1, -1.5], [0, -2.5], [0, 1.5], [1, 2.5], [-1.06, 0.57]],
+    holes: [[-1, -1.5], [1, -1.5], [0, -2.5], [0, 1.5], [1, 2.5], [-1, -0.35]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'wood', holes: [[-2.121, 1.631], [-1.06, 0.57], [0.001, -0.491]] },
+      { kind: 'wood', holes: [[-2.25, -0.35], [-1, -0.35], [0.25, -0.35]] },
       { kind: 'wood', holes: [[0, -2.5], [-1, -1.5]] },
       { kind: 'wood', holes: [[0, -2.5], [1, -1.5]] },
       { kind: 'wood', holes: [[-1, 1.5], [0, 1.5], [1, 1.5]] },
     ],
     lamp: 3,
     guard: { piece: 0, hole: 5 },
-    window: [0, 0, 1],
+    window: [0, 0, 0.9],
     animal: 'lobster',
     plan: [{ from: 0, to: 4 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 5, to: 2 }],
   },
@@ -77,10 +77,10 @@ export const LEVELS = [
   // The lighthouse: an iron tower on a long base, with the crab keeping watch.
   {
     id: 105, place: 'grotto', role: 'stretch', dots: 2,
-    holes: [[-2, -0.5], [0, -0.5], [0, 1.5], [1, -0.5], [2, -0.5], [0, 2.5], [0.45, -1.79]],
+    holes: [[-2, -0.5], [0, -0.5], [0, 1.5], [1, -0.5], [2, -0.5], [0, 2.5], [1, -2.35]],
     stars: [0, 1, 2, 3, 6],
     pieces: [
-      { kind: 'iron', holes: [[-0.779, -0.93], [0.45, -1.79], [1.679, -2.65]] },
+      { kind: 'iron', holes: [[-0.25, -2.35], [1, -2.35], [2.25, -2.35]] },
       { kind: 'wood', holes: [[-2, -0.5], [-1, -0.5], [0, -0.5]] },
       { kind: 'iron', holes: [[0, -0.5], [0, 0.5], [0, 1.5]] },
       { kind: 'wood', holes: [[0, -0.5], [1, -0.5], [2, -0.5]] },
@@ -88,7 +88,7 @@ export const LEVELS = [
     crab: 5,
     lamp: 1,
     guard: { piece: 0, hole: 6 },
-    window: [-0.75, -1.5, 1],
+    window: [0, -2, 0.9],
     animal: 'lobster',
     plan: [{ from: 2, to: 4 }, { from: 1, to: 5 }, { from: 3, to: 2 }, { from: 4, to: 1 }, { from: 6, to: 3 }],
   },
@@ -130,10 +130,10 @@ export const LEVELS = [
   // The treasure table: the lamp stays on the top while both legs are worked loose.
   {
     id: 108, place: 'grotto', role: 'mix', dots: 2,
-    holes: [[-1, -0.5], [-2, -1.5], [1, -0.5], [2, -1.5], [1, -2.5], [0, 2.5], [1.13, 0.51]],
+    holes: [[-1, -0.5], [-2, -1.5], [1, -0.5], [2, -1.5], [1, -2.5], [0, 2.5], [1, 0.65]],
     stars: [0, 1, 2, 3, 6],
     pieces: [
-      { kind: 'wood', holes: [[0.069, 1.571], [1.13, 0.51], [2.191, -0.551]] },
+      { kind: 'wood', holes: [[-0.25, 0.65], [1, 0.65], [2.25, 0.65]] },
       { kind: 'wood', holes: [[-1, -0.5], [-2, -1.5]] },
       { kind: 'wood', holes: [[1, -0.5], [2, -1.5]] },
       { kind: 'iron', holes: [[-1, -0.5], [0, -0.5], [1, -0.5]] },
@@ -141,7 +141,7 @@ export const LEVELS = [
     crab: 5,
     lamp: 3,
     guard: { piece: 0, hole: 6 },
-    window: [0, 1, 1],
+    window: [0, 1, 0.9],
     animal: 'lobster',
     plan: [{ from: 0, to: 4 }, { from: 4, to: 5 }, { from: 1, to: 0 }, { from: 2, to: 4 }, { from: 3, to: 1 }, { from: 6, to: 2 }],
   },

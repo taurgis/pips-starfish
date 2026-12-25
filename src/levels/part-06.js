@@ -80,26 +80,26 @@ export const LEVELS = [
   // The ship's wheel under its shelf: the wheel turns on its rim and rolls off, then the shelf follows.
   {
     id: 55, place: 'kelp', role: 'breather', dots: 1,
-    holes: [[0, 0.5], [0, -1.5], [1, 1.5], [-1, 1.5], [-1, -2.5], [1.04, -1.7]],
+    holes: [[0, 0.5], [0, -1.5], [1, 1.5], [-1, 1.5], [-1, -2.5], [1.39, -1.34]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'iron', holes: [[0.156, -2.584], [1.04, -1.7], [1.924, -0.816]] },
+      { kind: 'iron', holes: [[0.64, -2.639], [1.39, -1.34], [2.14, -0.041]] },
       { kind: 'wood', holes: [[0, -0.5], [1, -0.5], [-1, -0.5], [0, 0.5], [0, -1.5]], body: { line: [[0, -0.5]], r: 1.34 } },
       { kind: 'wood', holes: [[-1, 1.5], [0, 1.5], [1, 1.5]] },
     ],
     current: 'left',
     guard: { piece: 0, hole: 5 },
-    window: [1.5, -0.75, 0.9],
+    window: [1.5, -0.25, 0.8],
     animal: 'cuttlefish',
     plan: [{ from: 0, to: 4 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 5, to: 3 }],
   },
   // Three leaves of kelp: only the iron leaf in the middle reaches down to the sleeper.
   {
     id: 56, place: 'kelp', role: 'twist', dots: 2,
-    holes: [[-1, 0.5], [0, 1.5], [1, 0.5], [0, -0.5], [0, -1.5], [-1, -2.5], [-2, 0.5], [-1.04, -1.45]],
+    holes: [[-1, 0.5], [0, 1.5], [1, 0.5], [0, -0.5], [0, -1.5], [-1, -2.5], [-2, 0.5], [-1.08, -1.49]],
     stars: [0, 1, 2, 3, 4, 5, 7],
     pieces: [
-      { kind: 'wood', holes: [[-1.924, -0.566], [-1.04, -1.45], [-0.156, -2.334]] },
+      { kind: 'wood', holes: [[-1.964, -0.606], [-1.08, -1.49], [-0.196, -2.374]] },
       { kind: 'wood', holes: [[-1, 0.5], [0, 1.5]] },
       { kind: 'iron', holes: [[0, -0.5], [1, 0.5]] },
       { kind: 'wood', holes: [[1, -0.5], [0, -1.5], [-1, -2.5]] },
@@ -107,7 +107,7 @@ export const LEVELS = [
     asleep: [4],
     current: 'right',
     guard: { piece: 0, hole: 7 },
-    window: [-1.5, -0.5, 0.9],
+    window: [-1.5, -0.5, 0.8],
     animal: 'cuttlefish',
     plan: [{ from: 0, to: 6 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 4, to: 3 }, { from: 5, to: 4 }, { from: 7, to: 5 }],
   },
@@ -151,10 +151,10 @@ export const LEVELS = [
   // The windmill on the sand: a blade wakes the sleeper, three blades fall, and the water takes the last.
   {
     id: 59, place: 'kelp', role: 'peak', dots: 3,
-    holes: [[0, 0.5], [2, 0.5], [0, 2.5], [-1, 0.5], [0, -1.5], [1, -2.5], [-1.03, -1.6]],
+    holes: [[0, 0.5], [2, 0.5], [0, 2.5], [-1, 0.5], [0, -1.5], [1, -2.5], [-1.14, -1.53]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'iron', holes: [[-2.091, -2.661], [-1.03, -1.6], [0.031, -0.539]] },
+      { kind: 'iron', holes: [[-2.201, -2.591], [-1.14, -1.53], [-0.079, -0.469]] },
       { kind: 'wood', holes: [[0, 0.5], [1, 0.5], [2, 0.5]] },
       { kind: 'wood', holes: [[0, 0.5], [0, 1.5], [0, 2.5]] },
       { kind: 'wood', holes: [[-2, 0.5], [-1, 0.5], [0, 0.5]] },
@@ -165,7 +165,7 @@ export const LEVELS = [
     asleep: [3],
     current: 'right',
     guard: { piece: 0, hole: 6 },
-    window: [-0.5, -0.5, 0.9],
+    window: [-0.75, -0.5, 0.8],
     animal: 'cuttlefish',
     plan: [{ from: 1, to: 5 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 0, to: 3 }, { moon: true }, { from: 4, to: 0 }, { from: 6, to: 4 }],
   },

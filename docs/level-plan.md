@@ -84,7 +84,7 @@ Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](
 10. **It fits.** Holes one unit apart or more, inside x -2 to 2 and y -2.5 to 2.5. At most 5 pieces, 9 starfish, 11 holes, and one more of each for a guard. No hole within 0.95 times the radius of the porthole plus 0.2 from its middle: a starfish may sit against the brass. Hanging still, no piece on the way reaches further than 3.4 sideways or 5.4 up and down. On a screen on its side a long piece may stick out over the edge, but never more than half of it, and every hole and starfish stays in view.
 11. **It can be looked at.** At most 6,000 positions.
 12. Bell and crab never lie in a hole of a piece. The bell hangs beside a porthole, not on its brass. The lamp hangs between two holes, never behind a starfish: none sits nearer than 0.55 to it at the start.
-13. **The pieces keep the animal in until the end.** While a piece other than the lamp's is left, in every position that can be reached, one comes within 0.12 of the middle of the porthole or lies over it. When only the lamp's piece is left it is at least 0.8 radius from the middle. When the level opens nothing hides the eyes of the animal. The piece of a guard reaches from her side to at least half a radius past the middle. Two levels after one another do not have a guard's piece of the same kind, length, lie and side (`tests/levels/guard.test.js`, not the check).
+13. **The pieces keep the animal in until the end.** While a piece other than the lamp's is left, in every position that can be reached, one comes within 0.12 of the middle of the porthole or lies over it. When only the lamp's piece is left it is at least 0.8 radius from the middle. When the level opens neither eye of the animal is behind a piece or near a starfish (the spots are `EYES` in `tools/levels/porthole.js`; `tests/render/scene/eyes.test.js` holds them to the figures). The piece of a guard reaches from her side to at least half a radius past the middle. Two levels after one another do not have a guard's piece of the same kind, length, lie and side (`tests/levels/guard.test.js`, not the check).
 
 **How the check reads them** (`tools/levels/`):
 - **A guard** holds her piece until all others are gone: she adds one move and no thinking. So rules 3, 6 to 9 are measured on the level without her, her hole and her piece. Her move comes last, so rule 4 does not count it as part of the way.
@@ -108,7 +108,7 @@ The sizes in 10 are the ones to change first when a real small phone shows that 
 ## 5. Going live
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
-- **A level number never changes its level** once it is online. Once it did, when the pieces came to keep the animals in (section 4, rule 13): every board changed, in 159 of them only by a guard and her piece. Each number kept its place, ideas and role, and the save holds numbers only, so what was solved stays solved.
+- **A level number never changes its level** once it is online. Once it did, when the pieces came to keep the animals in (section 4, rule 13): every board changed, in 160 of them only by a guard and her piece. Each number kept its place, ideas and role, and the save holds numbers only, so what was solved stays solved.
 - All twenty parts are live, so the card of the last part to be finished ends the journey, and offers the map ([design.md](design.md) section 9).
 
 ## 6. Tests that grow with the levels

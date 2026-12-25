@@ -32,7 +32,7 @@ export const LEVELS = [
       { kind: 'wood', holes: [[1, 1.5], [0, 1.5], [-1, 1.5]] },
     ],
     asleep: [2],
-    window: [-0.75, 0.25, 0.9],
+    window: [-0.85, 0.3, 1],
     animal: 'puffer',
     plan: [{ from: 0, to: 3 }, { from: 1, to: 0 }, { from: 2, to: 1 }],
   },
@@ -108,10 +108,10 @@ export const LEVELS = [
   // The tent: when the sea goes out, one side of the roof swings down on to her.
   {
     id: 17, place: 'reef', role: 'mix', dots: 2,
-    holes: [[-2, -0.5], [2, -0.5], [0, 1.5], [0, -0.5], [2, -1.5], [0.63, -1.72]],
+    holes: [[-2, -0.5], [2, -0.5], [0, 1.5], [0, -0.5], [2, -1.5], [0.8, -2.15]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'iron', holes: [[-0.254, -2.604], [0.63, -1.72], [1.514, -0.836]] },
+      { kind: 'iron', holes: [[-0.333, -1.622], [0.8, -2.15], [1.933, -2.678]] },
       { kind: 'wood', holes: [[-2, -0.5], [-1, 0.5], [0, 1.5]] },
       { kind: 'wood', holes: [[0, 1.5], [1, 0.5], [2, -0.5]] },
       { kind: 'iron', holes: [[-2, -0.5], [-1, -0.5], [0, -0.5], [1, -0.5]] },
@@ -119,9 +119,9 @@ export const LEVELS = [
     moon: true,
     asleep: [0],
     guard: { piece: 0, hole: 5 },
-    window: [-0.25, -2.25, 0.8],
+    window: [0, -1.5, 0.8],
     animal: 'octopus',
-    plan: [{ from: 1, to: 4 }, { moon: true }, { from: 0, to: 1 }, { from: 2, to: 0 }, { from: 3, to: 2 }, { from: 5, to: 3 }],
+    plan: [{ from: 1, to: 4 }, { from: 3, to: 1 }, { moon: true }, { from: 0, to: 3 }, { from: 2, to: 0 }, { from: 5, to: 2 }],
   },
   // The fence: three posts in a row, and the first one tips over to her.
   {
@@ -163,10 +163,10 @@ export const LEVELS = [
   // The boat: hull, sail and a sleeping sailor. It looks full and it all splashes.
   {
     id: 20, place: 'reef', role: 'feast', dots: 1,
-    holes: [[1, -1.5], [-1, -1.5], [-2, -0.5], [2, -0.5], [0, 1.5], [0, -0.5], [1, 0.5], [-1, 2.5], [-0.74, 0.51]],
+    holes: [[1, -1.5], [-1, -1.5], [-2, -0.5], [2, -0.5], [0, 1.5], [0, -0.5], [1, 0.5], [-1, 2.5], [-0.76, 0.71]],
     stars: [0, 1, 2, 3, 4, 5, 6, 8],
     pieces: [
-      { kind: 'wood', holes: [[-1.873, 1.038], [-0.74, 0.51], [0.393, -0.018]] },
+      { kind: 'wood', holes: [[-1.893, 1.238], [-0.76, 0.71], [0.373, 0.182]] },
       { kind: 'iron', holes: [[-1, -1.5], [0, -1.5], [1, -1.5]] },
       { kind: 'wood', holes: [[-2, -0.5], [-1, -1.5]] },
       { kind: 'wood', holes: [[2, -0.5], [1, -1.5]] },
@@ -175,7 +175,7 @@ export const LEVELS = [
     ],
     asleep: [6],
     guard: { piece: 0, hole: 8 },
-    window: [-1.5, 1.25, 0.9],
+    window: [-1.5, 1.5, 0.8],
     animal: 'puffer',
     plan: [{ from: 0, to: 7 }, { from: 1, to: 0 }, { from: 2, to: 1 }, { from: 3, to: 2 }, { from: 5, to: 3 }, { from: 4, to: 5 }, { from: 6, to: 4 }, { from: 8, to: 6 }],
   },

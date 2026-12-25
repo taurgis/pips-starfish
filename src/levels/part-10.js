@@ -19,7 +19,7 @@ export const LEVELS = [
       { kind: 'iron', holes: [[-0.5, 1.5], [-0.5, 0.5], [-0.5, -0.5]] },
     ],
     crab: 3,
-    window: [-1.25, -0.25, 1],
+    window: [-1.3, -0.25, 1],
     animal: 'lobster',
     plan: [{ from: 0, to: 4 }, { from: 1, to: 3 }, { from: 2, to: 0 }],
     lesson: { idea: 'crab' },
@@ -43,10 +43,10 @@ export const LEVELS = [
   // The golden tray: its arm swings into the bell, and after that the crab leads the way.
   {
     id: 93, place: 'grotto', role: 'sly', dots: 3,
-    holes: [[-1, -2.5], [-2, -1.5], [2, -1.5], [1, -2.5], [1, -0.5], [2, 1.5], [0.15, 0.6]],
+    holes: [[-1, -2.5], [-2, -1.5], [2, -1.5], [1, -2.5], [1, -0.5], [2, 1.5], [1, 0.9]],
     stars: [0, 1, 2, 3, 6],
     pieces: [
-      { kind: 'iron', holes: [[0.15, -0.9], [0.15, 0.6], [0.15, 2.1]] },
+      { kind: 'iron', holes: [[-0.25, 0.9], [1, 0.9], [2.25, 0.9]] },
       { kind: 'wood', holes: [[-1, -2.5], [-2, -1.5]] },
       { kind: 'wood', holes: [[1, -2.5], [2, -1.5]] },
       { kind: 'wood', holes: [[-1, -2.5], [0, -2.5], [1, -2.5]] },
@@ -54,7 +54,7 @@ export const LEVELS = [
     bell: [0.75, -1.5],
     crab: 5,
     guard: { piece: 0, hole: 6 },
-    window: [-0.25, 1.75, 1],
+    window: [0, 1.25, 0.9],
     animal: 'lobster',
     plan: [{ from: 0, to: 4 }, { from: 1, to: 5 }, { from: 2, to: 0 }, { from: 3, to: 1 }, { from: 6, to: 2 }],
   },
@@ -80,10 +80,10 @@ export const LEVELS = [
   // The golden table at low tide: let the sea come in and it turns upside down.
   {
     id: 95, place: 'grotto', role: 'breather', dots: 1,
-    holes: [[-1, 2.5], [-1, 1.5], [1, 2.5], [1, 1.5], [0, -0.5], [-0.88, -1.47]],
+    holes: [[-1, 2.5], [-1, 1.5], [1, 2.5], [1, 1.5], [0, -0.5], [-1.01, -1.8]],
     stars: [0, 1, 2, 3, 5],
     pieces: [
-      { kind: 'iron', holes: [[-1.764, -0.586], [-0.88, -1.47], [0.004, -2.354]] },
+      { kind: 'iron', holes: [[-2.143, -1.272], [-1.01, -1.8], [0.123, -2.328]] },
       { kind: 'wood', holes: [[-1, 1.5], [-1, 2.5]] },
       { kind: 'wood', holes: [[1, 1.5], [1, 2.5]] },
       { kind: 'wood', holes: [[-1, 2.5], [0, 2.5], [1, 2.5]] },

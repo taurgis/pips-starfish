@@ -95,17 +95,17 @@ export const LEVELS = [
   // The rigging: the mast floats away, and then the hook swings to the bell.
   {
     id: 46, place: 'wreck', role: 'sly', dots: 3,
-    holes: [[0, -2], [2, -1], [2, 1], [-2, -1], [-1, 0], [1, 2.5], [-1.13, 1.12]],
+    holes: [[0, -2], [2, -1], [2, 1], [-2, -1], [-1, 0], [1, 2.5], [-0.88, 2.03]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'wood', holes: [[-2.191, 0.059], [-1.13, 1.12], [-0.069, 2.181]] },
+      { kind: 'wood', holes: [[-2.239, 2.664], [-0.88, 2.03], [0.479, 1.396]] },
       { kind: 'wood', holes: [[0, -2], [0, -1], [0, 0], [0, 1]] },
       { kind: 'iron', holes: [[0, 1], [1, 1], [2, 1], [2, 0], [2, -1]], body: { line: [[0, 1], [2, 1], [2, -1]] } },
       { kind: 'iron', holes: [[-2, -1], [-1, 0], [0, 1]] },
     ],
     bell: [-1, -2.25],
     guard: { piece: 0, hole: 6 },
-    window: [-0.25, 2, 0.9],
+    window: [0.25, 1.5, 0.9],
     animal: 'seahorse',
     plan: [{ from: 0, to: 5 }, { from: 2, to: 0 }, { from: 4, to: 2 }, { from: 1, to: 4 }, { from: 3, to: 1 }, { from: 6, to: 3 }],
   },
@@ -149,10 +149,10 @@ export const LEVELS = [
   // The figurehead: clear the foot, then turn the long post until it rings the bell.
   {
     id: 49, place: 'wreck', role: 'peak', dots: 3,
-    holes: [[-1, -2], [1, 1], [-1, 1], [1, -2], [-2, 0], [0, 0], [-2, -1.5], [1.9, -1.25]],
+    holes: [[-1, -2], [1, 1], [-1, 1], [1, -2], [-2, 0], [0, 0], [-2, -1.5], [-1, -0.75]],
     stars: [0, 1, 2, 3, 4, 5, 7],
     pieces: [
-      { kind: 'iron', holes: [[1.9, -2.5], [1.9, -1.25], [1.9, 0]] },
+      { kind: 'wood', holes: [[-2.25, -0.75], [-1, -0.75], [0.25, -0.75]] },
       { kind: 'wood', holes: [[-1, -2], [-1, -1], [-1, 0], [-1, 1]] },
       { kind: 'iron', holes: [[-1, 1], [0, 1], [1, 1], [1, 0], [1, -1]], body: { line: [[-1, 1], [1, 1], [1, -1]] } },
       { kind: 'iron', holes: [[-1, -2], [0, -2], [1, -2]] },
@@ -160,7 +160,7 @@ export const LEVELS = [
     ],
     bell: [-1, 2.25],
     guard: { piece: 0, hole: 7 },
-    window: [1.5, -0.25, 0.8],
+    window: [0, -1, 0.8],
     animal: 'ray',
     plan: [{ from: 0, to: 6 }, { from: 3, to: 0 }, { from: 4, to: 3 }, { from: 5, to: 4 }, { from: 1, to: 5 }, { from: 2, to: 1 }, { from: 7, to: 2 }],
   },
