@@ -82,7 +82,8 @@ export function createModels(engine, root, guard) {
     root.add(sea.object);
     cast.setPreset(preset);
     cast.setCalm(calm);
-    safely('host', () => { host.stand(level.window); host.ready(preset); });
+    // The quality can be set before there is a level.
+    safely('host', () => { if (level) host.stand(level.window); host.ready(preset); });
     return true;
   }
 
