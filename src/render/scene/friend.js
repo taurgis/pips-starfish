@@ -11,8 +11,6 @@ import { smooth } from './motion.js';
 /** Seconds the water needs to come back before it can swim out, and a calm way out. */
 export const RISE_S = 0.45;
 const CALM_S = 0.3;
-/** How far a push takes it, for a porthole of radius 1. */
-const PUSH_BY = 0.018;
 /**
  * The starfish that are left hang in front of the wall, further out where a level had more pieces.
  * As soon as it moves the animal comes forward too, so that no arm or fin of it goes through one.
@@ -55,8 +53,6 @@ export function createFriend() {
 
   return {
     object,
-    /** A push against the planks: it comes up a hair, and stays within the brass. @param {number} much 0 to 1 */
-    nudge(much) { object.position.y = much * PUSH_BY * porthole[2]; },
     /** Its shape, made before it is needed, in small steps. */
     steps: (name, preset) => animalSteps(name, preset),
     clear,
@@ -85,14 +81,12 @@ export function createFriend() {
     },
     /**
      * @param {(cue: import('../../contracts.js').Cue, detail?: import('../../contracts.js').CueDetail) => void} cue
-     * @param {{ calm: boolean, dry: boolean, after?: number }} how `dry`: the sea is out and comes
-     *   back first. `after`: seconds until the last plank is out of the way
+     * @param {{ calm: boolean, dry: boolean }} how `dry`: the sea is out and comes back first
      * @returns {Promise<void>}
      */
-    free(cue, { calm, dry, after = 0 }) {
+    free(cue, { calm, dry }) {
       if (!animal) return Promise.resolve();
-      object.position.y = 0;
-      const rise = Math.max(after, dry ? (calm ? 0.2 : RISE_S) : 0);
+      const rise = dry ? (calm ? 0.2 : RISE_S) : 0;
       // In calm motion it is simply there, and says so once.
       const sounds = calm ? animal.sounds.slice(-1).map(([, sound]) => [0, sound]) : [...animal.sounds];
       return new Promise((resolve) => {

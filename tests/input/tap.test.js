@@ -31,7 +31,8 @@ function setUp() {
   };
   const heard = [];
   const input = createTapInput(/** @type {any} */ (canvas), {
-    onDown: (x, y) => heard.push(['down', x, y]),
+    // A finger left of the board takes nothing.
+    onDown: (x, y) => { heard.push(['down', x, y]); return x >= 40; },
     onMove: (x, y) => heard.push(['move', x, y]),
     onUp: (x, y, moved) => heard.push(['up', x, y, moved]),
     onCancel: () => heard.push(['cancel']),
@@ -69,6 +70,17 @@ test('a second finger and a second button change nothing, and a lost finger is s
   finger('pointercancel', 2);
   finger('lostpointercapture', 2);
   assert.deepEqual(heard, [['down', 50, 60], ['cancel']]);
+});
+
+test('a thumb that rests on nothing does not hold the board', () => {
+  const { heard, finger } = setUp();
+  finger('pointerdown', 1, 5, 200);
+  finger('pointerdown', 2, 100, 100);
+  finger('pointerup', 2, 100, 100);
+  assert.deepEqual(heard.splice(0), [['down', 5, 200], ['down', 100, 100], ['up', 100, 100, false]]);
+  // The thumb comes off: it was not playing any more.
+  finger('pointerup', 1, 5, 200);
+  assert.deepEqual(heard, []);
 });
 
 test('a finger that moves over the board scrolls nothing, so that the next tap is not lost', () => {

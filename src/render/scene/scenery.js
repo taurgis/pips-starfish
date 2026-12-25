@@ -3,7 +3,6 @@
  * one. What comes next can be made ahead and is then only hung in.
  */
 
-import { closePorthole, openPorthole } from '../places/opening.js';
 import { freeScenery } from '../places/index.js';
 
 /** @typedef {import('../../contracts.js').Place} Place */
@@ -65,7 +64,6 @@ export function createScenery(root, compile) {
   function dropOthers(/** @type {string} */ preset) {
     for (const [key, made] of kept) {
       if (made.preset === preset) continue;
-      closePorthole(made.object);
       freeScenery(made.object);
       kept.delete(key);
     }
@@ -96,7 +94,6 @@ export function createScenery(root, compile) {
         root.add(here.object);
         dropOthers(preset);
       }
-      openPorthole(here.object, level.window);
       dropFront();
       const at = made(level, preset);
       front = at < 0 ? place.front(level, /** @type {any} */ (preset)) : fronts.splice(at, 1)[0].object;
@@ -124,10 +121,7 @@ export function createScenery(root, compile) {
     dispose() {
       dropFront();
       dropFronts();
-      for (const one of kept.values()) {
-        closePorthole(one.object);
-        freeScenery(one.object);
-      }
+      for (const one of kept.values()) freeScenery(one.object);
       kept.clear();
       here = null;
     },

@@ -39,11 +39,11 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
 | `shared/{play-time,pace,settings}.js` | As in Fireflies |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
-| `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand), `createPlanks` (the planks over the porthole, one skinned mesh). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
+| `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
-| `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble. `pipSteps(preset)` makes his shape ahead, a part a frame. The fox itself is `Pip.js`, `fox/`, `motion.js` and `gestures.js`, the same in every Pip game that has him: `fox/poses.js` says where his joints are (sitting, pointing, cheering), `fox/moves.js` goes from one to the next and lays his mood over it. His skin is numbers in `fox/data.js`, made from soft shapes by `npm run pip` (`tools/pip-fox/`) |
+| `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble. `pipSteps(preset)` makes his shape ahead, a part a frame. The fox itself is `Pip.js`, `fox/`, `motion.js`, `springs.js` and `gestures.js`, the same in every Pip game that has him: `gestures.js` says what he wants in a mood, `motion.js` gets him there on springs, `fox/poses.js` says where his joints are (sitting, pointing, cheering) with the tools of `fox/sheet.js`, `fox/moves.js` goes from one to the next, `fox/mood.js` lays his mood over it, `fox/steps.js` makes a paw step instead of slide and `fox/swim.js` is the round he swims to cheer under water. His skin is numbers in `fox/data.js`, made from soft shapes by `npm run pip` (`tools/pip-fox/`) |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons, and `resize(room)` says which part is Pip's |
 | `render/stage/traffic.js`, `render/stage/fish.js` | What swims past on the start screen: `createTraffic(scene)`, with who comes and how in `SWIMMERS`; the small fish and the school. One passes at a time, is made a step every third update in the quiet before it and drawn once off the canvas. A new swimmer is a `pass` pose and one line in `SWIMMERS` |
@@ -78,8 +78,7 @@ To know whether a level can still be won, all positions it can reach have to be 
 | `glide.js` | A step back, Again and a new level, without a story |
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
 | `models.js`, `cast.js`, `scenery.js` | What a level is made of on the screen: the figures, the place, the sea, made again when the quality changes |
-| `host.js`, `friend.js` | Pip beside the board; the animal in the porthole and its way out. Beside a porthole low on the left Pip sits forward along the line to the camera, so that he looks no different and whoever gets out passes behind him |
-| `bars.js` | The planks over the porthole: how many halves are off for how many pieces gone, their way up or down, the knock of whoever waits |
+| `host.js`, `friend.js` | Pip beside the board; the animal in the porthole and its way out |
 | `help.js`, `teach.js` | The three steps of help and the sag of a piece that can no longer leave; the hand that shows where to tap |
 | `effects.js`, `prepare.js`, `rehearse.js` | Splashes, bubbles, sand, confetti; work done ahead; the first level drawn once behind the start screen |
 | `props.js`, `ideas/` | One file for each idea, see below |
@@ -129,10 +128,9 @@ A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `
 `rig.js` glues all parts into **one skinned mesh** and its ink line. So an animal costs three draw calls (mesh, ink, shadow) however many parts move, and no geometry changes while it moves. On High it has at most 8,000 triangles, on Balanced 4,000 (the test counts). `detail` is `ANIMAL_DETAIL` of `engine/geo.js`: a little finer than the scenery, because an animal looks a child in the eye.
 
 - **Look up how the real one moves first,** then make it.
-- **Behind the glass it is flat** (`FLAT`, a `scale.z` of 0.12): there is nothing behind a painted porthole. There is 0.06 between the glass and the planks, so `rig.js` also presses a waiting animal to a quarter of its depth and gives it back in the first sixth of a second. As it gets round it comes forward. `rig.js` turns the normals of a flat part the right way, which Three.js does not do for skinned meshes.
+- **Behind the glass it is flat** (`FLAT`, a `scale.z` of 0.12): there is nothing behind a painted porthole. There is 0.06 between the glass and the first piece, so `rig.js` also presses a waiting animal to a quarter of its depth and gives it back in the first sixth of a second. As it gets round it comes forward. `rig.js` turns the normals of a flat part the right way, which Three.js does not do for skinned meshes.
 - **Never through the brass.** The rim begins at 0.95 of the porthole and is only 0.03 thick in front of the glass, so whatever waits further out than 0.93 is stuck in it. That is what `fit` is for. On the way out `rig.js` first brings the animal in front of the rim, and only then lets it grow: whatever is further out than 0.93 is then in front of `DEPTH.front`. `tests/render/animals/porthole.test.js` measures both for every level. It also measures that nobody's feet sink under the picture: what stands nearer to the camera shows lower, so an animal that ends on the sand does not come far forward.
 - **Never through a starfish.** Those that are left hang further out the more pieces a level had, so `scene/friend.js` brings the animal forward past them as soon as it moves. The same test plays every level to its end and measures it.
-- **Behind its planks, and through nothing.** The planks lie between the brass and the pieces (`BARS_BACK`, `FIRST_LAYER` of `render/figures/layout.js`), and no plank lies over an eye (`EYES` of `figures/bars.js`, measured again for every animal). `tests/render/scene/planks.test.js` checks in every level what holds, `planks-clip.test.js` that nothing of the place is in a porthole (`places/opening.js` cuts a rope, a row of rivets or a timber away there, for each level), that the animal goes through no plank, piece, lamp, crab or Pip and that every piece passes in front of the planks.
 - **`at` is the middle of a porthole of radius 1, on the glass** (`DEPTH.glass` of `places/anchors.js`): nothing goes further back. `floor` is the sand, or the stone it sits on. The board passes the porthole's own place divided by its radius and scales a group by the radius, so that a way out can aim at a spot on the board. `sit` rests on `floor` under `at`; `swim` goes round `at`, within about 3 sideways and 2.5 up and down. To make one small, make it at `[0, 0, 0]` and scale a group around it.
 - **On a board with a sea** call `soakAnimal(animal)`: it has a material of its own, which `soak` does not know.
 - **A bone turned under a pressed or stretched root is lit wrongly,** because `rig.js` can only right normals along a bone's own axes. An animal that turns itself as a whole uses `turnWithin` and `settle` of `lay-spine.js`, which presses the mesh and its ink line instead.
@@ -211,7 +209,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                level-stage, game, touch, sag, place-ahead, guard, state, menus, loop, warm-up
+src/app/                level-stage, game, touch, aim, sag, hopeless, place-ahead, guard, state, menus, loop, warm-up
 src/core/               shape, rules, ideas/, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
@@ -255,7 +253,6 @@ The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 
 | Pieces: one mesh for wood, one for iron | 6 | 24,000 |
 | Starfish, with their faces | 6 | 27,000 |
 | Rings, hand, help, effects | 6 | 6,000 |
-| The planks over the porthole | 1 | 500 |
 | Ideas | 12 | 20,000 |
 | The animal | 16 | 24,000 |
 | Pip | 8 | 20,000 |
@@ -281,7 +278,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 
 **Fingers.** The nearest starfish, open hole or bubble within 30 CSS pixels counts, and never less than half a step between two holes. The moon is at least 64 px high, Home 52, nothing under 44.
 
-**Board on the screen.** One step between holes is at least 58 px on 390x844, 42 on 320x568 and 37 on its side at 375 high. On a phone or tablet on its side the buttons are at the sides, so that the board gets the height; a tablet has its larger buttons from 700 by 600 px, so that an older iPad in a browser tab has them too.
+**Board on the screen.** One step between holes is at least 58 px on 390x844, 42 on 320x568 and 37 on its side at 375 high. On a phone or tablet on its side the buttons are at the sides, so that the board gets the height; a tablet has its larger buttons from 700 by 600 px, so that an older iPad in a browser tab has them too. What that means for a finger, and what a fit per level would give, is in [research/screens.md](research/screens.md).
 
 ## 6. Where code comes from
 
@@ -306,6 +303,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 - **Shared origin.** All Pip games run on `taurgis.github.io` and share `localStorage`. Never call `clear()`. Clearing the site's data erases all of them; the privacy text has to say so.
 - **Manifest.** `id: '/pips-starfish/'`, `start_url` and `scope` relative. A relative `id` is resolved against the origin, and a browser would take two games for one.
 - **Updates.** Applied only while the app is hidden with no level and no dialog open, or when someone taps Update on the start screen.
+- **The first visit.** The first worker takes the page that brought it (`clientsClaim`). Without it, what that page had not loaded yet failed without a network until the game was opened again.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used.
 - **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.

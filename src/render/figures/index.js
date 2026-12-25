@@ -21,7 +21,6 @@
 export { createStars } from './stars.js';
 export { createPieces } from './pieces.js';
 export { createMarks } from './marks.js';
-export { boardsFor, createPlanks } from './bars.js';
 export {
   LAYER, pieceDepth, ringDepth, starDepth, STAR_BACK, THICK,
 } from './layout.js';

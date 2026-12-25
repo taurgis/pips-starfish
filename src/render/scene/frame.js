@@ -4,7 +4,6 @@
  */
 
 import { smooth } from './motion.js';
-import { leavingOf } from './bars.js';
 import { middleOf, paint, stir } from './picture.js';
 import { RISE_S } from './friend.js';
 
@@ -23,7 +22,7 @@ import { RISE_S } from './friend.js';
  * @param {Now} now
  * @param {Object} parts
  */
-export function createFrame(now, { picture, guard, glide, fingers, leaving, props, help, teach, targets, fit, friend, bars, host, cast, sea }) {
+export function createFrame(now, { picture, guard, glide, fingers, leaving, props, help, teach, targets, fit, friend, host, cast, sea }) {
   const { safely } = guard;
   /** What moves and is watched, or null. @type {import('../../contracts.js').Point | null} */
   let watched = null;
@@ -33,14 +32,6 @@ export function createFrame(now, { picture, guard, glide, fingers, leaving, prop
     if (picture.halo) return [picture.halo.x, picture.halo.y];
     if (picture.glow === null) return null;
     return middleOf(now.level, picture.glow, picture.pieces[picture.glow].pose);
-  }
-
-  /** The planks over the porthole go with the pieces: told what is gone before it is seen to leave. */
-  function planks() {
-    const { level, calm } = now;
-    let gone = 0;
-    for (let i = 0; i < picture.pieces.length; i += 1) if (!picture.pieces[i].there && i !== level.lamp) gone += 1;
-    safely('bars', () => bars.want(Math.min(gone, leavingOf(level)), { water: picture.sea > level.window[1], calm, top: fit.top }));
   }
 
   /** Everyone looks at the starfish that is up, at what moves, at the animal, or at the hint. */
@@ -68,7 +59,6 @@ export function createFrame(now, { picture, guard, glide, fingers, leaving, prop
     else if (!calm) stir(level, shown, now.hanging, now.clock, smooth(now.calmed), picture);
     glide.apply(picture, fit.top + 0.25);
     if (rise) picture.sea = rise.from + (rise.to - rise.from) * smooth(rise.t / RISE_S);
-    planks();
     fingers.apply(picture, now.clock, calm);
     leaving.apply(picture);
     props.dress(picture, shown);

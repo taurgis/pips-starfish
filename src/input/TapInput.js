@@ -1,9 +1,11 @@
 /**
  * @file One finger on the board, and the keyboard through the same calls (contracts.js,
- * `TapHandlers`). A second finger changes nothing. The arrows move a ring to the next starfish or
- * hole that way.
+ * `TapHandlers`). A second finger changes nothing, unless the first one landed on nothing: a thumb
+ * that rests beside the board must not stop the child from playing. The arrows move a ring to the
+ * next starfish or hole that way.
  */
 
+import { isZoomed } from '../shared/zoom.js';
 import './input.css';
 
 /** A finger that moved less than this is a tap, in CSS pixels. */
@@ -52,7 +54,7 @@ function nearest(stops, at) {
  */
 export function createTapInput(canvas, handlers) {
   let enabled = true;
-  /** @type {{ id: number, x: number, y: number, at: PointerEvent, moved: boolean }|null} */
+  /** @type {{ id: number, x: number, y: number, at: PointerEvent, moved: boolean, took: boolean }|null} */
   let finger = null;
   let frame = 0;
   /** Where the keyboard's ring stands. @type {ScreenPoint|null} */
@@ -70,12 +72,14 @@ export function createTapInput(canvas, handlers) {
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    // Only the first finger, and of a mouse only the first button.
-    if (!enabled || finger || event.button > 0) return;
+    // Only the first finger that took something, and of a mouse only the first button.
+    if (!enabled || finger?.took || event.button > 0) return;
     mark.hidden = true;
-    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event, moved: false };
+    forget();
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event, moved: false, took: true };
     canvas.setPointerCapture?.(event.pointerId);
-    handlers.onDown(event.clientX, event.clientY);
+    const answer = handlers.onDown(event.clientX, event.clientY);
+    if (finger?.id === event.pointerId) finger.took = answer !== false;
   });
   canvas.addEventListener('pointermove', (event) => {
     if (finger?.id !== event.pointerId) return;
@@ -103,7 +107,11 @@ export function createTapInput(canvas, handlers) {
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   // Also with `touch-action: none` a quick swipe can set off a scroll that is not seen, and the
   // next tap, on a button too, is used to stop it.
-  const still = (/** @type {Event} */ event) => event.preventDefault();
+  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
+  const still = (/** @type {Event} */ event) => {
+    // A gesture that the browser is busy with cannot be cancelled any more.
+    if (event.cancelable !== false && !isZoomed(canvas.ownerDocument.defaultView)) event.preventDefault();
+  };
   canvas.addEventListener('touchmove', still, { passive: false });
 
   /** @param {ScreenPoint} stop */

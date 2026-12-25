@@ -12,7 +12,7 @@ test('the bubble stands beside Pip, above the buttons', () => {
 
 test('without room beside him it stands under Home and the level', () => {
   const low = bubbleSpot({ ...upright, pip: { x: 40, y: 600 } });
-  assert.deepEqual(low, { left: 8, right: 8, top: 70, maxWidth: 359 });
+  assert.deepEqual(low, { left: 8, right: 8, top: 70, maxWidth: 359, over: true });
   assert.equal(bubbleSpot({ ...upright, pip: { x: 300, y: 480 } }).top, 70);
   assert.equal(bubbleSpot({ ...upright, pip: null }).top, 70);
 });
@@ -37,4 +37,18 @@ test('a tablet on its side has its buttons at the sides, and the bubble beside P
   const spot = bubbleSpot({ ...upright, width: 1024, height: 768, sides: true, tablet: true, under: 0, pip: { x: 200, y: 640 } });
   assert.equal(spot.left, 260);
   assert.ok(spot.left + spot.maxWidth <= 1024 - 188, 'short of the column with the buttons');
+});
+
+test('on a phone on its side the button begins at his head, clear of the holes above him', () => {
+  const at = { width: 568, height: 320, tablet: false };
+  assert.deepEqual(pipSpot({ ...at, pip: { x: 193, y: 279 } }), { x: 193, y: 272 });
+  assert.deepEqual(pipSpot({ ...at, pip: { x: 193, y: 250 } }), { x: 193, y: 250 });
+});
+
+test('a notch and a round corner push the bubble in', () => {
+  const side = { ...upright, width: 874, height: 402, sides: true, pip: { x: 270, y: 320 }, under: 0, safe: { left: 62, right: 62, bottom: 21 } };
+  const spot = bubbleSpot(side);
+  assert.equal(spot.left, 62);
+  assert.equal(spot.top, 402 - 21 - 48);
+  assert.equal(bubbleSpot({ ...side, leftHanded: true }).right, 62);
 });

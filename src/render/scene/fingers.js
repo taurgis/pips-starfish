@@ -52,7 +52,9 @@ export function createFingers() {
       const returning = back.find((item) => item.star === star);
       back = back.filter((item) => item.star !== star);
       up = {
-        star, hole, open: open.slice(), over: null, to: null,
+        star, hole, open: open.slice(), over: null,
+        // Lifted again while on her way, or carried: she goes back over her hole.
+        to: returning ? [x, y] : null,
         x: returning?.x ?? x,
         y: returning?.y ?? y,
         // Seen at once: she is off the wall in the same frame.

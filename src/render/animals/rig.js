@@ -77,7 +77,7 @@ let underWater = null;
 export const wetAnimalMaterial = () => (underWater ??= wet(skinnedLook()));
 
 /**
- * Behind the glass there is hardly any room: the planks lie 0.06 in front of it.
+ * Behind the glass there is hardly any room: the pieces lie 0.06 in front of it.
  * A waiting animal is pressed to a quarter of its depth, between `GAP` and that,
  * and gets its depth back while it starts to move. `LIFT`, and at least
  * `CLEAR`, keeps all of it in front of the rim from then on, and only then does it grow out of its `fit`.

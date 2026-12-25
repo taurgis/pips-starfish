@@ -100,3 +100,22 @@ test('a change to the level takes the card away', () => {
   assert.equal(at.ui.covers(), null);
   assert.equal(at.byClass('play-bottom').hidden, false);
 });
+
+test('the card waits for a quiet moment before its buttons answer a finger', () => {
+  const at = solved();
+  const waits = () => card(at).classList.contains('play-card--wait');
+  const tap = () => at.browser.document.dispatch('pointerdown', {});
+  assert.equal(waits(), true);
+  at.ui.update(0.4);
+  tap();
+  at.ui.update(0.4);
+  assert.equal(waits(), true, 'a tap starts the wait again');
+  at.ui.update(0.2);
+  assert.equal(waits(), false);
+  at.ui.solved(result());
+  for (let i = 0; i < 10; i += 1) {
+    tap();
+    at.ui.update(0.3);
+  }
+  assert.equal(waits(), false, 'but not for ever');
+});

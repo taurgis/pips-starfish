@@ -36,11 +36,14 @@ const HOP_S = 0.8;
 const WAIT = 2;
 /** Far to the left of every screen: drawn, and not seen. */
 const AWAY = -1e4;
+/** How far the camera stands. It makes no difference to what is seen, but the sand in front of it is
+ *  cut off: on a small screen the foot of the picture lies far forward. */
+const FAR = 80;
 
 /** @param {{ random?: () => number }} [options] a test passes its own dice */
 export function createStageScene(options) {
   const scene = new Scene();
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
   addLights(scene);
   // The camera sees every layer (print.js), and the lights shine on all of them.
   scene.traverse((node) => node.layers.enableAll());
@@ -224,7 +227,7 @@ export function createStageScene(options) {
 
   function aim() {
     Object.assign(camera, edges());
-    camera.position.set(0, frame.look + Math.sin(TILT) * 20, Math.cos(TILT) * 20);
+    camera.position.set(0, frame.look + Math.sin(TILT) * FAR, Math.cos(TILT) * FAR);
     camera.lookAt(0, frame.look, 0);
     camera.updateProjectionMatrix();
   }

@@ -60,7 +60,8 @@ export function openDialog({
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-label', label);
-  card.innerHTML = `<button type="button" class="btn btn--small modal-close" data-dialog-close aria-label="${closeLabel}">${iconMarkup('close')}</button>
+  // The bar stays at the top of a card that scrolls, so that the cross is always there.
+  card.innerHTML = `<div class="modal-bar"><button type="button" class="btn btn--small modal-close" data-dialog-close aria-label="${closeLabel}">${iconMarkup('close')}</button></div>
       ${contentHtml}`;
 
   overlay.appendChild(backdrop);

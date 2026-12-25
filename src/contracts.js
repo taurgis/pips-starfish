@@ -203,7 +203,8 @@
 /** @typedef {{ x: number, y: number }} ScreenPoint */
 
 /** What a finger can land on: a starfish (by her hole), a hole, the bubble of a piece, or Pip. */
-/** @typedef {{ star: number } | { hole: number } | { bubble: number } | 'pip'} Target */
+/** `moon`: the one in the sky, which does what the moon button does.
+ * @typedef {{ star: number } | { hole: number } | { bubble: number } | 'moon' | 'pip'} Target */
 
 /** Moments the board reports while a turn plays, so that sound stays in step with the picture.
  *  'knock': a piece comes to rest against a starfish. 'up' and 'down': a piece leaves. 'sand': it
@@ -257,10 +258,11 @@
  * }} Board */
 /** @typedef {{ kind?: 'wood'|'iron'|'float', piece?: number, hole?: number, sound?: AnimalSound }} CueDetail */
 
-/** Made by `input/TapInput.js`: `createTapInput(canvas, handlers)`. One finger, others are ignored.
+/** Made by `input/TapInput.js`: `createTapInput(canvas, handlers)`. One finger, others are ignored,
+ *  unless `onDown` answers false: that finger landed on nothing, and the next one may take over.
  *  `onMove` only after it moved 14 CSS pixels, once a frame. `onCancel`: the system took the finger.
  *  The keyboard uses the same calls: arrows walk along `stops`, Enter or space is a tap. */
-/** @typedef {{ onDown(x: number, y: number): void, onMove(x: number, y: number): void,
+/** @typedef {{ onDown(x: number, y: number): boolean | void, onMove(x: number, y: number): void,
  *              onUp(x: number, y: number, moved: boolean): void, onCancel(): void,
  *              stops(): ScreenPoint[], onMoon(): void, onBack(): void }} TapHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} TapInput */
@@ -269,7 +271,8 @@
  *  `showPip`: Pip in the colours of `place`, with up to three animals that live in the pool. `showPool`:
  *  all of them, sitting at ebb and swimming at flood, and the treasures (names of core/feats.js). The
  *  second, small animal of a kind is `name:small`; `arriving` swims in from the side. Called again with
- *  the same things, only the sea changes, slowly. `at`: the animal or `treasure:name` under a finger.
+ *  the same things, only the sea changes, slowly. `at`: the animal or `treasure:name` under a finger, and
+ *  in the pool `moon` for the one in the sky.
  *  `dance`: that one does something of its own. `resize(room)`: with `room`, in CSS pixels of the canvas,
  *  the canvas is the whole start screen: Pip keeps to `room` and animals pass by in the open water.
  *  `update` makes what a screen needs, one small step at a time, before anything moves; `settled`

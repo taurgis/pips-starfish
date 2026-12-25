@@ -208,6 +208,31 @@ test('while the level arrives the line waits', () => {
   assert.equal(at.called('say').length, 1);
 });
 
+test('a sentence that has to lie over the board goes at the first touch', () => {
+  const at = open();
+  at.ui.start(level(), false, false);
+  at.ui.pipSays('play.lastOne');
+  const bubble = at.find('bubble');
+  const touch = (target) => at.browser.document.dispatch('pointerdown', { target });
+  // Nothing is laid out yet: no room beside Pip.
+  touch(bubble);
+  assert.equal(bubble.hidden, false, 'a finger on the words reads them first');
+  touch(at.byClass('play-bottom'));
+  assert.equal(bubble.hidden, true);
+  at.ui.sync(state());
+  assert.equal(bubble.hidden, true, 'the same words stay away');
+  at.ui.pipSays('play.lastOne');
+  assert.equal(bubble.hidden, false, 'he says it again: it is there again');
+  bubble.click();
+  assert.equal(bubble.hidden, true, 'read, and out of the way');
+
+  Object.assign(at.byClass('play'), { clientWidth: 375, clientHeight: 667 });
+  at.ui.pipAt({ x: 34, y: 506 });
+  at.ui.pipSays('play.lastOne');
+  touch(at.byClass('play-bottom'));
+  assert.equal(bubble.hidden, false, 'beside Pip it hides nothing, and stays');
+});
+
 test('the coach can pulse a button and put a hand on it', () => {
   const coach = () => ({
     line: null, pulse: 'moon', point: 'moon',
@@ -243,4 +268,27 @@ test('close takes everything off the page', () => {
   at.ui.sync(state());
   at.ui.update(1);
   assert.equal(at.ui.covers(), null);
+});
+
+test('a finger that came down nearer to the board than to Pip goes to the board', () => {
+  const at = open({ help: () => ({ step: 1, piece: 0 }) });
+  const aimed = [];
+  at.callbacks.boardTap = (x, y) => {
+    aimed.push([x, y]);
+    return x > 50;
+  };
+  at.ui.start(level(), false, false);
+  at.ui.pipAt({ x: 10, y: 20 });
+  const pip = at.find('help');
+  const down = (x, y) => pip.dispatch('pointerdown', { clientX: x, clientY: y });
+  down(60, 70);
+  pip.dispatch('click', { detail: 1 });
+  assert.equal(at.called('help').length, 0, 'the board took it');
+  down(20, 30);
+  pip.dispatch('click', { detail: 1 });
+  assert.equal(at.called('help').length, 1, 'on Pip himself he answers');
+  down(60, 70);
+  pip.dispatch('click', { detail: 0 });
+  assert.equal(at.called('help').length, 2, 'a key asks Pip whatever a finger did before');
+  assert.deepEqual(aimed, [[60, 70], [20, 30]]);
 });
