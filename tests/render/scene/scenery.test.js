@@ -22,7 +22,7 @@ function place(name) {
   };
 }
 
-const LEVEL = /** @type {any} */ ({ id: 1 });
+const LEVEL = /** @type {any} */ ({ id: 1, window: [0, 0, 1] });
 const run = (steps) => { for (const step of steps) step(); };
 const shown = (root) => root.children.map((child) => child.name).filter(Boolean);
 

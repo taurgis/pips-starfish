@@ -59,7 +59,7 @@ export function createBoard(engine) {
 
   const fit = createFit(engine);
   const models = createModels(engine, root, guard);
-  const { cast, friend, host, effects, props } = models;
+  const { cast, friend, bars, host, effects, props } = models;
 
   const picture = createPicture();
   const fingers = createFingers();
@@ -69,7 +69,7 @@ export function createBoard(engine) {
   const leaving = createLeaving({ cue, effect: (what, x, y) => safely('effects', () => effects.burst(what, x, y)) });
   const targets = createTargets({ level: () => now.level, state: () => now.shown, fit, fingers, picture });
   const compose = createFrame(now, {
-    picture, guard, glide, fingers, leaving, props, help, teach, targets, fit, friend, host, cast, sea: () => models.sea,
+    picture, guard, glide, fingers, leaving, props, help, teach, targets, fit, friend, bars, host, cast, sea: () => models.sea,
   });
 
   function stir(seconds = 0.5) {
@@ -255,7 +255,7 @@ export function createBoard(engine) {
       cue('flood');
     }
     stir(0.5);
-    return safely('friend', () => friend.free(cue, { calm: now.calm, dry })) ?? Promise.resolve();
+    return safely('friend', () => friend.free(cue, { calm: now.calm, dry, after: bars.clearIn })) ?? Promise.resolve();
   }
 
   function party() {
@@ -311,7 +311,7 @@ export function createBoard(engine) {
     compose();
     props.update(picture, now.shown, dt, calm);
     cast.update(dt);
-    safely('friend', () => friend.update(dt, now.clock, calm));
+    models.live(dt, now.clock, calm);
     safely('host', () => host.update(dt));
     safely('effects', () => {
       if (!calm) models.breathe(dt, now.shown);
@@ -380,7 +380,7 @@ export function createBoard(engine) {
     update,
     get lively() {
       return stirring > 0 || now.turning !== null || now.rise !== null || rested.open || glide.busy || fingers.busy
-        || leaving.busy || effects.busy || props.busy || friend.moving || host.busy || fit.moving || cast.marks.moving;
+        || leaving.busy || bars.busy || effects.busy || props.busy || friend.moving || host.busy || fit.moving || cast.marks.moving;
     },
     get calm() { return now.calm; },
     stir,

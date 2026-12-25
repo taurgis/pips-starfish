@@ -5,6 +5,7 @@
 
 import { samePlace, where } from '../../core/shape.js';
 import { createSea } from '../sea/index.js';
+import { createBars } from './bars.js';
 import { createCast } from './cast.js';
 import { createEffects } from './effects.js';
 import { createFriend } from './friend.js';
@@ -45,6 +46,7 @@ export function createModels(engine, root, guard) {
   let sea = createSea(preset);
   const cast = createCast(root, preset);
   const friend = createFriend();
+  const bars = createBars(root);
   const host = createHost();
   const effects = createEffects();
   const props = createProps(root, guard);
@@ -67,7 +69,8 @@ export function createModels(engine, root, guard) {
     sea.look(place);
     cast.load(level);
     safely('friend', () => friend.load(level, preset));
-    safely('host', () => host.ready(preset));
+    safely('bars', () => bars.load(level));
+    safely('host', () => { host.stand(level.window); host.ready(preset); });
     props.load(level, preset);
     safely('measure', () => measured(root));
   }
@@ -92,10 +95,16 @@ export function createModels(engine, root, guard) {
   return {
     cast,
     friend,
+    bars,
     host,
     effects,
     props,
     get sea() { return sea; },
+    /** The planks over the porthole, and whoever waits behind them or is on its way out. */
+    live(dt, clock, calm) {
+      safely('friend', () => friend.update(dt, clock, calm));
+      safely('bars', () => friend.nudge(bars.update(dt, clock, calm || friend.freed)));
+    },
     /** @param {Level} next @param {Place} where_ @param {boolean} calm */
     load(next, where_, calm) {
       const changed = follow(calm);
@@ -143,6 +152,7 @@ export function createModels(engine, root, guard) {
     dispose() {
       props.drop();
       friend.dispose();
+      bars.dispose();
       host.dispose();
       effects.dispose();
       scenery.dispose();

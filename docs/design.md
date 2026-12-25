@@ -27,7 +27,7 @@ The owner approved the game plan on 2026-12-22. Details below that the plan did 
 3. A piece without a starfish comes loose and leaves: wood drifts up, iron sinks.
 4. A piece that lies over a hole keeps it closed. So the order counts.
 5. A tap on the moon makes it ebb: the water goes, and everything hangs down. Another tap brings the flood back.
-6. When all pieces are gone, the animal behind the porthole gets out.
+6. When all pieces are gone, the last plank over the porthole breaks and the animal behind it gets out.
 
 On the left it is flood and the wood lies over the only free hole. On the right it is ebb, and the hole is free.
 
@@ -150,6 +150,10 @@ The first four are made and approved in movement. All the others are made and ha
 
 Made, and not yet judged by the owner: moray eel, lobster, jellyfish and anglerfish. The moray and the anglerfish are friendly ones, with big eyes, a smile and no teeth.
 
+- **Planks hold it in.** Two or three planks are nailed to the brass of the porthole, so that the child sees why the animal cannot get out. They are not pieces: thinner, ragged, with a nail at each end, no hole and no starfish, and they never lie over a hole. A tap on them does nothing.
+- **With every piece that leaves, something there lets go.** Half planks come off one at a time. The last plank lies across the middle of the animal, just under its eyes (over them for a ray), and breaks in two with the last piece. So the animal is held until the very end. A step back nails them on again, Again all of them.
+- **No plank over an eye.** Now and then the animal knocks twice against the last one, which shakes and holds.
+- Wood and ice float up under water and fall in the air. In the icy sea the planks are of ice. In calm motion a half that lets go only fades where it is.
 - **At ebb the water comes back first,** so that the animal can swim.
 - **It takes at most five seconds. A tap ends it,** and the card is there.
 - **Calm:** the water is there and the animal is out, without the way there. It only sways a little.

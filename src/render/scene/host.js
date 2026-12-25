@@ -7,6 +7,7 @@
 import { createPip, pipSteps } from '../pip/diver.js';
 import { FLOOR, PIP_SPOT } from '../places/anchors.js';
 import { soak } from '../sea/index.js';
+import { VIEW } from './fit.js';
 import { clamp01 } from './motion.js';
 
 /** Left of the wall, clear of the lowest holes: the button for help lies over him. */
@@ -14,6 +15,12 @@ export const PIP_AT = Object.freeze(/** @type {[number, number, number]} */ ([-2
 /** His middle above the sand, for the finger and the button. */
 export const PIP_MIDDLE = 0.55;
 const SIZE = 0.55;
+/**
+ * Beside a porthole low on the left he sits this much forward, so that whoever gets out passes behind
+ * him. He is moved along the line to the camera of a board that just fits, so he looks no different.
+ */
+const ASIDE = 2;
+const EYE = Object.freeze([0, (VIEW.top + VIEW.bottom) / 2, 22]);
 /** Seconds after which a mood that would go on for ever is over. */
 const ENDS = { cheer: 2.6, talk: 2.6 };
 /** Seconds after the water has gone before he shakes it off. */
@@ -31,12 +38,20 @@ export function createHost() {
   let looking = '';
   /** @type {any} */
   let parent = null;
+  /** How far forward he sits on this level. */
+  let forward = 0;
+
+  function place() {
+    if (!pip) return;
+    const k = 1 - forward / (EYE[2] - PIP_AT[2]);
+    pip.group.position.set(EYE[0] + (PIP_AT[0] - EYE[0]) * k, EYE[1] + (PIP_AT[1] - EYE[1]) * k, PIP_AT[2] + forward);
+    pip.group.scale.setScalar(SIZE * k);
+  }
 
   function make() {
     if (pip || !parent) return;
     pip = createPip({ preset: /** @type {any} */ (quality) });
-    pip.group.position.set(PIP_AT[0], PIP_AT[1], PIP_AT[2]);
-    pip.group.scale.setScalar(SIZE);
+    place();
     soak(pip.group);
     pip.setCalm(calm);
     pip.wet?.(under);
@@ -54,6 +69,11 @@ export function createHost() {
 
   return {
     attach(root) { parent = root; },
+    /** A new level: out of the way of its porthole. @param {[number, number, number]} window */
+    stand([x, y]) {
+      forward = x < -1 && y < -1.2 ? ASIDE : 0;
+      place();
+    },
     /** Pip in steps, so that no picture waits for the whole of him.
      * @param {string} preset @returns {(() => void)[]} */
     steps(preset) {

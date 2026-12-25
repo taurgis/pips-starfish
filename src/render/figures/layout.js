@@ -10,8 +10,15 @@
 export const THICK = 0.11;
 /** From one layer of pieces to the next. More than 0.06, or old devices flicker. */
 export const LAYER = 0.13;
-/** The back of the lowest piece. */
-export const FIRST_LAYER = 0.02;
+/**
+ * The planks nailed over a porthole lie behind every piece and in front of its brass and the animal
+ * behind the glass: from here, one a step further out than the one before (at most three).
+ */
+export const BARS_BACK = 0.019;
+export const BARS_STEP = 0.0045;
+
+/** The back of the lowest piece. Its ink line reaches 0.022 further back, and stays clear of the planks. */
+export const FIRST_LAYER = 0.055;
 /** Half of what a starfish is thick, behind her middle. */
 export const STAR_BACK = 0.07;
 

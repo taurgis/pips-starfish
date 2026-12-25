@@ -11,7 +11,7 @@ import { BackSide, Color, MeshStandardMaterial, ShaderChunk, ShaderMaterial } fr
 /** The ground (contracts.js). */
 const FLOOR = 0;
 
-const INK_LINE = '#2e5a5f';
+export const INK_LINE = '#2e5a5f';
 
 const toonGlsl = /* glsl */`
 #undef RE_Direct

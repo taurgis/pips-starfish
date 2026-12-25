@@ -68,7 +68,7 @@ export const LEVELS = [
     sea: 'ebb',
     anemones: [4],
     lamp: 0,
-    window: [0.5, -1, 1],
+    window: [-0.5, 2, 1],
     animal: 'penguin',
     plan: [{ moon: true }, { from: 0, to: 4 }, { moon: true }, { from: 2, to: 0 }, { from: 3, to: 2 }, { from: 1, to: 3 }],
   },
