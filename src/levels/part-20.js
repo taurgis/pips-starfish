@@ -92,7 +92,7 @@ export const LEVELS = [
     ],
     bell: [-2, -0.75],
     guard: { piece: 0, hole: 5 },
-    window: [1.25, 1, 1],
+    window: [1.2, 1, 0.9],
     animal: 'flounder',
     plan: [{ from: 2, to: 4 }, { from: 3, to: 2 }, { pop: 2 }, { from: 0, to: 3 }, { from: 1, to: 0 }, { from: 5, to: 1 }],
   },
@@ -157,10 +157,10 @@ export const LEVELS = [
   // The great crane: three taps on the moon; the arm wakes her and the mast rings the bell.
   {
     id: 199, place: 'harbour', role: 'peak', dots: 3,
-    holes: [[-1, 1.5], [-1, -2.5], [1, 1.5], [1, -0.5], [0, 0.5], [2, -2.5], [0.38, -1.63]],
+    holes: [[-1, 1.5], [-1, -2.5], [1, 1.5], [1, -0.5], [0, 0.5], [2, -2.5], [0.01, -1.47]],
     stars: [0, 1, 2, 3, 4, 6],
     pieces: [
-      { kind: 'iron', holes: [[-0.681, -0.569], [0.38, -1.63], [1.441, -2.691]] },
+      { kind: 'wood', holes: [[-0.314, -0.263], [0.01, -1.47], [0.334, -2.677]] },
       { kind: 'wood', holes: [[-1, -2.5], [-1, -1.5], [-1, -0.5], [-1, 0.5], [-1, 1.5]] },
       { kind: 'iron', holes: [[-1, 1.5], [0, 1.5], [1, 1.5], [2, 1.5]] },
       { kind: 'wood', holes: [[1, -0.5], [1, 0.5], [1, 1.5]] },
@@ -172,7 +172,7 @@ export const LEVELS = [
     bell: [-2, -1.5],
     anemones: [1, 5],
     guard: { piece: 0, hole: 6 },
-    window: [-0.5, -0.75, 1],
+    window: [-0.25, -0.5, 0.8],
     animal: 'flounder',
     plan: [{ moon: true }, { from: 0, to: 5 }, { moon: true }, { from: 3, to: 0 }, { moon: true }, { from: 1, to: 3 }, { from: 4, to: 1 }, { from: 2, to: 4 }, { from: 6, to: 2 }],
   },

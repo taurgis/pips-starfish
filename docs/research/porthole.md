@@ -29,7 +29,7 @@ Puzzle games with screws and planks settle this with a fixed order: something ho
 
 ## What was chosen
 
-The last two together. Where the pieces themselves can do it without making the level shorter or easier, they were laid anew: 38 levels. The other 162 got a **guard**, a starfish in a sailor's cap with one more piece over the porthole, who cannot be moved until all other pieces are gone. In 160 of those the puzzle under her is exactly the old one.
+The last two together. Where the pieces themselves can do it without making the level shorter or easier, they were laid anew: 35 levels. The other 165 got a **guard**, a starfish in a sailor's cap with one more piece over the porthole, who cannot be moved until all other pieces are gone. In 163 of those the puzzle under her is exactly the old one.
 
 - **It is a real piece.** Wood drifts up, iron sinks, and the child makes the last move.
 - **You see who waits.** The piece lies under or over the eyes of the animal, never on them.
@@ -39,7 +39,9 @@ The last two together. Where the pieces themselves can do it without making the 
 
 ## Two eyes, not one spot
 
-The first check looked at one spot in the middle, at the height of the eyes. Pictures of all 200 levels showed what that missed: the flounder has both eyes to one side, and a narrow piece beside the middle hid one eye of a ray or both of a cuttlefish. In 25 levels more than half of an eye was out of sight. Now the level check knows where each of the two eyes of every animal is, and `tests/render/scene/eyes.test.js` holds that table to the figures and measures every level on the real board. 39 boards changed with it, eight of them only by where the porthole is.
+The first check looked at one spot in the middle, at the height of the eyes. Pictures of all 200 levels showed what that missed: the flounder has both eyes to one side, and a narrow piece beside the middle hid one eye of a ray or both of a cuttlefish. In 25 levels more than half of an eye was out of sight. Now the level check knows where each of the two eyes of every animal is, and `tests/render/scene/eyes.test.js` holds that table to the figures and measures every level on the real board. 39 boards changed with it, some only by where the porthole is.
+
+A piece that only touches the edge of an animal looks as if it could just swim out, although the rule was met. In a dozen such levels the porthole moved, or the guard came instead, so that a piece goes across the body with the face free. This was judged from pictures, not by a rule.
 
 ## Not checked
 

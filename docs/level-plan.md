@@ -108,7 +108,7 @@ The sizes in 10 are the ones to change first when a real small phone shows that 
 ## 5. Going live
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
-- **A level number never changes its level** once it is online. Once it did, when the pieces came to keep the animals in (section 4, rule 13): every board changed, in 160 of them only by a guard and her piece. Each number kept its place, ideas and role, and the save holds numbers only, so what was solved stays solved.
+- **A level number never changes its level** once it is online. Once it did, when the pieces came to keep the animals in (section 4, rule 13): every board changed, in 163 of them only by a guard and her piece. Each number kept its place, ideas and role, and the save holds numbers only, so what was solved stays solved.
 - All twenty parts are live, so the card of the last part to be finished ends the journey, and offers the map ([design.md](design.md) section 9).
 
 ## 6. Tests that grow with the levels

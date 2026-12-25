@@ -10,16 +10,18 @@ export const LEVELS = [
   // The bell under the mast: let go of its top, and the mast swings down and rings it.
   {
     id: 161, place: 'ice', role: 'show', dots: 1,
-    holes: [[0, -0.5], [0, 0.5], [-1, 2.5], [2, 2.5]],
-    stars: [0, 1],
+    holes: [[-1, 1.5], [1, 1.5], [-1, -0.5], [0.65, 0.45]],
+    stars: [0, 1, 3],
     pieces: [
-      { kind: 'iron', holes: [[0, 1.5], [0, 0.5], [0, -0.5], [0, -1.5]] },
-      { kind: 'iron', holes: [[-1, 0.5], [0, 0.5], [1, 0.5]] },
+      { kind: 'wood', holes: [[-0.85, 0.45], [0.65, 0.45], [2.15, 0.45]] },
+      { kind: 'iron', holes: [[-1, -0.5], [-1, 0.5], [-1, 1.5]] },
+      { kind: 'iron', holes: [[-1, 1.5], [0, 1.5], [1, 1.5]] },
     ],
-    bell: [-2, -0.25],
-    window: [-1.25, 0.5, 0.8],
+    bell: [-0.5, -2.5],
+    guard: { piece: 0, hole: 3 },
+    window: [-0.5, 0.5, 0.8],
     animal: 'seal',
-    plan: [{ from: 1, to: 2 }, { from: 0, to: 1 }],
+    plan: [{ from: 0, to: 2 }, { from: 2, to: 0 }, { from: 1, to: 2 }, { from: 3, to: 1 }],
   },
   // The two floes: the crab walks into the hole that was just left.
   {

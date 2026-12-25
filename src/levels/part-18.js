@@ -25,17 +25,19 @@ export const LEVELS = [
   // The mooring post: the current lays it flat, the rope sinks, and the crab stays one hole behind.
   {
     id: 172, place: 'harbour', role: 'use', dots: 1,
-    holes: [[1, -1.5], [0, -1.5], [-2, -2.5], [2, -1.5]],
-    stars: [0, 1],
+    holes: [[1, -1.5], [1, 0.5], [0, -0.5], [2, 2.5], [2, 0.5], [-1.3, 0.61]],
+    stars: [0, 1, 2, 5],
     pieces: [
-      { kind: 'wood', holes: [[2, -1.5], [1, -1.5], [0, -1.5], [-1, -1.5]] },
-      { kind: 'iron', holes: [[1, -0.5], [0, -1.5], [-1, -2.5]] },
+      { kind: 'wood', holes: [[-1.688, 2.059], [-1.3, 0.61], [-0.912, -0.839]] },
+      { kind: 'wood', holes: [[1, -2.5], [1, -1.5], [1, -0.5], [1, 0.5]] },
+      { kind: 'iron', holes: [[1, 0.5], [0, -0.5], [-1, -1.5]] },
     ],
-    current: 'left',
-    crab: 2,
-    window: [-1.25, -1.15, 1],
+    current: 'right',
+    crab: 4,
+    guard: { piece: 0, hole: 5 },
+    window: [-1, -0.5, 0.8],
     animal: 'flounder',
-    plan: [{ from: 0, to: 3 }, { from: 3, to: 2 }, { from: 1, to: 0 }, { from: 0, to: 3 }],
+    plan: [{ from: 1, to: 3 }, { from: 2, to: 4 }, { from: 0, to: 1 }, { from: 5, to: 2 }],
   },
   // The fishing rod: the rod has to wake one sleeper and the line under its bubble the other.
   {
@@ -170,7 +172,7 @@ export const LEVELS = [
       { kind: 'iron', holes: [[1, 0.5], [1, -0.5], [1, -1.5], [1, -2.5]] },
     ],
     bell: [2, -2.25],
-    window: [-0.25, 0.25, 1],
+    window: [0.35, 0.25, 0.8],
     animal: 'dolphin',
     plan: [{ from: 0, to: 4 }, { from: 4, to: 3 }, { from: 2, to: 0 }, { from: 1, to: 4 }],
   },

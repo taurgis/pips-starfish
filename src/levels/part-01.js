@@ -23,7 +23,7 @@ export const LEVELS = [
     pieces: [
       { kind: 'wood', holes: [[-1, -2], [-1, -1], [-1, 0]] },
     ],
-    window: [-0.75, 0.25, 1],
+    window: [-1, 0.1, 0.9],
     animal: 'octopus',
     plan: [{ from: 0, to: 2 }, { from: 1, to: 3 }],
     lesson: lesson(1, 'kinds', { hand: true }),

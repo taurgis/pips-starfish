@@ -16,7 +16,7 @@ export const LEVELS = [
       { kind: 'float', holes: [[1, 0.5], [1, -0.5]] },
       { kind: 'wood', holes: [[1, 1.5], [1, 0.5], [1, -0.5], [1, -1.5]] },
     ],
-    window: [0.75, 1.75, 1],
+    window: [1.05, 1.6, 0.8],
     animal: 'jellyfish',
     plan: [{ from: 0, to: 3 }, { from: 1, to: 4 }, { from: 2, to: 0 }],
     lesson: { idea: 'float' },

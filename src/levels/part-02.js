@@ -16,7 +16,7 @@ export const LEVELS = [
       { kind: 'wood', holes: [[0.5, 1.5], [-0.5, 1.5], [-1.5, 1.5]] },
     ],
     asleep: [2],
-    window: [0.75, 1.5, 1],
+    window: [0.55, 1.5, 0.8],
     animal: 'turtle',
     plan: [{ from: 0, to: 3 }, { from: 1, to: 0 }, { from: 2, to: 1 }],
     lesson: { idea: 'sleeper' },

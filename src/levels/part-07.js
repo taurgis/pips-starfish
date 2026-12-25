@@ -68,7 +68,7 @@ export const LEVELS = [
     ],
     bell: [0.5, -0.5],
     lamp: 0,
-    window: [1.25, -1.5, 1],
+    window: [-1, -1.5, 0.8],
     animal: 'otter',
     plan: [{ from: 0, to: 4 }, { from: 1, to: 5 }, { from: 2, to: 0 }],
   },
