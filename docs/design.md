@@ -49,6 +49,8 @@ These are exact. [`reference/rules/`](reference/rules/README.md) implements them
 
 **Solved** when all pieces are gone.
 
+**The animal stays in until the end.** While a piece other than the lamp's is left, one lies over the middle of its porthole, in every position a child can reach. In some levels the pieces see to that themselves: what lies over the porthole can only leave last. In the others a **guard** holds one more piece over it: a starfish in a sailor's cap, who cannot be moved until all other pieces are gone. A hole may touch the brass of a porthole, never its glass, and a starfish at the rim hops aside as the animal comes out. Why it is so: [research/porthole.md](research/porthole.md).
+
 ### Why these rules
 Measured on random boards of three pieces, by a program ([research/rules.md](research/rules.md)):
 - In about a third of the boards with a moon that can be won, it is needed. A child rarely gets stuck by it.
@@ -96,6 +98,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 | A closed hole while a starfish is up | The piece that lies over it shakes. "There is something in front." |
 | A sleeper | She snores and wiggles. "She is asleep." |
 | A starfish that an anemone holds | The arms grip. "The anemone is holding her." |
+| The guard before her turn | She shakes her head kindly and looks at a piece that has to go first. No sound of a mistake. Pip: "She waits until the rest is gone." |
 | No hole is open | The starfish comes up, no ring appears, the moon pulses if there is one |
 
 Never a buzzer, a cross or "wrong".

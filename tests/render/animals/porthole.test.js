@@ -104,12 +104,15 @@ for (const name of Object.keys(KINDS)) {
       friend.free(() => {}, { calm: false, dry: false });
       for (let t = 0; friend.moving; t += 0.05) {
         friend.update(0.05, t, false);
+        // As on the board: those on the rim of the porthole make room for it.
+        const now = spots.map(([x, y]) => ({ x, y }));
+        friend.makeRoom(now);
         vertices(friend.object, ['animal'], (p) => {
           // What is nearer to the camera shows lower.
           const low = MIDDLE + (p.y - MIDDLE) * (AWAY / (AWAY - p.z));
           assert.ok(low > VIEW.bottom, `level ${level.id}, ${t.toFixed(2)} s: at ${low.toFixed(2)} under the picture`);
           if (p.z < z - STAR.back || p.z > z + STAR.front) return;
-          for (const [x, y] of spots) {
+          for (const { x, y } of now) {
             assert.ok(Math.hypot(p.x - x, p.y - y) > STAR.r, `level ${level.id}, ${t.toFixed(2)} s: through the one at ${x}, ${y}`);
           }
         });

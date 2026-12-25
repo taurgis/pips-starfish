@@ -9,8 +9,8 @@ export const BOARD = Object.freeze({
   /** Holes: inside these, and at least `apart` from each other. */
   x: 2, y: 2.5, apart: 1,
   pieces: 5, stars: 9, holes: 11,
-  /** No hole within `radius * porthole + ring` of the middle of the porthole. */
-  porthole: 1.15, ring: 0.32,
+  /** No hole within `radius * porthole + ring` of the middle of the porthole: it may touch the brass. */
+  porthole: 0.95, ring: 0.2,
   /** How far a piece that hangs still may reach, sideways and up or down. */
   reachX: 3.4, reachY: 5.4,
   /** What a screen on its side shows of the height, as the sketch framed it. */

@@ -21,10 +21,10 @@ import { turnAbout } from './motion.js';
 /**
  * `rings`, `halo`, `glow` and `hand` are the signs, as `createMarks` takes them (`glow` here without
  * the piece itself). `bubbles`: where the bubble of a piece is, when an idea draws it somewhere else
- * than the middle of its piece.
+ * than the middle of its piece. `passing`: the animal is on its way out.
  * @typedef {{ stars: PicStar[], pieces: PicPiece[], sea: number, bubbles: (Point | null)[],
  *             rings: { x: number, y: number, over?: boolean }[], halo: { x: number, y: number } | null,
- *             glow: number | null, hand: { x: number, y: number } | null }} Picture
+ *             glow: number | null, hand: { x: number, y: number } | null, passing: boolean }} Picture
  */
 
 /** How far a piece that hangs free stirs, in radians, by what it is in. */
@@ -32,7 +32,7 @@ const STIR = { wood: 0.02, iron: 0.008, air: 0.005 };
 
 /** @returns {Picture} */
 export const createPicture = () => ({
-  stars: [], pieces: [], sea: TIDE.flood, bubbles: [], rings: [], halo: null, glow: null, hand: null,
+  stars: [], pieces: [], sea: TIDE.flood, bubbles: [], rings: [], halo: null, glow: null, hand: null, passing: false,
 });
 
 /** The height of the water when it stands still. @param {'flood'|'ebb'} sea */

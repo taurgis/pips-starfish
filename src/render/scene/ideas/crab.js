@@ -6,7 +6,8 @@
  * sits still.
  *
  * She moves like a real hermit crab: forward on two pairs of legs, in bursts, carrying her shell,
- * and back into it for a moment when she has arrived.
+ * and back into it for a moment when she has arrived. While an animal comes out past her she stays
+ * in it, as a hermit crab does when something big goes by.
  */
 
 import { wrap } from '../../../core/shape.js';
@@ -22,6 +23,8 @@ import { clamp01, smooth } from '../motion.js';
 /** Seconds: the look before she goes, and drawing back once she is there. */
 const LOOK_S = 0.18;
 const HOME_S = 0.55;
+/** How soon she is in her shell when an animal comes by, and out of it again. */
+const SHY_S = 0.2;
 /** A walk takes this long, and this much more for each unit of the way, up to the longest. */
 const WALK_S = 0.4;
 const WALK_PER = 0.22;
@@ -62,6 +65,8 @@ function createHermit(level, preset) {
   let phase = 0;
   /** How far she is with drawing back after a walk, or -1. */
   let home = -1;
+  /** How far she is in her shell for the animal that comes by, 0 to 1. */
+  let shy = 0;
 
   figure.object.position.set(at[0], at[1], back);
 
@@ -130,15 +135,18 @@ function createHermit(level, preset) {
         const peek = (clock % PEEK_EVERY) - (PEEK_EVERY - PEEK_S);
         if (peek > 0) tuck = Math.sin((Math.PI * peek) / PEEK_S) * 0.6;
       }
-      // All free: she snaps her claws with them.
+      const hide = picture.passing ? 1 : 0;
+      shy = calm ? hide : clamp01(shy + Math.sign(hide - shy) * (dt / SHY_S));
+      tuck = Math.max(tuck, shy);
+      // All free: she snaps her claws with them, once the animal is by.
       const cheers = !calm && state.pieces.every((pose) => !pose);
-      const snip = calm ? 0 : cheers ? Math.max(0, Math.sin(clock * 9)) : Math.max(0, Math.sin(clock * 0.6)) ** 20;
+      const snip = calm || shy > 0 ? 0 : cheers ? Math.max(0, Math.sin(clock * 9)) : Math.max(0, Math.sin(clock * 0.6)) ** 20;
 
       figure.object.position.set(at[0], at[1], back + lift * OVER);
       figure.pose({
         walk: pace, phase, way, up: up * (pace > 0 ? 1 : 0), tuck, look, snip, clock, sway: calm ? 0 : 1,
       });
-      return goal !== hole || walk !== null || home >= 0;
+      return goal !== hole || walk !== null || home >= 0 || (shy > 0 && !picture.passing);
     },
     dispose: () => figure.dispose(),
   };

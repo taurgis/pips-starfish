@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../../src/app/game.js';
 import { LEVELS } from '../../src/levels/index.js';
+import { coveredBy, start } from '../../src/core/rules.js';
 
 /** Lets the promises of the pictures resolve. */
 const settled = () => new Promise((resolve) => { setImmediate(resolve); });
@@ -97,13 +98,15 @@ function setUp({ solved = [] } = {}) {
   };
 }
 
-/** Level 1 by taps: 0 to 2, then 1 to 0. */
+/** The two moves that solve level 1. */
+const [ONE, TWO] = /** @type {{ from: number, to: number }[]} */ (LEVELS[0].plan);
+
 async function solveFirst(t) {
-  t.tap({ star: 0 });
-  t.tap({ hole: 2 });
+  t.tap({ star: ONE.from });
+  t.tap({ hole: ONE.to });
   await t.rest();
-  t.tap({ star: 1 });
-  t.tap({ hole: 0 });
+  t.tap({ star: TWO.from });
+  t.tap({ hole: TWO.to });
   await t.rest();
 }
 
@@ -207,7 +210,8 @@ test('a closed hole shakes what lies over it', () => {
 
 test('a tap on the hole the crab sits in is answered with a sound, and no words', () => {
   const t = setUp();
-  const level = LEVELS[90];
+  // one in which nothing but the crab shuts her hole
+  const level = LEVELS.find((one) => one.crab !== undefined && coveredBy(one, start(one), one.crab) === null);
   t.game.start(level.id);
   const [first] = level.plan;
   t.tap({ star: 'from' in first ? first.from : -1 });
@@ -302,11 +306,11 @@ test('a level that is left goes on where it was, until progress is reset', async
 test('a winning move is never lost, also when the child leaves at once', async () => {
   const t = setUp();
   t.game.start(1);
-  t.tap({ star: 0 });
-  t.tap({ hole: 2 });
+  t.tap({ star: ONE.from });
+  t.tap({ hole: ONE.to });
   await t.rest();
-  t.tap({ star: 1 });
-  t.tap({ hole: 0 });
+  t.tap({ star: TWO.from });
+  t.tap({ hole: TWO.to });
   t.game.close();
   assert.deepEqual(t.of('onSolved'), [[1]]);
   await settled();
