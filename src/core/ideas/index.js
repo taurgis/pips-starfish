@@ -11,6 +11,7 @@ import { bell } from './bell.js';
 import { crab } from './crab.js';
 import { float } from './float.js';
 import { anemone } from './anemone.js';
+import { guard } from './guard.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').RuleIdea} RuleIdea */
@@ -25,6 +26,7 @@ export const IDEAS = [
   crab,
   float,
   anemone,
+  guard,
 ];
 
 /** The ideas that this level uses. @param {Level} level */

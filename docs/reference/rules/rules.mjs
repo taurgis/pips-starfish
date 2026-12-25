@@ -1,5 +1,5 @@
 // The rules of Pip's Starfish. No pictures here: a program can play every level with this file.
-// level: { holes: [[x,y]], pins: [hole], planks: [{ a, b, holes, kind: 'wood'|'iron', air? }], tide?: [low, high], at?: 0|1, water?: y, flow?: angle, asleep?: [pin] }
+// level: { holes: [[x,y]], pins: [hole], planks: [{ a, b, holes, kind: 'wood'|'iron', air? }], tide?: [low, high], at?: 0|1, water?: y, flow?: angle, asleep?: [pin], guard?: { hole, plank } }
 export const HW = 0.34; // half the width of a plank
 export const PR = 0.2; // how thick a starfish's foot is
 const EPS = 0.09; const DOWN = -Math.PI / 2;
@@ -92,7 +92,9 @@ export function act(lv, s, m) {
 }
 export function* moves(lv, s) {
   const free = lv.holes.map((_, h) => h).filter((h) => open(lv, s, h));
-  for (let p = 0; p < s.pins.length; p++) if (!s.asleep.includes(p)) for (const h of free) yield { pin: p, hole: h };
+  // The guard stays in her hole while a plank other than hers is there.
+  const waits = lv.guard && s.planks.some((pl, i) => pl && i !== lv.guard.plank);
+  for (let p = 0; p < s.pins.length; p++) if (!s.asleep.includes(p) && !(waits && s.pins[p] === lv.guard.hole)) for (const h of free) yield { pin: p, hole: h };
   if (lv.tide) yield { tide: true };
   for (let i = 0; i < s.air.length; i++) if (s.air[i] && s.planks[i]) yield { pop: i };
 }

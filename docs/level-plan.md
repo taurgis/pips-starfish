@@ -84,8 +84,10 @@ Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](
 10. **It fits.** Holes one unit apart or more, inside x -2 to 2 and y -2.5 to 2.5. At most 5 pieces, 9 starfish, 11 holes. No hole within 1.15 times the radius of the porthole plus 0.32 from its middle. Hanging still, no piece on the way reaches further than 3.4 sideways or 5.4 up and down. On a screen on its side a long piece may stick out over the edge, but never more than half of it, and every hole and starfish stays in view.
 11. **It can be looked at.** At most 6,000 positions.
 12. Bell and crab never lie in a hole of a piece. The lamp hangs between two holes, never behind a starfish: none sits nearer than 0.55 to it at the start.
+13. **The pieces keep the animal in until the end.** For a level with a guard: while a piece other than the lamp's is left, in every position that can be reached, one lies over the middle of the porthole. The piece of the lamp never comes within 0.8 radius of it. When the level opens nothing hides the eyes of the animal, and the guard's piece reaches from her side to at least half a radius past the middle.
 
 **How the check reads them** (`tools/levels/`):
+- **A guard** holds her piece until all others are gone: she adds one move and no thinking. So rules 3, 6 to 9 are measured on the level without her, her hole and her piece, and rule 10 allows one piece, starfish and hole more.
 - A *show* level may also pass rule 3 when the child meets the idea on the way: it takes a move away, or a move does something else.
 - In rule 10, "on the way" is every position that the plan passes through. Off the plan a piece may reach further: in level 9 one reaches about 5.3 sideways.
 - From part 2 on, rule 6 also asks the pieces and dots of the role.
