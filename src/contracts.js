@@ -257,10 +257,11 @@
  * }} Board */
 /** @typedef {{ kind?: 'wood'|'iron'|'float', piece?: number, hole?: number, sound?: AnimalSound }} CueDetail */
 
-/** Made by `input/TapInput.js`: `createTapInput(canvas, handlers)`. One finger, others are ignored.
+/** Made by `input/TapInput.js`: `createTapInput(canvas, handlers)`. One finger, others are ignored,
+ *  unless `onDown` answers false: that finger landed on nothing, and the next one may take over.
  *  `onMove` only after it moved 14 CSS pixels, once a frame. `onCancel`: the system took the finger.
  *  The keyboard uses the same calls: arrows walk along `stops`, Enter or space is a tap. */
-/** @typedef {{ onDown(x: number, y: number): void, onMove(x: number, y: number): void,
+/** @typedef {{ onDown(x: number, y: number): boolean | void, onMove(x: number, y: number): void,
  *              onUp(x: number, y: number, moved: boolean): void, onCancel(): void,
  *              stops(): ScreenPoint[], onMoon(): void, onBack(): void }} TapHandlers */
 /** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} TapInput */
