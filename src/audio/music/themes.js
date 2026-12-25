@@ -35,42 +35,42 @@ const song = (id, { band, level = 1, reverb, home }) => {
 export const THEMES = deepFreeze({
   // The start screen: celesta over plucked strings, a brush.
   menu: song('menu', {
-    reverb: 0.42, level: 1.34,
+    reverb: 0.42, level: 1.705,
     band: { lead: 'celesta', lead2: 'kalimba', keys: 'pizz', arp: 'marimba', counter: 'clarinet', top: 'celesta', shaker: true, swing: 0.05, low: 0.62 },
   }),
   // Sunny reef: marimba over plucked strings, a wood block.
   reef: song('reef', {
-    reverb: 0.36, level: 1.19,
+    reverb: 0.36, level: 1.528,
     band: { lead: 'marimba', lead2: 'kalimba', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', wood: true, pad: true, swing: 0.08, low: 0.62 },
   }),
   // Old shipwreck: the small organ as a concertina.
   wreck: song('wreck', {
-    reverb: 0.38, level: 0.84,
+    reverb: 0.38, level: 0.933,
     band: { lead: 'organ', lead2: 'clarinet', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', wood: true, swing: 0.1, low: 0.62 },
   }),
   // Kelp forest, three quarter time: flute, thumb piano, a soft pad.
   kelp: song('kelp', {
-    reverb: 0.48, level: 0.6,
+    reverb: 0.48, level: 0.795,
     band: { lead: 'flute', lead2: 'kalimba', keys: 'pizz', arp: 'kalimba', counter: 'clarinet', top: 'celesta', pad: true, low: 0.55 },
   }),
   // Treasure cave: celesta and clarinet; the off beats swing into threes.
   grotto: song('grotto', {
-    reverb: 0.52, level: 1.08,
+    reverb: 0.52, level: 1.435,
     band: { lead: 'celesta', lead2: 'clarinet', keys: 'pizz', arp: 'kalimba', counter: 'felt', top: 'celesta', wood: true, swing: 0.2, low: 0.55 },
   }),
   // Deep sea: felt piano over a pad, small bells.
   deep: song('deep', {
-    reverb: 0.52, level: 0.92,
+    reverb: 0.52, level: 1.085,
     band: { lead: 'felt', lead2: 'celesta', keys: 'pad', arp: 'kalimba', counter: 'clarinet', top: 'celesta', low: 0.55 },
   }),
   // Icy sea: celesta as a glockenspiel, plucked strings, a brush.
   ice: song('ice', {
-    reverb: 0.48, level: 1.07,
+    reverb: 0.48, level: 1.331,
     band: { lead: 'celesta', lead2: 'marimba', keys: 'pizz', arp: 'kalimba', counter: 'felt', top: 'celesta', shaker: true, low: 0.55 },
   }),
   // Harbour at sunset: marimba for the steel drum.
   harbour: song('harbour', {
-    reverb: 0.34, level: 1.19,
+    reverb: 0.34, level: 1.573,
     band: { lead: 'marimba', lead2: 'clarinet', keys: 'pizz', arp: 'pizz', counter: 'felt', top: 'celesta', shaker: true, pad: true, swing: 0.1, low: 0.62 },
   }),
 });

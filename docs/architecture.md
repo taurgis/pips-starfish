@@ -279,7 +279,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 
 **No step blocks for more than 50 ms.** The first level is prepared behind the start screen, one small step per frame, and then drawn there once, one mesh a step, also what shows nothing yet (`Board.rehearse`): the shader programs of the shadows cannot be asked for ahead, and a driver does much of a program's work at its first draw. The echo of the sound is made after the first tap, a few milliseconds at a time. At six times slower a step or two still take up to about 100 ms, and a change of animal or quality at Next can take 150 to 200. What Next will open is made ahead while the level before it is played and while its card is up (`Board.ahead`): its pieces, its animal and the scenery of its place. One level only, as the board holds one set of pieces ahead. The scenery of every place seen or made ahead is kept, at under 2 MB of geometry a place, and only another quality gives it up: the sea map can open any place, and building one at the tap took several times as long as a step may. The things of ideas (the bell) are still made at the load.
 
-**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme.
+**First download** at most 1.5 MB compressed, without the crash-report code. **Notes of the music** at most 6 MB of memory per theme. How the notes sound (bodies, three tones for each seat, the playing rules of `express.js`, the room and the mix) is in `research/sound.md`.
 
 **Fingers.** The nearest starfish, open hole or bubble within 30 CSS pixels counts, and never less than half a step between two holes. The moon is at least 64 px high, Home 52, nothing under 44.
 
