@@ -74,6 +74,7 @@ export function old(level) {
     ...(!level.moon && level.sea === 'ebb' ? { water: -99 } : {}),
     ...(level.current ? { flow: level.current === 'right' ? 0 : Math.PI } : {}),
     ...(level.asleep ? { asleep: level.asleep.slice() } : {}),
+    ...(level.guard ? { guard: { hole: level.guard.hole, plank: level.guard.piece } } : {}),
   };
 }
 

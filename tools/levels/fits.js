@@ -17,9 +17,11 @@ export function boardFaults(/** @type {Level} */ level) {
       if (Math.hypot(a[0] - b[0], a[1] - b[1]) < BOARD.apart - 1e-6) out.push(`holes ${spot(a)} and ${spot(b)} lie closer than ${BOARD.apart}`);
     }
   });
-  if (level.pieces.length > BOARD.pieces) out.push(`more than ${BOARD.pieces} pieces`);
-  if (level.stars.length > BOARD.stars) out.push(`more than ${BOARD.stars} starfish`);
-  if (level.holes.length > BOARD.holes) out.push(`more than ${BOARD.holes} holes`);
+  // The guard, her hole and her piece are one more of each.
+  const more = level.guard ? 1 : 0;
+  if (level.pieces.length > BOARD.pieces + more) out.push(`more than ${BOARD.pieces + more} pieces`);
+  if (level.stars.length > BOARD.stars + more) out.push(`more than ${BOARD.stars + more} starfish`);
+  if (level.holes.length > BOARD.holes + more) out.push(`more than ${BOARD.holes + more} holes`);
   const [x, y, radius] = level.window;
   const ring = radius * BOARD.porthole + BOARD.ring;
   for (const hole of level.holes) {

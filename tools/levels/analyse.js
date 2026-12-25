@@ -1,5 +1,5 @@
 /**
- * @file Rules 1 to 8 and 10 to 12 of docs/level-plan.md section 4, for one
+ * @file Rules 1 to 8 and 10 to 13 of docs/level-plan.md section 4, for one
  * level. Rule 9 compares levels, in check.js.
  */
 import { act, moves, start } from '../../src/core/rules.js';
@@ -9,8 +9,10 @@ import { seenOf } from './alike.js';
 import { boardFaults, reachFault } from './fits.js';
 import { formFaults } from './form.js';
 import { almostOpen, causesOf, depths, isSly, ruleOfThumb, simulatedChild, studyOf } from './graph.js';
+import { bare as withoutGuard, guard } from './ideas/guard.js';
 import { toolIdeasOf } from './ideas/index.js';
 import { ALMOST, CHILD, HAIR, HOPELESS, MAX_POSITIONS } from './limits.js';
+import { portholeFaults } from './porthole.js';
 import { isEasy, rangeOf, roleOf } from './roles.js';
 
 /** @typedef {import('../../src/contracts.js').Level} Level */
@@ -20,7 +22,7 @@ import { isEasy, rangeOf, roleOf } from './roles.js';
 export const RULES = {
   form: '0 form', still: '1 hangs still', plan: '2 plan', idea: '3 every idea counts', almost: '4 no almost open hole',
   hair: '5 not by a hair', role: '6 role', thumb: '7 rule of thumb', hopeless: '8 hopeless positions', alike: '9 too alike',
-  fits: '10 fits', size: '11 positions', place: '12 bell, lamp, crab',
+  fits: '10 fits', size: '11 positions', place: '12 bell, lamp, crab', porthole: '13 porthole',
 };
 
 /**
@@ -140,6 +142,8 @@ export function analyse(level, { quick = false, fill = false } = {}) {
   }
   const ideas = toolIdeasOf(level);
   for (const idea of ideas) for (const text of idea.placing?.(level) ?? []) fail('place', text);
+  // Without a guard that names a piece and a starfish, there is nothing to measure.
+  if (level.guard && guard.faults?.(level).length) return result;
   for (const text of boardFaults(level)) fail('fits', text);
   for (const text of hangsStill(level)) fail('still', text);
   if (enough()) return result;
@@ -179,19 +183,25 @@ export function analyse(level, { quick = false, fill = false } = {}) {
   const reach = way.reduce((found, state) => found || reachFault(level, state), '');
   if (reach) fail('fits', reach);
 
-  const hopeless = study.nodes.filter((node) => node.left < 0).length / study.size;
-  const child = simulatedChild(study);
-  const thumb = ruleOfThumb(study);
+  if (level.guard) for (const text of portholeFaults(level, study, depth)) fail('porthole', text);
+
+  // What a level asks of a child is measured without the guard: she adds one move and no thinking.
+  const puzzle = level.guard ? withoutGuard(level) : level;
+  const asked = level.guard ? studyOf(puzzle) : study;
+  const short = asked.nodes[0].left;
+  const hopeless = asked.nodes.filter((node) => node.left < 0).length / asked.size;
+  const child = simulatedChild(asked);
+  const thumb = ruleOfThumb(asked);
   const facts = {
-    length, positions: study.size, hopeless, turns: child.turns, extra: child.turns - length, stuck: child.stuck,
-    tail: child.tail, thumb, sly: isSly(study), ideas: ideas.map((idea) => idea.name),
+    length, positions: asked.size, hopeless, turns: child.turns, extra: child.turns - short, stuck: child.stuck,
+    tail: child.tail, thumb, sly: isSly(asked), ideas: ideas.map((idea) => idea.name),
   };
   result.facts = facts;
-  roleFaults(level, facts, fail);
+  roleFaults(puzzle, facts, fail);
   if (enough()) return result;
 
   // rule 3; a feast may carry one idea that is only there for the look
-  const idle = ideas.filter((idea) => !counts(level, idea, length, thumb));
+  const idle = toolIdeasOf(puzzle).filter((idea) => !counts(puzzle, idea, short, thumb));
   if (idle.length > (level.role === 'feast' ? 1 : 0)) {
     for (const idea of idle) fail('idea', `without the ${idea.name} it goes the same way`);
   }
@@ -207,12 +217,13 @@ export function analyse(level, { quick = false, fill = false } = {}) {
   }
   if (enough()) return result;
 
-  const order = played.turns.flatMap((turn) => turn.freed.map((gone) => level.pieces[gone.piece].kind[0])).join('');
-  const own = ideas.flatMap((idea) => (idea.causes ? [idea.causes(level)] : []));
-  result.seen = seenOf(level, {
-    ideas: facts.ideas, length, order, thumb,
+  const order = played.turns.flatMap((turn) => turn.freed.filter((gone) => gone.piece !== level.guard?.piece)
+    .map((gone) => level.pieces[gone.piece].kind[0])).join('');
+  const own = toolIdeasOf(puzzle).flatMap((idea) => (idea.causes ? [idea.causes(puzzle)] : []));
+  result.seen = seenOf(puzzle, {
+    ideas: toolIdeasOf(puzzle).map((idea) => idea.name), length: short, order, thumb,
     moons: plan.filter((move) => 'moon' in move).length,
-    causes: causesOf(level, study, own),
+    causes: causesOf(puzzle, asked, own),
   });
   return result;
 }
