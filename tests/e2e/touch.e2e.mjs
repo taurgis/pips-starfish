@@ -364,3 +364,17 @@ test('a tap on the moon in the sky turns the tide, on a phone both ways and on a
     await context.close();
   }
 });
+
+test('the sign that says ask me stays below Pip’s head', { timeout: 120_000 }, async () => {
+  for (const size of [PORTRAIT, { width: 768, height: 1024 }, { width: 667, height: 331 }]) {
+    const { context, page, problems } = await game.open(size, { solved: upto(20) });
+    await page.click(key('play'));
+    await arrived(page, 21);
+    const pip = await screenOf(page, 'pip');
+    const sign = await page.locator('.play-sign').boundingBox();
+    // His head is above the middle of him.
+    assert.ok(sign.y >= pip.y, `${size.width}x${size.height}: the sign begins at ${sign.y}, he has his middle at ${pip.y}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});

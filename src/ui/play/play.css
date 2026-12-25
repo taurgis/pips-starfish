@@ -87,11 +87,12 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-/* The sign that says: ask me. */
+/* The sign that says: ask me. It stands at Pip's feet: at his head it lay over
+ * his eyes when he looks up at a hint. */
 .play-sign {
   position: absolute;
-  top: -2px;
-  right: 0;
+  right: -6px;
+  bottom: -2px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,5 +210,4 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .play-label { font-size: 17px; }
   .play-pip { height: 52px; margin-top: -4px; }
-  .play-sign { top: auto; right: -2px; bottom: 0; }
 }
