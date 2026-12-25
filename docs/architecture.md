@@ -39,6 +39,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
 | `shared/{play-time,pace,settings}.js` | As in Fireflies |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
+| `render/engine/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
@@ -95,6 +96,7 @@ Key `pip-starfish.v1`, with `pip-starfish.v1.backup`.
 | `feats: string[]` | Clever moments, in the order they were earned |
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 4) |
+| `halfway: Halfway \| null` | The level that was left half played: the moves that lead to where it was (Step back takes the last one off), a mark of the board, and what the visit had counted (`app/kept-level.js`). Written at every move. The move that solves it is not stored: the entry goes when the solving is stored. On another board it is not used |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
@@ -212,7 +214,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                level-stage, game, touch, aim, sag, hopeless, place-ahead, guard, state, menus, loop, warm-up
+src/app/                level-stage, game, kept-level, touch, aim, sag, hopeless, place-ahead, guard, state, menus, loop, warm-up
 src/core/               shape, rules, ideas/, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs
@@ -317,6 +319,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 - **Water colour and added light.** `AdditiveBlending` disappears against a light sky at ebb. Paint light there.
 - **Straight up.** A piece that hangs exactly upside down could turn either way because of a rounding error. The rule says: against the clock. Within 0.001 radians it counts as exact.
 - **A starfish by number** (section 2).
+- **Taps on buttons.** `ui/base/slid-taps.js` says the click that a browser gives up after about 15 px of sliding; `ui/base/ghost-taps.js` drops the second of two quick taps at one place on two different buttons.
 - **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. The canvas of the board stops `touchmove` too: a quick swipe can set off a scroll that eats the next tap.
 - **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.

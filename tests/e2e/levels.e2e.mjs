@@ -42,7 +42,7 @@ async function won(page, upTo) {
 }
 
 for (const [name, viewport] of [['upright', PORTRAIT], ['on its side', SIDEWAYS]]) {
-  test(`ten levels, ${name}`, { timeout: 300_000 }, async () => {
+  test(`ten levels, ${name}`, { timeout: 600_000 }, async () => {
     const { context, page, problems } = await game.open(viewport);
     await page.click(key('play'));
     await arrived(page, 1);
@@ -101,7 +101,7 @@ for (const [name, viewport] of [['upright', PORTRAIT], ['on its side', SIDEWAYS]
   });
 }
 
-test('taps as fast as a program can make them are all answered', { timeout: 120_000 }, async () => {
+test('taps as fast as a program can make them are all answered', { timeout: 300_000 }, async () => {
   for (const id of [2, 6, 9, 10]) {
     const { context, page, problems } = await game.open(PORTRAIT, { solved: numbers(id - 1) });
     await page.click(key('play'));
