@@ -24,8 +24,8 @@ export default {
   },
   'zh-Hans': {
     title: 'Pip的小水池', ebb: '退潮', flood: '涨潮',
-    newHere: 'Pip的水池来了新朋友！', treasure: '给水池添一件宝物！', done: '先玩到这里',
-    on: '继续沿着海岸走', everyone: '你把所有动物都救出来了！', animalFor: '{name}：过了第{from}到{to}关得到的。',
+    newHere: 'Pip的水池\u200b来了新朋友！', treasure: '给水池添一件宝物！', done: '先玩到这里',
+    on: '继续沿着海岸走', everyone: '你把所有动物\u200b都救出来了！', animalFor: '{name}：过了第{from}到{to}关得到的。',
     little: '{name}宝宝',
     animal: {
       octopus: '章鱼', crab: '螃蟹', turtle: '海龟', puffer: '河豚',
