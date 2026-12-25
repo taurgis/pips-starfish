@@ -198,7 +198,9 @@ test('a closed hole shakes what lies over it', () => {
   const covered = LEVELS[2].holes.findIndex((_, hole) => !LEVELS[2].stars.includes(hole) && hole !== 4);
   if (covered >= 0) {
     t.tap({ hole: covered });
-    assert.deepEqual(t.of('ui.refused').at(-1), ['covered']);
+    const [why, what] = t.of('ui.refused').at(-1);
+    assert.equal(why, 'covered');
+    assert.ok('piece' in what, 'and which piece lies over it');
   }
   assert.equal(t.of('board.play').length, 0);
 });

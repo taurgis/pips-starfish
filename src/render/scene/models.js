@@ -67,7 +67,7 @@ export function createModels(engine, root, guard) {
     sea.look(place);
     cast.load(level);
     safely('friend', () => friend.load(level, preset));
-    safely('host', () => host.ready(preset));
+    safely('host', () => { host.stand(level.window); host.ready(preset); });
     props.load(level, preset);
     safely('measure', () => measured(root));
   }
@@ -82,7 +82,7 @@ export function createModels(engine, root, guard) {
     root.add(sea.object);
     cast.setPreset(preset);
     cast.setCalm(calm);
-    safely('host', () => host.ready(preset));
+    safely('host', () => { host.stand(level.window); host.ready(preset); });
     return true;
   }
 

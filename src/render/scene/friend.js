@@ -19,6 +19,12 @@ const CALM_S = 0.3;
 const STAR_FRONT = 0.1;
 const OWN = 0.05;
 const FORWARD = [0.05, 0.38];
+/**
+ * A starfish on the rim of the porthole makes room for it: her middle comes at least this far
+ * outside the glass, and she is there before the animal comes forward.
+ */
+const ROOM = 0.55;
+const ROOM_S = 0.25;
 
 export function createFriend() {
   const object = new Group();
@@ -53,6 +59,22 @@ export function createFriend() {
 
   return {
     object,
+    /**
+     * The starfish round the porthole hop aside as it comes out.
+     * @param {{ x: number, y: number }[]} stars as the picture has them
+     */
+    makeRoom(stars) {
+      if (!out || out.t < out.rise) return;
+      const k = out.calm ? 1 : smooth((out.t - out.rise) / ROOM_S);
+      const [x, y, r] = porthole;
+      for (const star of stars) {
+        const [dx, dy] = [star.x - x, star.y - y];
+        const far = Math.hypot(dx, dy);
+        const by = Math.max(0, r + ROOM - far) * k;
+        star.x += far ? (dx / far) * by : 0;
+        star.y += far ? (dy / far) * by : -by;
+      }
+    },
     /** Its shape, made before it is needed, in small steps. */
     steps: (name, preset) => animalSteps(name, preset),
     clear,

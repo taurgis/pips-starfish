@@ -11,7 +11,7 @@ export const THICK = 0.11;
 /** From one layer of pieces to the next. More than 0.06, or old devices flicker. */
 export const LAYER = 0.13;
 /** The back of the lowest piece. */
-export const FIRST_LAYER = 0.02;
+export const FIRST_LAYER = 0.055;
 /** Half of what a starfish is thick, behind her middle. */
 export const STAR_BACK = 0.07;
 

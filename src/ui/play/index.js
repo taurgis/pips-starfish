@@ -313,10 +313,10 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       coach.turned(turn, seenBefore);
       render();
     },
-    refused(why) {
+    refused(why, what) {
       // The same words as last time are said again: it is a new tap.
       said = '';
-      coach.refused(why);
+      coach.refused(why, what);
       render();
     },
     hopeless(on, because) {

@@ -12,6 +12,7 @@ import { bubble } from './bubble.js';
 import { crab } from './crab.js';
 import { float } from './float.js';
 import { anemone } from './anemone.js';
+import { guard } from './guard.js';
 
 /** @typedef {import('../../../contracts.js').Level} Level */
 /** @typedef {import('../../../contracts.js').State} State */
@@ -23,9 +24,10 @@ import { anemone } from './anemone.js';
  * Things of an idea's own in one level. `object` is added to the board and put under the water with
  * it. `update` runs once a frame with the picture as it will be shown and the state it is painted
  * from; it answers true while it needs every frame. `refuse`: a tap could not do anything with this
- * starfish (by her hole) or this piece that lies in the way. A prop may hold more for `dress`.
+ * starfish (by her hole) or this piece that lies in the way; true: the idea answers it itself, and
+ * the board does not wiggle the starfish. A prop may hold more for `dress`.
  * @typedef {{ object: any, update?(picture: Picture, state: State, dt: number, calm: boolean): boolean | void,
- *             refuse?(what: { star: number } | { piece: number }): void,
+ *             refuse?(what: { star: number } | { piece: number }): boolean | void,
  *             dispose(): void, [more: string]: any }} Prop
  */
 
@@ -65,4 +67,5 @@ export const BOARD_IDEAS = [
   crab,
   float,
   anemone,
+  guard,
 ];
