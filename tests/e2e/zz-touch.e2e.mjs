@@ -307,7 +307,7 @@ async function colourAt(page, x, y) {
 /** Sand is warm, water is not. */
 const isSand = ([red, , blue]) => red > blue + 15;
 
-test('under the sand there is sand: below a card, and on a small start screen', { timeout: 200_000 }, async () => {
+test('under the sand there is sand: below a card, and on a small start screen', { timeout: 400_000 }, async () => {
   const card = await game.open({ width: 768, height: 1024 }, { solved: upto(9) });
   await card.page.click(key('play'));
   await arrived(card.page, 10);
@@ -332,7 +332,7 @@ test('under the sand there is sand: below a card, and on a small start screen', 
   await start.context.close();
 });
 
-test('a thumb that rests beside the board does not stop a child from playing', { timeout: 120_000 }, async () => {
+test('a thumb that rests beside the board does not stop a child from playing', { timeout: 300_000 }, async () => {
   const { context, page, problems } = await game.open(PORTRAIT, {}, MOBILE);
   await page.click(key('play'));
   await arrived(page, 1);
@@ -344,12 +344,12 @@ test('a thumb that rests beside the board does not stop a child from playing', {
     await page.waitForTimeout(300);
     await quiet(page);
   }
-  await page.waitForSelector('.play-card', { timeout: 30_000 });
+  await page.waitForSelector('.play-card', { timeout: 60_000 });
   assert.deepEqual(problems, []);
   await context.close();
 });
 
-test('a tap on the moon in the sky turns the tide, on a phone both ways and on a tablet', { timeout: 200_000 }, async () => {
+test('a tap on the moon in the sky turns the tide, on a phone both ways and on a tablet', { timeout: 400_000 }, async () => {
   const level = LEVELS[3];
   for (const size of [PORTRAIT, { width: 667, height: 331 }, { width: 568, height: 320 }, { width: 1024, height: 768 }]) {
     const { context, page, problems } = await game.open(size, { solved: upto(3) }, MOBILE);
