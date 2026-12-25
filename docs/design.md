@@ -157,7 +157,17 @@ Made, and not yet judged by the owner: moray eel, lobster, jellyfish and anglerf
 
 ## 8. Pip and rewards
 
-Pip guides and cheers, in a diving helmet as long as he is under water. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown. He moves as a fox does, on four legs, and the same in every Pip game that has him. He sits with his tail round his feet; where he points, his whole body turns, nose out and one front paw up, as a dog that points; for joy he leaps off the sand laughing, eyes shut, front paws up, tail up behind him, and comes down on his front paws first; to wave he holds one paw out before him. Under the glass his paws stay below it. Under water he floats and falls slower. In calm motion he is simply there.
+Pip guides and cheers, in a diving helmet as long as he is under water. He is not a playing piece and never blames the child. His lines have at most six words in Dutch and English where possible, and at most twelve when he explains something. Everything he says is also shown. He moves as a fox does, on four legs, and the same in every Pip game that has him ([research](research/fox-motion.md)). He sits with his tail round his feet; where he points, his whole body turns, nose out and one front paw up, as a dog that points; to wave he holds one paw out before him. A paw on the floor never slides: it steps.
+
+| When | On the dry sand | Under water, in the helmet |
+| --- | --- | --- |
+| For joy | His flank to the child and his head with it: two leaps as after a mouse, a play bow after each, tail going | He sinks onto the sand, pushes off, swims a small round before the child with his paws under his chest and comes down on his front paws |
+| A wrong turn | A start, ears down, eyes shut for a moment, he rubs his nose over his wrist and looks up | The same, his paw outside the glass |
+| Tired | A yawn, then he lies down with his chin on his paws | A yawn, then he stays up and nods |
+| Wet no more | He stands up and shakes from nose to tail | |
+| Waiting | He tilts his head, wags, sniffs, washes a paw, stretches | He tilts his head and wags |
+
+When a level is solved the sea is back before he cheers, so in this game he nearly always cheers swimming. Under the glass his paws stay below it. Under water he floats and falls slower. In calm motion he is simply there.
 
 - **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter.
 - **The tide pool.** When all ten levels of a part are solved, one of its animals comes to live in Pip's pool. A tap on the moon there makes it ebb, and they sit on the stones; at flood they swim around, each in its own way. With twenty parts and fewer animals, a kind can come twice: the second one is small.

@@ -113,14 +113,14 @@ test('talking moves his mouth for a line and then stops', () => {
   assert.ok(pip.bones.mouth.scale.y < 0.1);
 });
 
-test('a cheer leaps twice, on land and under water, also when it is ended after the first leap', () => {
-  for (const under of [0, 1]) {
+test('a cheer leaps twice on land and swims one round under water, also when it is ended halfway', () => {
+  for (const [under, times] of [[0, 2], [1, 1]]) {
     const pip = soaked(under);
     pip.setPose('cheer');
     run(pip, 1.3);
     pip.setPose(null);
     run(pip, 5);
-    assert.equal(pip.landed, 2, `wet ${under}`);
+    assert.equal(pip.landed, times, `wet ${under}`);
     assert.equal(pip.pose, 'idle');
   }
 });
@@ -262,21 +262,39 @@ test('made in steps he is the same, and he takes what the steps made', () => {
   }
 });
 
-test('at the top of a leap for joy his paws are up and his eyes shut, and his front paws come down first', () => {
+test('cheering under water he swims a round on his spot, his face to the child, and lands on his front paws', () => {
   const pip = soaked();
-  const low = where(pip, 'pawL').y;
-  const shut = () => pip.bones.lids.scale.y > 0.8 && pip.bones.lids.scale.x > 0.8;
-  let highest = 0;
-  let laughed = false;
+  const seat = where(pip, 'head');
+  const sand = pip.group.getWorldPosition(new Vector3()).y;
+  let highest = -9;
+  let lowest = 9;
+  let furthest = 0;
   let lead = 0;
+  const [face, back] = [new Vector3(), new Vector3()];
+  /** How far his body is turned to each side. */
+  const sides = [0, 0];
   pip.setPose('cheer');
-  run(pip, 2, () => {
-    const front = where(pip, 'pawL').y;
-    highest = Math.max(highest, front - low);
-    laughed ||= shut() && front - low > 0.3;
-    lead = Math.max(lead, where(pip, 'toesL').y - front);
+  run(pip, 4.2, (t) => {
+    const [head, hips] = [where(pip, 'head'), where(pip, 'pelvis')];
+    const paws = ['pawL', 'pawR', 'toesL', 'toesR'].map((name) => where(pip, name).y);
+    highest = Math.max(highest, Math.min(...paws) - sand);
+    lowest = Math.min(lowest, Math.min(...paws) - sand);
+    furthest = Math.max(furthest, Math.abs(head.x), Math.abs(hips.x));
+    if (t > 2.5) lead = Math.max(lead, Math.min(paws[2], paws[3]) - Math.min(paws[0], paws[1]));
+    // Never on his hind legs, and his paws stay under his head.
+    assert.ok(Math.max(...paws) < head.y - 0.45, `a paw beside his head at ${t.toFixed(2)}`);
+    back.copy(head).sub(hips);
+    const aside = Math.atan2(back.x, back.z);
+    sides[0] = Math.min(sides[0], aside);
+    sides[1] = Math.max(sides[1], aside);
+    pip.bones.head.getWorldDirection(face);
+    assert.ok(face.z > 0.85, `he looks away from the child at ${t.toFixed(2)}: ${face.z.toFixed(2)}`);
   });
-  assert.ok(highest > 0.35, `paws up ${highest}`);
-  assert.ok(laughed, 'eyes shut while his paws are up');
-  assert.ok(lead > 0.05, `front paws under his hind paws by ${lead}`);
+  assert.ok(highest > 0.45, `he swims ${highest} over the sand`);
+  assert.ok(lowest > -0.02 && lowest < 0.12, `he pushes off at ${lowest}`);
+  assert.ok(sides[0] < -0.6 && sides[1] > 0.6, `turned from ${sides}`);
+  assert.ok(furthest < 0.75, `he swims ${furthest} aside`);
+  assert.ok(lead > 0.1, `front paws under his hind paws by ${lead}`);
+  run(pip, 1);
+  assert.ok(where(pip, 'head').distanceTo(seat) < 0.12, 'back in his seat');
 });
