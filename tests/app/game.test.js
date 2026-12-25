@@ -169,6 +169,20 @@ test('dragging over an open hole plays the move, elsewhere she goes back', async
   assert.equal(t.of('board.play').length, 1);
 });
 
+test('a finger on nothing, or on a hole with nobody up, says it took nothing', () => {
+  const t = setUp();
+  t.game.start(1);
+  t.point(null);
+  assert.equal(t.game.down(0, 0), false);
+  t.point({ hole: 2 });
+  assert.equal(t.game.down(0, 0), false);
+  t.point({ star: 0 });
+  assert.equal(t.game.down(0, 0), true);
+  t.game.up(0, 0, false);
+  t.point({ hole: 2 });
+  assert.equal(t.game.down(0, 0), true);
+});
+
 test('a closed hole shakes what lies over it', () => {
   const t = setUp();
   t.game.start(3);

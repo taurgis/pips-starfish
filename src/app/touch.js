@@ -96,7 +96,8 @@ export function createTouch({ board, session, play, refused, changed, lifting, a
       if ('star' in target) {
         const was = lifted === target.star;
         if (takeUp(target.star)) finger = { drag: target.star, was, left: false };
-      } else {
+      } else if (!('hole' in target) || lifted !== null) {
+        // With nobody up a hole has nothing to say: a thumb that rests there takes nothing.
         finger = { drag: null, target };
       }
       return Boolean(finger);

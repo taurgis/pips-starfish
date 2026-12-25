@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pinch, swipeUp } from './fingers.mjs';
+import { pinch, swipeUp, tapBeside } from './fingers.mjs';
 import { LEVELS } from '../../src/levels/index.js';
 import { arrived, key, quiet, serveGame, tap, PORTRAIT } from './game.mjs';
 
@@ -326,4 +326,21 @@ test('under the sand there is sand: below a card, and on a small start screen', 
   assert.ok(isSand(foot), `foot of the start screen: ${foot}`);
   assert.deepEqual(start.problems, []);
   await start.context.close();
+});
+
+test('a thumb that rests beside the board does not stop a child from playing', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await game.open(PORTRAIT, {}, MOBILE);
+  await page.click(key('play'));
+  await arrived(page, 1);
+  const thumb = { x: 6, y: 420 };
+  for (const move of LEVELS[0].plan) {
+    await tapBeside(page, thumb, await screenOf(page, { star: move.from }));
+    await page.waitForTimeout(400);
+    await tapBeside(page, thumb, await screenOf(page, { hole: move.to }));
+    await page.waitForTimeout(300);
+    await quiet(page);
+  }
+  await page.waitForSelector('.play-card', { timeout: 30_000 });
+  assert.deepEqual(problems, []);
+  await context.close();
 });

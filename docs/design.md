@@ -85,7 +85,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 - Tapping a starfish lifts her and rings the holes she can go to. Tapping her again puts her back. Tapping another one lifts that one instead.
 - Dragging does the same: she follows the finger, leans towards an open hole, and goes back when she is let go elsewhere.
 - **A finger is answered at once.** If something still swings, it stands still in its place in that same frame, and the tap counts.
-- One finger plays. A palm or a second finger changes nothing. When the system takes the finger away, the starfish goes back.
+- One finger plays, and while it does, a palm or a second finger changes nothing. A finger that lands on nothing does not count as playing: a thumb may rest beside the board while another finger taps. (A button does not answer beside a resting finger: the browser makes no click for a second finger.) When the system takes the finger away, the starfish goes back.
 
 | A tap that cannot do anything | What happens |
 | --- | --- |

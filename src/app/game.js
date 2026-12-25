@@ -337,11 +337,12 @@ export function createGame({
     /** For the warm-up behind the start screen: whatever the sea map can open, after `here`.
      * @param {import('../contracts.js').PlaceName} here */
     mapAhead: (here) => ahead.places(here, onTheMap()),
-    /** A finger on the board. A tap on a turn that still moves counts all the same. */
+    /** A finger on the board. A tap on a turn that still moves counts all the same.
+     * @returns {boolean} the finger took something */
     down(x, y) {
-      if (skip() || !ready()) return;
+      if (skip() || !ready()) return false;
       guard(() => board.hand(null));
-      touch.down(x, y);
+      return touch.down(x, y);
     },
     move(x, y) {
       if (play && !done) touch.move(x, y);

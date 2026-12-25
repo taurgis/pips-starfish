@@ -41,5 +41,17 @@ export function pinch(page, from, factor) {
   return glide(page, from, [out(a), out(b)]);
 }
 
+/** A finger that rests at `rest` while another taps at `at`. */
+export async function tapBeside(page, rest, at) {
+  await send(page, 'touchStart', [rest]);
+  await page.waitForTimeout(80);
+  await send(page, 'touchStart', [rest, at]);
+  await page.waitForTimeout(80);
+  // A finger that is left out of a move has been lifted.
+  await send(page, 'touchMove', [rest]);
+  await page.waitForTimeout(80);
+  await send(page, 'touchEnd', []);
+}
+
 /** One finger that moves up by `by` pixels. */
 export const swipeUp = (page, from, by) => glide(page, [from], [{ x: from.x, y: from.y - by }]);
