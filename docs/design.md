@@ -92,6 +92,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 - Pip's words stand beside him, under the board. Where there is no room there they lie over the top of the board, and then they go at the first touch.
 - The buttons, the board and the start screen do not zoom under two fingers. A page that is zoomed all the same can be pinched back.
 - One finger plays, and while it does, a palm or a second finger changes nothing. A finger that lands on nothing does not count as playing: a thumb may rest beside the board while another finger taps. (A button does not answer beside a resting finger: the browser makes no click for a second finger.) When the system takes the finger away, the starfish goes back.
+- A tap on a button that slides a little (up to 30 px) still counts. A quick tap on what has just come in the place of the button before is dropped: a second tap on the same button counts.
 
 | A tap that cannot do anything | What happens |
 | --- | --- |
@@ -103,7 +104,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 
 Never a buzzer, a cross or "wrong".
 
-**Step back** takes back one move, a tap on the moon included, without limit. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position.
+**Step back** takes back one move, a tap on the moon included, without limit. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position. The last level that was left half played is still there, Step back and all, after the page was closed or loaded again: Play goes on with it when it is the next one, else it waits on the sea map.
 
 **When it can no longer be won** the game says so at once: Pip says "This won't work any more. One step back!", and Step back lights up. The child may go on trying. This looks at all positions the level can still reach, in small pieces of time, so that nothing stutters.
 

@@ -90,6 +90,14 @@ export function createVisit(level, options = {}) {
     stuck() {
       stuck += 1;
     },
+    /** What was counted and cannot be told from the moves that are left. */
+    seen() {
+      return { turns, taps, returned, step, stuck };
+    },
+    /** After the moves of a kept level were made again. @param {ReturnType<typeof this.seen>} was */
+    restore(was) {
+      ({ turns, taps, returned, step, stuck } = was);
+    },
     /** @returns {string[]} the moments of this visit, in the order of `FEATS`; none before it is solved */
     moments() {
       if (options.replay || !line[line.length - 1]?.won) return [];

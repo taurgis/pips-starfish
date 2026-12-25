@@ -81,6 +81,7 @@ test('a missing save gives the defaults and writes nothing', () => {
     playToday: { day: '', seconds: 0, bonus: 0, levels: 0, sinceBreak: 0 },
     crashReports: false,
     crashPromptDismissed: false,
+    halfway: null,
   });
   assert.equal(storage.map.size, 0);
 });
@@ -105,6 +106,13 @@ test('every field survives saving and loading', () => {
     playToday: { day: '2026-12-21', seconds: 90, bonus: 15, levels: 4, sinceBreak: 2 },
     crashReports: true,
     crashPromptDismissed: true,
+    halfway: {
+      level: 3,
+      of: '0123abcd',
+      moves: [{ from: 1, to: 2 }, { moon: true }, { pop: 0 }, 'again'],
+      stuck: false,
+      seen: { turns: 4, taps: 1, returned: true, step: 2, stuck: 0 },
+    },
   };
   assert.equal(saveStore(save), true);
   assert.deepEqual(loadStore(), save);
@@ -347,4 +355,20 @@ test('a save of the other Pip games is never read, changed or removed', () => {
   loadStore();
   assert.deepEqual([...storage.touched].sort(), [KEY, BACKUP]);
   for (const [key, value] of Object.entries(OTHERS)) assert.equal(storage.map.get(key), value, key);
+});
+
+test('a doubtful half-played level is dropped, so that the level starts fresh', () => {
+  const good = { level: 3, of: '0123abcd', moves: [{ from: 1, to: 2 }] };
+  const stored = (halfway) => {
+    installStorage();
+    saveStore({ ...loadStore(), halfway });
+    return loadStore().halfway;
+  };
+  assert.equal(stored(good).level, 3);
+  for (const bad of [
+    { ...good, level: 0 }, { ...good, of: 'nope' }, { ...good, moves: [] }, { ...good, moves: [{ from: -1, to: 2 }] },
+    { ...good, moves: ['back'] }, { ...good, moves: Array(501).fill('again') }, 'text',
+  ]) assert.equal(stored(bad), null, JSON.stringify(bad).slice(0, 80));
+  installStorage();
+  assert.equal(resetProgress({ ...loadStore(), halfway: stored(good) }).halfway, null);
 });

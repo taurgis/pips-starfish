@@ -6,14 +6,13 @@
  * ends a level.
  */
 
-import { createVisit } from '../core/feats.js';
-import { createSession } from '../core/session.js';
 import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { nearerThanPip, stopsOf, tapReach } from './aim.js';
 import { guard, waited } from './guard.js';
 import { createHopeless } from './hopeless.js';
+import { createKept } from './kept-level.js';
 import { createPlaceAhead } from './place-ahead.js';
 import { createTouch } from './touch.js';
 
@@ -49,19 +48,20 @@ function widest(insets, covers) {
  * @param {typeof createPlayUi} [deps.createUi] a test passes its own, so that it needs no page
  * @param {typeof readInsets} [deps.insets] likewise
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
+ * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded,
   known, onKnown, onHome, onMap, showPart, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
+  halfway = { get: () => null, set() {} },
 }) {
   /** @type {import('../contracts.js').Level|null} */
   let level = null;
   /** The level on the screen: its session, what counts for a treasure, and the positions it has had.
-   *  @type {{ session: import('../contracts.js').Session, visit: ReturnType<typeof createVisit>,
-   *           seen: Set<string>, stuck: boolean } | null} */
+   *  @type {import('./kept-level.js').Play | null} */
   let play = null;
-  /** Levels that were left half way, so that they go on where they were. */
-  const left = new Map();
+  /** Levels that were left half way go on where they were, the last one also after a reload. */
+  const kept = createKept(halfway);
   let done = false;
   /** A turn whose picture is still running. */
   let turning = null;
@@ -160,6 +160,7 @@ export function createGame({
     const mine = { turn: next, seenBefore: seen.has(key) };
     seen.add(key);
     turning = mine;
+    kept.note(play);
     guard(() => board.help(null));
     guard(() => board.hand(null));
     sync();
@@ -181,13 +182,14 @@ export function createGame({
   /**
    * Step back and Again: the board goes to the other position without a story.
    * @param {(session: import('../contracts.js').Session) => boolean} change
-   * @param {(visit: ReturnType<typeof createVisit>) => void} note
+   * @param {(visit: import('./kept-level.js').Play['visit']) => void} note
    */
   function back(change, note) {
     if (!ready()) return;
     touch.putBack();
     if (!change(play.session)) return;
     note(play.visit);
+    kept.note(play);
     guard(() => board.help(null));
     // Before the board moves the sea back: this sound cuts the wash of the tide off.
     sound('undo');
@@ -203,7 +205,10 @@ export function createGame({
     if (!ready()) return null;
     touch.putBack();
     const given = play.session.help();
-    if ('step' in given) play.visit.helped(given.step);
+    if ('step' in given) {
+      play.visit.helped(given.step);
+      kept.note(play);
+    }
     if ('step' in given && given.step === 3) turn(given.move);
     else guard(() => board.help(given));
     return given;
@@ -244,13 +249,6 @@ export function createGame({
     reader.stop();
   }
 
-  /** Keep the level that is being left, when there is something to go on with. */
-  function keep() {
-    if (!play || !level) return;
-    if (!done && (play.session.turns > 0 || play.session.helped > 0)) left.set(level.id, play);
-    else left.delete(level.id);
-  }
-
   /** What Next will open once this level is solved. */
   const comingUp = () => nextLevel([...solved(), level.id], levels.length);
 
@@ -266,26 +264,20 @@ export function createGame({
     // A turn that wins is never lost.
     settle();
     cancel();
-    keep();
+    if (play) kept.leave(play, done);
     level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
-    const kept = left.get(level.id);
     const isNew = !solved().includes(level.id);
-    play = kept ?? fresh(level, !isNew);
+    const opened = kept.open(level, !isNew);
+    play = opened.play;
     done = false;
     hopeless.reset();
     guard(() => board.setInsets(insets()));
     board.load(level, play.session.state, placeFor(level.place));
     guard(() => audio.scene(level.place));
-    ui.start(level, Boolean(kept), isNew);
+    ui.start(level, opened.resumed, isNew);
     ui.pipAt(board.screenOf('pip'));
     sync();
     enter();
-  }
-
-  /** @param {import('../contracts.js').Level} next @param {boolean} replay */
-  function fresh(next, replay) {
-    const session = createSession(next);
-    return { session, visit: createVisit(next, { replay }), seen: new Set([JSON.stringify(session.state)]), stuck: false };
   }
 
   /** The animal and Pip arrive. */
@@ -300,9 +292,10 @@ export function createGame({
 
   async function finish() {
     done = true;
-    left.delete(level.id);
     const count = solved().length;
     const { isNew, earned } = onSolved(level.id, play.visit.moments());
+    // Only now that the solving is stored.
+    kept.done(level.id);
     const rest = restNow();
     const mine = run;
     freeing = true;
@@ -359,7 +352,7 @@ export function createGame({
     close() {
       settle();
       cancel();
-      keep();
+      if (play) kept.leave(play, done);
       // The sea map may lie behind this: a child can pick another place there.
       if (level) guard(() => ahead.map(level.place, onTheMap()));
       play = null;
@@ -368,7 +361,7 @@ export function createGame({
     },
     /** Progress was reset or restored: no level goes on where it was. */
     forget() {
-      left.clear();
+      kept.clear();
       play = null;
     },
     /** For the keyboard's ring. */
@@ -379,7 +372,12 @@ export function createGame({
     },
     update(dt) {
       if (freeing) freeFor += dt;
-      if (play && !done) hopeless.think(play, Boolean(turning));
+      if (play && !done) {
+        const { stuck } = play;
+        hopeless.think(play, Boolean(turning));
+        // It counts for a treasure, so a reload must not count it again.
+        if (play.stuck !== stuck) kept.note(play);
+      }
       ui.update(dt);
     },
     /** A level is open and not yet solved: the time that counts as play. */

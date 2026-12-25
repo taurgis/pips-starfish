@@ -26,6 +26,8 @@ export function createSession(level) {
   let state = first;
   /** @type {State[]} */
   const history = [];
+  /** What made each of those: a move, or Again. @type {(Move|'again')[]} */
+  const made = [];
   /** The step of help that was given last in this position. */
   let step = 0;
   let helped = 0;
@@ -49,6 +51,7 @@ export function createSession(level) {
       if (isWon(level, state) || !moves(level, state).some((other) => sameMove(other, move))) return null;
       const turn = act(level, state, move);
       history.push(state);
+      made.push(move);
       turns += 1;
       go(turn.state);
       return turn;
@@ -56,6 +59,7 @@ export function createSession(level) {
     undo() {
       const before = history.pop();
       if (!before) return false;
+      made.pop();
       backs += 1;
       go(before);
       return true;
@@ -63,6 +67,7 @@ export function createSession(level) {
     again() {
       if (state === first) return false;
       history.push(state);
+      made.push('again');
       go(first);
       return true;
     },
@@ -87,6 +92,7 @@ export function createSession(level) {
     get helped() { return helped; },
     get turns() { return turns; },
     get backs() { return backs; },
+    get moves() { return [...made]; },
     get canUndo() { return history.length > 0; },
   };
 }
