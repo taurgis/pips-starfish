@@ -4,7 +4,7 @@
  * what that leaves free: head, ears, eyes and mouth always, his front paws when he sits. No Three.js.
  */
 
-import { bowing, crouched, hopping, landing, lying, sitting, springing, standing, TAIL_WRAP } from './poses.js';
+import { bowing, crouched, lying, sitting, springing, standing, TAIL_WRAP } from './poses.js';
 import { TAIL_R } from './rig.js';
 import { clamp, lerp, mix, PAWS } from './sheet.js';
 
@@ -17,6 +17,8 @@ import { clamp, lerp, mix, PAWS } from './sheet.js';
 /** How high he goes in a leap for joy, and in a hop that is not one, of what motion.js has. */
 const LEAP = 0.62;
 const HOP = 0.45;
+/** How far he turns his flank to the child to cheer, in radians. */
+const ASIDE = 0.96;
 /** The furthest to the side a front paw goes. */
 const SPREAD = 0.25;
 /** The lowest the middle of a paw may be. */
@@ -100,14 +102,6 @@ function wrap(/** @type {Sheet} */ s, /** @type {number} */ k) {
   for (let i = 1; i < 6; i++) s[`t${i}y`] = max(s[`t${i}y`], TAIL_R[i] + 0.008 - s.py);
 }
 
-/** Off the ground: the leap of a fox, or with something round his head, under water, the one before it. */
-function inAir(/** @type {number} */ fly, /** @type {number} */ tucked, /** @type {number} */ down) {
-  if (tucked <= 0) return springing(fly);
-  const top = hopping(tucked);
-  const float = down > 0 ? mix(top, landing(top), down) : top;
-  return tucked < 1 ? mix(springing(fly), float, tucked) : float;
-}
-
 /** His body as his mood has it: he sits, unless it has him stand, gather, bow or lie down. */
 export function resting(/** @type {any} */ { at, out }, low = 0) {
   const room = 1 - low;
@@ -118,6 +112,9 @@ export function resting(/** @type {any} */ { at, out }, low = 0) {
   if (bow > 0.002) s = mix(s, BOW, bow);
   if (lie > 0.002) s = mix(s, lying(clamp(at.doze, 0, 1)), lie);
   s = { ...s };
+  // With his flank to the child he keeps looking at it.
+  s.turn = at.aside * ASIDE * room;
+  s.hw = -0.72 * s.turn;
   // Now and then he has put a front paw a little elsewhere.
   const [lx, lz, rx, rz] = out.foot;
   s.fLx += lx * room;
@@ -130,20 +127,20 @@ export function resting(/** @type {any} */ { at, out }, low = 0) {
 /**
  * His mood laid over a sheet, and what it asks of his face.
  * @param {Sheet} s @param {any} motion of motion.js
- * @param {{ air?: number, back?: number, tucked?: number, down?: number, low?: number }} how each 0 to 1:
+ * @param {{ air?: number, back?: number, tucked?: number, low?: number }} how each 0 to 1:
  *   how much he is off the ground and how far he is coming down again; how far he looks back at the
  *   child while his body points; how far his front paws stay under what is round his head (`Guard`);
  *   and how much of a roof is over him, under which he keeps himself small
  * @returns {{ sheet: Sheet, face: import('./figure.js').Face }}
  */
-export function mood(s, motion, { air = 0, back = 0, tucked = 0, down = 0, low = 0 }) {
+export function mood(s, motion, { air = 0, back = 0, tucked = 0, low = 0 }) {
   const { at, out } = motion;
   // A hop or a leap of his mood: all four paws leave the floor.
-  const sheet = air > 0 ? mix(s, inAir(out.fly, tucked, down), air) : { ...s };
+  const sheet = air > 0 ? mix(s, { ...springing(out.fly), turn: s.turn, hw: s.hw }, air) : { ...s };
   const room = 1 - 0.85 * low;
   reach(sheet, motion, 'L', tucked, room);
   reach(sheet, motion, 'R', tucked, room);
-  const hop = out.hop * lerp(HOP, LEAP, air * (1 - tucked)) * lerp(1, 0.18, low);
+  const hop = out.hop * lerp(HOP, LEAP, air) * lerp(1, 0.18, low);
   // Only what sits or hops bobs: on his four paws it would push his chest into the floor.
   const bob = clamp(at.hipsY, -0.06, 0.02) * clamp(s.free + air, 0, 1) * room;
   for (const key of BODY) sheet[key] += hop + bob;

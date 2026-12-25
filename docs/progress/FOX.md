@@ -2,7 +2,7 @@
 
 Status: done
 
-Pip's movements follow what real foxes and animators do ([research](../research/fox-motion.md)). His looks, size, triangles and the interface of `Pip.js` are unchanged.
+Pip's movements follow what real foxes and animators do ([research](../research/fox-motion.md)). His looks, size and triangles are unchanged. Under water he cheers by swimming a small round (`fox/swim.js`); the old floating leap is gone. `createPip` of the shared `Pip.js` takes one option more, `side`: which way he turns to cheer on land.
 
 ## What was checked
 | What | How |
@@ -14,7 +14,7 @@ Pip's movements follow what real foxes and animators do ([research](../research/
 `npm run verify` and `npm run e2e` pass.
 
 ## Seen and not changed
-- After a solved level the sea is back before he cheers, so the two leaps on dry sand are hardly ever seen here.
+- After a solved level the sea is back before he cheers, so the two leaps on dry sand are hardly ever seen here. He swims instead.
 - When he points, the button for help lies over part of his head. It did before this change too.
 
 ## Not checked

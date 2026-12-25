@@ -8,7 +8,8 @@
  */
 
 import { FIDGETS, HOPS, POSES, STILL } from './gestures.js';
-import { PAW_REST, SPRINGS } from './springs.js';
+import { SWIM } from './fox/swim.js';
+import { dice, PAW_REST, SPRINGS } from './springs.js';
 
 /** The paws, which the floor stops. */
 const PAWS = ['pawLy', 'pawRy'];
@@ -25,16 +26,8 @@ const { sin, min, max, abs, PI } = Math;
 const clamp = (x, a, b) => min(b, max(a, x));
 const mix = (a, b, k) => a + (b - a) * k;
 
-function dice(seed) {
-  let state = seed;
-  return () => {
-    state = (state * 16807) % 2147483647;
-    return state / 2147483647;
-  };
-}
-
-/** @param {{ seed?: number }} [options] */
-export function createMotion({ seed = 7 } = {}) {
+/** @param {{ seed?: number, side?: number }} [options] */
+export function createMotion({ seed = 7, side = 1 } = {}) {
   const random = dice(seed);
   const between = (a, b) => a + random() * (b - a);
   /** Where everything is, how fast it goes, and where it wants to be. */
@@ -44,7 +37,8 @@ export function createMotion({ seed = 7 } = {}) {
   /** What the bones read: `at` plus what is not a spring. */
   // `fly`: how far through a hop he is, 0 to 1; `leap`: how much of a leap it is, 0 for a little hop.
   // `foot`: where he has shifted his front paws to, left and right, sideways and forward.
-  const out = { hop: 0, fly: 0, leap: 0, foot: [0, 0, 0, 0], stretch: 1, breathe: 0, key: 0, tail: new Float64Array(TAIL), lift: new Float64Array(TAIL) };
+  // `swim`: seconds into his round under water, or -1.
+  const out = { swim: -1, hop: 0, fly: 0, leap: 0, foot: [0, 0, 0, 0], stretch: 1, breathe: 0, key: 0, tail: new Float64Array(TAIL), lift: new Float64Array(TAIL) };
   const tailSpeed = new Float64Array(TAIL);
   const liftSpeed = new Float64Array(TAIL);
 
@@ -62,7 +56,7 @@ export function createMotion({ seed = 7 } = {}) {
   let landed = 0;
   let queue = null; // [seconds until he pushes off, height]
   let wagging = 0;
-  const now = { air: 0, wet: 0, aim: null };
+  const now = { air: 0, wet: 0, side, aim: null };
   const life = {
     side: 1, shift: 2, yaw: 0, pitch: 0, glance: 1.5, sinceGlance: 9, tilt: 0,
     blink: 2, blinkFor: 9, ear: 3, earSide: 'L', earFor: 9, earTurn: 0, fidget: null, fidgetFor: 0, next: 7, last: '',
@@ -176,6 +170,8 @@ export function createMotion({ seed = 7 } = {}) {
     POSES[pose](want, t, now);
     if (life.fidget && !still) FIDGETS[life.fidget].move(want, life.fidgetFor);
     if (still) return;
+    // First he turns to the child on his four paws, then he sits down.
+    if (abs(at.aside) > 0.3) want.stand = 1;
 
     if (talk > 0) {
       const word = max(0, sin(clock * 17) * 0.6 + sin(clock * 11.3 + 1) * 0.5);
@@ -263,14 +259,22 @@ export function createMotion({ seed = 7 } = {}) {
         queue = null;
       }
     }
-    if (pose !== 'jump') return;
-    const { at: list, every } = wet > 0.5 ? HOPS.jumpWet : HOPS.jump;
+    if (pose !== 'jump' || wet > 0.5) return;
+    const { at: list, every } = HOPS.jump;
     const first = Math.floor(before / every) * every;
     for (const start of [first, first + every]) {
       for (const [when, height] of list) {
         if (start + when > before && start + when <= after && out.hop === 0) push(height);
       }
     }
+  }
+
+  /** Cheering under water he swims a round, and sits a while before the next one. */
+  function swim() {
+    const swam = out.swim >= 0 && pose === 'jump' && !calm;
+    const t = calm ? SWIM.still : time % SWIM.every;
+    out.swim = pose === 'jump' && wet > 0.5 && t < SWIM.long ? t : -1;
+    if (swam && out.swim < 0) landed++;
   }
 
   function settle() {
@@ -323,6 +327,7 @@ export function createMotion({ seed = 7 } = {}) {
       pose = next;
       time = 0;
       fade = calm ? FADE : 0;
+      swim();
       if (!calm) blink();
     },
     /** One hop on the spot, whatever he is doing. */
@@ -353,12 +358,16 @@ export function createMotion({ seed = 7 } = {}) {
     /** What `point` points at: a direction [x, y, z] of length 1, or null. */
     aim(way) { aim = way; },
     /** 0 on land, 1 under water, and anything between. */
-    setWet(next) { wet = next; },
+    setWet(next) {
+      wet = next;
+      swim();
+    },
     setCalm(next) {
       calm = Boolean(next);
       life.fidget = null;
       talk = 0;
       queue = null;
+      swim();
       if (calm) settle();
     },
     step(dt) {
@@ -374,6 +383,7 @@ export function createMotion({ seed = 7 } = {}) {
       const pace = 1 - 0.22 * wet; // under water everything takes longer
       hops(time, time + dt * pace);
       time += dt * pace;
+      swim();
       now.air = clamp(out.hop / 0.07, 0, 1);
       ask(time, false);
       for (let left = dt; left > 1e-9; left -= STEP) {

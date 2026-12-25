@@ -161,13 +161,13 @@ Pip guides and cheers, in a diving helmet as long as he is under water. He is no
 
 | When | On the dry sand | Under water, in the helmet |
 | --- | --- | --- |
-| For joy | Two leaps as after a mouse, a play bow after each, tail going | One floating leap, paws up, eyes shut, front paws down first. Then another |
-| A wrong turn | A start, ears down, he rubs his nose over his wrist | The same, his paw outside the glass |
+| For joy | His flank to the child and his head with it: two leaps as after a mouse, a play bow after each, tail going | He sinks onto the sand, pushes off, swims a small round before the child with his paws under his chest and comes down on his front paws |
+| A wrong turn | A start, ears down, eyes shut for a moment, he rubs his nose over his wrist and looks up | The same, his paw outside the glass |
 | Tired | A yawn, then he lies down with his chin on his paws | A yawn, then he stays up and nods |
 | Wet no more | He stands up and shakes from nose to tail | |
 | Waiting | He tilts his head, wags, sniffs, washes a paw, stretches | He tilts his head and wags |
 
-When a level is solved the sea is back before he cheers, so the two leaps on the sand are hardly ever seen in this game. Under the glass his paws stay below it. Under water he floats and falls slower. In calm motion he is simply there.
+When a level is solved the sea is back before he cheers, so in this game he nearly always cheers swimming. Under the glass his paws stay below it. Under water he floats and falls slower. In calm motion he is simply there.
 
 - **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter.
 - **The tide pool.** When all ten levels of a part are solved, one of its animals comes to live in Pip's pool. A tap on the moon there makes it ebb, and they sit on the stones; at flood they swim around, each in its own way. With twenty parts and fewer animals, a kind can come twice: the second one is small.
