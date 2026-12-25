@@ -16,7 +16,7 @@ The game is built: the packages of `docs/plan.md` are done, and that plan and `d
 5. **Every animal moves like the real one,** never like a statue that slides. Look up how it moves before you make it. With a calm version.
 6. `src/core/`, `src/levels/` and `src/shared/` import no DOM, no Three.js and no `Math.random()`.
 7. Only `src/platform/store.js` touches `localStorage`. Never call `localStorage.clear()`: the other Pip games live on the same origin.
-8. Every text on screen is a message key. No loose strings.
+8. Every text on screen is a message key. No loose strings. Every page says `translate="no"` and has `<meta name="google" content="notranslate">`: the game has its own languages, and a browser that translates it garbles them.
 9. Checked strictly, played kindly. A level is only accepted by `npm run levels check`, a hole is open or closed and never almost open, and a finger never has to aim.
 
 ## This repository is public
