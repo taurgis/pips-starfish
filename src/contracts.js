@@ -55,11 +55,14 @@
  * Each idea has an optional field here (docs/design.md section 4); without it nothing changes.
  * `asleep`: starfish by their place in `stars`. `bell`: where it hangs. `lamp`: the piece that has to
  * stay. `crab`: the hole it sits in at the start. `anemones`: the holes that close at ebb.
+ * `guard`: the starfish in this hole wears a sailor's cap and cannot be moved until every piece but
+ * hers (and the lamp's) is gone; `piece` is the one that she holds, over the porthole.
  */
 /** @typedef {{ id: number, place: PlaceName, holes: Point[], stars: number[], pieces: Piece[],
  *              moon?: true, sea?: 'flood'|'ebb',
  *              asleep?: number[], current?: 'left'|'right',
  *              bell?: Point, lamp?: number, crab?: number, anemones?: number[],
+ *              guard?: { piece: number, hole: number },
  *              window: [number, number, number], animal: AnimalName,
  *              plan: Move[], role: Role, dots: 1|2|3, lesson?: Lesson }} Level */
 
