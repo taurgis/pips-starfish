@@ -95,6 +95,7 @@ Key `pip-starfish.v1`, with `pip-starfish.v1.backup`.
 | `feats: string[]` | Clever moments, in the order they were earned |
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 4) |
+| `halfway: Halfway \| null` | The level that was left half played: the moves that lead to where it was (Step back takes the last one off), a mark of the board, and what the visit had counted (`app/kept-level.js`). Written at every move. The move that solves it is not stored: the entry goes when the solving is stored. On another board it is not used |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
@@ -212,7 +213,7 @@ Which package owns which file is in [plan.md](plan.md). Tests live in `tests/<sa
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/app/                level-stage, game, touch, aim, sag, hopeless, place-ahead, guard, state, menus, loop, warm-up
+src/app/                level-stage, game, kept-level, touch, aim, sag, hopeless, place-ahead, guard, state, menus, loop, warm-up
 src/core/               shape, rules, ideas/, solver, session, help, feats
 src/levels/             part-01.js to part-20.js, ten levels each, and index.js
 src/shared/             facts that more than one part needs

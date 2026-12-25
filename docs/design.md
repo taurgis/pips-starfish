@@ -103,7 +103,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 
 Never a buzzer, a cross or "wrong".
 
-**Step back** takes back one move, a tap on the moon included, without limit. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position.
+**Step back** takes back one move, a tap on the moon included, without limit. **Again** puts the level back to its start, and Step back undoes that too. Leaving a level through Home keeps the position. The last level that was left half played is still there, Step back and all, after the page was closed or loaded again: Play goes on with it when it is the next one, else it waits on the sea map.
 
 **When it can no longer be won** the game says so at once: Pip says "This won't work any more. One step back!", and Step back lights up. The child may go on trying. This looks at all positions the level can still reach, in small pieces of time, so that nothing stutters.
 
