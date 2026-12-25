@@ -10,7 +10,7 @@ export default {
   'zh-Hans': {
     home: '回到开头', level: '第{n}关', moon: '月亮', ebb: '退潮', flood: '涨潮',
     undo: '退一步', restart: '重来', help: '问问Pip', readAloud: '读给我听', hooray: '太棒了！',
-    next: '下一关', again: '再来', map: '海图', allDone: '整条海岸都自由啦！',
+    next: '下一关', again: '再来', map: '海图', allDone: '整条海岸\u200b都自由啦！',
     tired: 'Pip累了。休息一下吧。',
     restBreak: '伸伸懒腰，喝口水吧！', lastOne: '玩完这一关就休息啦。',
   },

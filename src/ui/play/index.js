@@ -15,6 +15,8 @@ import messages from './messages.js';
 import '../base/pool-words.js';
 import { createPartEnd } from './part-end.js';
 import { bubbleSpot, pipSpot, sideways } from './place.js';
+// Last, so that its rules win.
+import './words.css';
 
 registerMessages('play', messages);
 
