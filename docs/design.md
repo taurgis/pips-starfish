@@ -92,6 +92,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 - Pip's words stand beside him, under the board. Where there is no room there they lie over the top of the board, and then they go at the first touch.
 - The buttons, the board and the start screen do not zoom under two fingers. A page that is zoomed all the same can be pinched back.
 - One finger plays, and while it does, a palm or a second finger changes nothing. A finger that lands on nothing does not count as playing: a thumb may rest beside the board while another finger taps. (A button does not answer beside a resting finger: the browser makes no click for a second finger.) When the system takes the finger away, the starfish goes back.
+- A tap on a button that slides a little (up to 30 px) still counts. A quick tap on what has just come in the place of the button before is dropped: a second tap on the same button counts.
 
 | A tap that cannot do anything | What happens |
 | --- | --- |

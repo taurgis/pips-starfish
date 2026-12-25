@@ -318,6 +318,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 - **Water colour and added light.** `AdditiveBlending` disappears against a light sky at ebb. Paint light there.
 - **Straight up.** A piece that hangs exactly upside down could turn either way because of a rounding error. The rule says: against the clock. Within 0.001 radians it counts as exact.
 - **A starfish by number** (section 2).
+- **Taps on buttons.** `ui/base/slid-taps.js` says the click that a browser gives up after about 15 px of sliding; `ui/base/ghost-taps.js` drops the second of two quick taps at one place on two different buttons.
 - **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. The canvas of the board stops `touchmove` too: a quick swipe can set off a scroll that eats the next tap.
 - **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.

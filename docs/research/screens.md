@@ -16,6 +16,8 @@ What was found when the whole game was looked at on screens from 320x454 to 1024
 - The buttons at the bottom of the card after a treasure were cut off on a phone on its side.
 - The settings and the grown-ups corner scrolled their cross away, and words broke in two.
 - A reload in the middle of a level started it again. The level is now kept in the save.
+- A tap on a button that slid a little was still lost: the mend before was for the board only.
+- Quick taps went through: on Home in a level they opened the languages on the start screen, and on the sea map button they could open a level.
 - Small letters on small buttons, a dead strip beside Home, and the first levels of a part half out of sight.
 
 ## The board on a phone on its side
