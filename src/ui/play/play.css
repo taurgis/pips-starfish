@@ -23,7 +23,9 @@
   align-items: center;
   gap: var(--space-2);
 }
-.play-top .play-home { flex: none; min-width: 52px; min-height: 52px; }
+.play-top .play-home { position: relative; flex: none; min-width: 52px; min-height: 52px; }
+/* A finger at the very edge of the screen counts for Home too. */
+.play-top .play-home::after { content: ''; position: absolute; top: -12px; right: -10px; bottom: -4px; left: -12px; }
 .play-label { min-width: 0; padding: var(--space-2) var(--space-3); font-size: 20px; font-weight: 800; }
 
 /* Again, Step back and the moon: the moon at the right thumb. */
@@ -46,7 +48,7 @@
 .play-word { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .play-bottom .play-undo { flex: 0 1 108px; min-width: 76px; min-height: 68px; font-size: 15px; }
 /* As wide as its word: "Recommencer" stays whole. */
-.play-bottom .play-again { flex: 0 0 auto; min-width: 76px; min-height: 56px; font-size: 13px; }
+.play-bottom .play-again { flex: 0 0 auto; min-width: 76px; min-height: 56px; font-size: 15px; }
 .play-again .play-icon { width: 22px; height: 22px; }
 
 /* The moon: a piece of night sky, with where the water goes beside it. */
@@ -146,6 +148,7 @@
   .play-label { font-size: 17px; }
   .play-bottom { gap: var(--space-2); }
   .play-bottom .play-undo { flex-basis: 84px; font-size: 14px; }
+  .play-bottom .play-again { font-size: 14px; }
   .play-bottom .play-moon { min-width: 96px; }
   .play-art--moon { width: 40px; height: 40px; }
   .play-bubble { font-size: 15px; }
@@ -191,7 +194,7 @@
   }
   .play-bottom .play-undo, .play-bottom .play-again, .play-bottom .play-moon { flex: none; width: 100%; min-width: 0; }
   /* Beside its picture, or under it when the word is long. */
-  .play-bottom .play-again { min-height: var(--button-small); flex-direction: row; flex-wrap: wrap; align-content: center; gap: 0 var(--space-1); }
+  .play-bottom .play-again { min-height: 52px; padding-left: 0; padding-right: 0; font-size: 14px; flex-direction: row; flex-wrap: wrap; align-content: center; gap: 0 var(--space-1); }
   /* Left and right are sides of the hand here, not of the language. */
   :root[dir="rtl"] .play-top { align-items: flex-end; }
   .play--left .play-top { left: auto; right: max(var(--space-2), var(--safe-right)); align-items: flex-end; }

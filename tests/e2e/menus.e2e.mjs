@@ -97,3 +97,20 @@ for (const size of [SIDEWAYS, NARROW]) {
     await context.close();
   });
 }
+
+test('a finger at the edge counts for Home, and a part shows its levels whole on a phone on its side', { timeout: 120_000 }, async () => {
+  const { context, page, problems } = await game.open(SIDEWAYS, { solved: [1, 2, 3] }, { hasTouch: true });
+  await press(page, key('map'));
+  await press(page, key('part-1'));
+  await page.waitForSelector(key('level-1'));
+  const [level, sea] = [await page.locator(key('level-1')).boundingBox(), await page.locator('.home-inside').boundingBox()];
+  assert.ok(level.y + level.height <= sea.y + sea.height, `level 1 ends at ${level.y + level.height}, the sea at ${sea.y + sea.height}`);
+
+  await press(page, key('level-4'));
+  await page.waitForFunction(() => window.__pip.level() === 4);
+  await page.waitForTimeout(500);
+  await page.touchscreen.tap(3, 3);
+  await page.waitForFunction(() => window.__pip.level() === null, null, { timeout: 10_000 });
+  assert.deepEqual(problems, []);
+  await context.close();
+});

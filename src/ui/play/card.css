@@ -49,11 +49,12 @@
 .play-choices { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; align-self: stretch; gap: var(--space-2); }
 .play-card .play-choices .btn { flex-direction: column; gap: 2px; min-width: 0; padding: 4px; font-family: var(--display); line-height: 1.1; }
 .play-card .play-choices .btn span { min-width: 0; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
-.play-card .play-choices .play-small { flex: 0 0 76px; font-size: 13px; }
+.play-card .play-choices .play-small { flex: 0 0 76px; padding-left: 2px; padding-right: 2px; font-size: 15px; }
 @media (max-width: 359px) {
-  .play-card .play-choices .play-small { flex-basis: 66px; }
+  .play-card .play-choices .play-small { flex-basis: 66px; font-size: 14px; }
   /* The Russian word for "level" is long: it gets the room not to be cut. */
   :root:lang(ru) .play-card .play-choices .play-small { flex-basis: 76px; }
+  :root:lang(de) .play-card .play-choices .play-small { flex-basis: 76px; }
 }
 .play-card .play-choices .play-main { flex: 1 1 100px; max-width: 220px; font-size: 21px; }
 /* For a grown-up: smaller than what is for the child. */

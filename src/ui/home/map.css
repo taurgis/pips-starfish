@@ -81,5 +81,12 @@
   .home-star { width: 46px; height: 46px; }
 }
 
+/* A small phone on its side: a smaller sign and name, so that the first levels are whole. */
+@media (orientation: landscape) and (max-height: 360px) {
+  .home-inside { gap: var(--space-2); }
+  .home-inside .home-grows--top { width: 44px; height: 44px; }
+  .home-inside .home-range { font-size: 20px; line-height: 1.2; }
+}
+
 /* Japanese for a child has spaces between its phrases: break there, not inside a word. */
 :root:lang(ja) .home--map h1 { word-break: keep-all; overflow-wrap: break-word; }
