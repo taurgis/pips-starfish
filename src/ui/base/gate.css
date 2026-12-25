@@ -42,7 +42,7 @@
 
 /* A phone on its side: the question at the start side, the keys beside it. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .modal-card.gate-card { max-width: 620px; padding-top: var(--space-3); }
+  .modal-card.gate-card { max-width: 620px; --card-top: var(--space-3); }
   .gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-3); justify-items: center; align-items: center; }
   .gate > * { grid-column: 1; }
   .gate h2 { min-height: 0; padding: 0; }
@@ -53,7 +53,7 @@
 
 /* The smallest phone on its side (568 by 320): less room around it all. */
 @media (orientation: landscape) and (max-height: 340px) {
-  .modal-card.gate-card { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+  .modal-card.gate-card { --card-top: var(--space-2); padding-bottom: var(--space-2); }
   .gate { row-gap: 2px; }
   .gate > .gate-pad { margin-top: 48px; }
 }

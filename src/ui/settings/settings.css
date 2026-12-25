@@ -6,9 +6,15 @@
 .settings > * { flex: none; }
 .settings--main { gap: var(--space-2); }
 
-/* The title stands on the line of the close button, between it and Back. */
+/* The title stands on the line of the close button, between it and Back. It
+ * stays there while the page scrolls under it, so that Back is always there. */
 .settings-head {
-  position: relative;
+  position: sticky;
+  z-index: 1;
+  /* Where it stands by itself (margin-top), so that nothing is pushed under it. */
+  top: -14px;
+  background: var(--paper);
+  box-shadow: 0 calc(-1 * var(--space-4)) 0 var(--paper);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20,6 +26,19 @@
 .settings-back { position: absolute; top: 0; inset-inline-start: -6px; }
 :root[dir="rtl"] .settings-back .settings-icon,
 :root[dir="rtl"] .settings-arrow { transform: scaleX(-1); }
+
+/* A soft shadow at the lower edge while there is more to see (more.js). */
+.settings-card[data-more]::after {
+  content: '';
+  position: sticky;
+  z-index: 3;
+  bottom: calc(-1 * var(--space-3));
+  display: block;
+  height: 28px;
+  margin: -28px calc(-1 * var(--space-3)) 0;
+  background: linear-gradient(rgba(23, 63, 69, 0), rgba(23, 63, 69, 0.3));
+  pointer-events: none;
+}
 
 .settings-icon {
   flex: none;
@@ -81,7 +100,7 @@
 .settings-tile[aria-current="true"] { background: var(--ink); color: var(--paper); }
 .settings-tile[aria-current="true"] small { color: var(--sun); }
 .settings-check { position: absolute; bottom: 4px; inset-inline-end: 4px; width: 20px; height: 20px; stroke-width: 3.5; color: var(--sun); }
-.settings-lang-name { max-width: 100%; word-break: break-word; }
+.settings-lang-name { max-width: 100%; overflow-wrap: break-word; }
 .settings-tile .settings-lang-name { font-size: 18px; line-height: 1.3; }
 /* Each name keeps the letters of its own script, whatever language is on screen. */
 .settings-lang-name:lang(ar) { font-family: "Geeza Pro", "SF Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
@@ -106,7 +125,7 @@
 
 .settings-choices { display: flex; flex-wrap: wrap; gap: 4px; }
 .settings-choices--pairs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.settings-choice { flex: 1 1 auto; min-width: var(--button-small); padding: var(--space-1) 1px; font-size: 15px; word-break: break-word; }
+.settings-choice { flex: 1 1 auto; min-width: var(--button-small); padding: var(--space-1) 1px; font-size: 15px; overflow-wrap: break-word; }
 .settings-choice[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 .settings-danger { border-color: #a4261a; box-shadow: 0 4px 0 #a4261a; color: #a4261a; }
@@ -141,6 +160,7 @@
   :root:lang(ko) .settings-tile small { font-size: 11px; }
   /* The long words ("leworęcznych") stay whole. */
   .settings-grid .settings-toggle { padding: var(--space-1) 2px; font-size: 14px; }
+  .settings-choices--pairs .settings-choice { font-size: 14px; }
   .settings-tile { padding: var(--space-1); }
   .settings-tile .settings-lang-name { font-size: 16px; }
 }
@@ -148,7 +168,7 @@
 /* A phone on its side: wider, so that less has to scroll. */
 @media (orientation: landscape) and (max-height: 500px) {
   .modal-card.settings-card { max-width: 620px; }
-  .settings-languages { grid-template-columns: repeat(4, 1fr); }
+  .settings-languages { grid-template-columns: repeat(3, 1fr); }
   /* The first page in two columns, so that it fits without scrolling. */
   .settings--main { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--space-2); }
   .settings--main .settings-head { grid-column: 1 / -1; }
