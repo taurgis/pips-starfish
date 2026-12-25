@@ -283,3 +283,47 @@ test('Pip’s words stay clear of a notch and a round corner', { timeout: 120_00
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+/** The colour of one pixel of what is on the screen. */
+async function colourAt(page, x, y) {
+  const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 } });
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const draw = canvas.getContext('2d');
+    draw.drawImage(image, 0, 0);
+    return [...draw.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  }, png.toString('base64'));
+}
+
+/** Sand is warm, water is not. */
+const isSand = ([red, , blue]) => red > blue + 15;
+
+test('under the sand there is sand: below a card, and on a small start screen', { timeout: 200_000 }, async () => {
+  const card = await game.open({ width: 768, height: 1024 }, { solved: upto(9) });
+  await card.page.click(key('play'));
+  await arrived(card.page, 10);
+  for (const move of LEVELS[9].plan) {
+    if ('moon' in move) await card.page.click(key('moon'));
+    else if ('pop' in move) await tap(card.page, { bubble: move.pop });
+    else await make(card.page, [move]);
+    await quiet(card.page);
+  }
+  await card.page.waitForSelector('.play-card--part', { timeout: 60_000 });
+  await card.page.waitForTimeout(2500);
+  const under = await colourAt(card.page, 4, 1020);
+  assert.ok(isSand(under), `below the card: ${under}`);
+  assert.deepEqual(card.problems, []);
+  await card.context.close();
+
+  const start = await game.open({ width: 320, height: 454 });
+  await start.page.waitForTimeout(6000);
+  const foot = await colourAt(start.page, 3, 450);
+  assert.ok(isSand(foot), `foot of the start screen: ${foot}`);
+  assert.deepEqual(start.problems, []);
+  await start.context.close();
+});
