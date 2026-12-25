@@ -37,9 +37,11 @@ for (const level of [...FIRST, ...EXAMPLES]) {
   must(R.won(state), name, 'its plan wins');
   const all = R.solve(lv, undefined, { full: true });
   must(all.path.length === level.plan.length, name, 'its plan is a shortest way');
-  // Level 6 has eight such positions out of 2,725, none before the eighth move.
+  // Level 6 has a few such positions, none within one move of the way. The guard's own move comes
+  // last and leads nowhere new, so it does not stretch the way.
   const doubtful = all.nodes.filter((n) => almost(lv, n.s));
-  must(doubtful.length < all.states / 100 && doubtful.every((n) => n.n > all.path.length + 1), name, 'no hole that is almost open');
+  const way = all.path.length - (level.guard ? 1 : 0);
+  must(doubtful.length < all.states / 100 && doubtful.every((n) => n.n > way + 1), name, 'no hole that is almost open');
   if (level.moon) must(!R.solve(lv, undefined, { ban: 'tide' }), name, 'needs the moon');
   if (level.pieces.some((p) => p.air)) must(!R.solve(lv, undefined, { ban: 'pop' }), name, 'needs the bubble to pop');
   if (level.current) must(!R.solve({ ...lv, flow: undefined }), name, 'needs the current');

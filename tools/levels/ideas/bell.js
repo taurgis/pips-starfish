@@ -14,6 +14,8 @@ import { circle, text } from '../svg.js';
 
 /** From the middle of a hole: nearer, a starfish would lie over the bell. */
 const CLEAR = 0.8;
+/** And this far from the brass of the porthole, beside it and not on it. */
+const CLEAR_OF_BRASS = 0.3;
 /** How far out on the wall it may hang. */
 const WALL = Object.freeze({ x: 2.3, y: 2.75 });
 
@@ -25,7 +27,7 @@ function hidden(/** @type {Level} */ level, /** @type {Point} */ at) {
   if (level.pieces.some((piece) => distance(at, piece, atStart(piece)) < FOOT + 0.01)) return 'a piece lies over or against the bell at the start';
   if (level.holes.some((hole) => near(hole, at, CLEAR))) return 'the bell hangs too near a hole';
   const [x, y, r] = level.window ?? [0, 0, -1];
-  if (r > 0 && near([x, y], at, r * BOARD.porthole + 0.2)) return 'the bell hangs on the porthole';
+  if (r > 0 && near([x, y], at, r * BOARD.porthole + CLEAR_OF_BRASS)) return 'the bell hangs on the porthole';
   if (Math.abs(at[0]) > WALL.x || Math.abs(at[1]) > WALL.y) return 'the bell hangs off the wall';
   return '';
 }

@@ -8,16 +8,18 @@ import { start } from '../../src/core/rules.js';
 /** @typedef {ReturnType<typeof import('./graph.js').studyOf>} Study */
 
 /** From where to where each animal has its eyes, up from the middle of a porthole of radius 1. */
-const EYES = Object.freeze({
+export const EYES = Object.freeze({
   octopus: [0.2, 0.48], crab: [0.17, 0.44], turtle: [0.4, 0.69], puffer: [-0.06, 0.26],
   seahorse: [0.44, 0.73], ray: [-0.88, -0.66], otter: [0.55, 0.74], cuttlefish: [-0.04, 0.33],
   moray: [0.21, 0.52], lobster: [-0.04, 0.17], jellyfish: [0.28, 0.54], anglerfish: [-0.18, 0.18],
   penguin: [0.5, 0.7], seal: [0.4, 0.8], dolphin: [0.52, 0.72], flounder: [-0.14, 0.47],
 });
 
+/** A piece whose edge comes this near the middle of a porthole lies over its middle. */
+export const OVER_MIDDLE = 0.12;
 /** A starfish nearer than this to the eyes hides them. */
 const BY_A_STAR = 0.42;
-/** The piece of the lamp stays at the end, so it never comes nearer to the middle than this. */
+/** The piece of the lamp stays at the end, so then it is at least this far from the middle. */
 const LAMP_OFF = 0.8;
 
 /** What is wrong when the level opens: the eyes are free, and the guard's piece reaches well in. */
@@ -36,7 +38,7 @@ function atTheStart(/** @type {Level} */ level) {
     const from = level.holes[level.guard.hole];
     const long = Math.hypot(x - from[0], y - from[1]) || 1;
     const far = Math.max(...piece.holes.map((h) => ((h[0] - x) * (x - from[0]) + (h[1] - y) * (y - from[1])) / long));
-    if (far + HALF < r / 2 || distance([x, y], piece, atStart(piece)) >= 0) out.push('the guard\'s piece covers less than half the porthole');
+    if (far + HALF < r / 2 || distance([x, y], piece, atStart(piece)) > OVER_MIDDLE) out.push('the guard\'s piece covers less than half the porthole');
   }
   return out;
 }
@@ -54,11 +56,11 @@ export function portholeFaults(level, study, depth) {
   study.nodes.forEach((node, n) => {
     const { pieces } = node.state;
     const held = pieces.some((pose, i) => pose && i !== level.lamp);
-    if (held && !pieces.some((pose, i) => pose && distance([x, y], level.pieces[i], pose) < 0)) open = Math.min(open, depth[n]);
-    const stays = level.lamp !== undefined && pieces[level.lamp];
+    if (held && !pieces.some((pose, i) => pose && distance([x, y], level.pieces[i], pose) <= OVER_MIDDLE)) open = Math.min(open, depth[n]);
+    const stays = !held && level.lamp !== undefined && pieces[level.lamp];
     if (stays && distance([x, y], level.pieces[level.lamp], stays) < LAMP_OFF * r) lamp = true;
   });
   if (open < Infinity) out.push(`after ${open} move(s) there are pieces left and none lies over the middle of the porthole`);
-  if (lamp) out.push('the piece of the lamp comes over the porthole');
+  if (lamp) out.push('the piece of the lamp stays over the porthole at the end');
   return out;
 }

@@ -3,6 +3,7 @@ import { partOf } from '../../src/shared/campaign.js';
 import { analyse } from './analyse.js';
 import { drawPieces } from './boards.js';
 import { dress, kindsFor } from './dress.js';
+import { withGuard } from './guards.js';
 import { rng } from './rng.js';
 import { rangeOf } from './roles.js';
 
@@ -26,9 +27,11 @@ function tryBoard(/** @type {Ask} */ ask, /** @type {number} */ index) {
   if (!pieces) return null;
   const level = dress(pieces, { id, role, ideas, turn: id + index, window: drawing?.window, animal: drawing?.animal, free: drawing?.holes }, R);
   if (!level) return null;
-  const result = analyse(level, { quick: true, fill: true });
+  // first the puzzle, then someone to keep the animal in until it is solved
+  const result = analyse(level, { quick: true, fill: true, open: true });
   if (result.failures.length || !result.seen || !result.facts) return null;
-  return { index, level, facts: result.facts, seen: result.seen };
+  const guarded = withGuard(level);
+  return guarded && { index, level: guarded.level, facts: guarded.result.facts, seen: guarded.result.seen };
 }
 
 /** The boards from `from` up to `to` that pass. */

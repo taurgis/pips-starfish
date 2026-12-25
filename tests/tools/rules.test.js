@@ -5,7 +5,8 @@ import { analyse } from '../../tools/levels/analyse.js';
 import { checkLevels } from '../../tools/levels/check.js';
 import { studyOf } from '../../tools/levels/graph.js';
 import { IDEAS } from '../../src/core/ideas/index.js';
-import { EXAMPLES, FIRST } from '../../docs/reference/rules/levels.mjs';
+import { EXAMPLES } from '../../docs/reference/rules/levels.mjs';
+import { PLAIN as FIRST } from '../helpers/plain-levels.mjs';
 
 const first = (id) => structuredClone(FIRST[id - 1]);
 const example = (name) => {

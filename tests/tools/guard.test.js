@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyse } from '../../tools/levels/analyse.js';
 import { bare, guard } from '../../tools/levels/ideas/guard.js';
-import { FIRST } from '../../docs/reference/rules/levels.mjs';
+import { PLAIN as FIRST } from '../helpers/plain-levels.mjs';
 
 /** Level 1 of the reference, with the porthole higher up and a guard whose plank lies over it. */
 const level = () => ({

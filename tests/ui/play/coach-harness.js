@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { createSession } from '../../../src/core/session.js';
-import { LEVELS } from '../../../src/levels/part-01.js';
+import { PLAIN as LEVELS } from '../../helpers/plain-levels.mjs';
 import { createCoach } from '../../../src/ui/play/coach.js';
 
 export const level = (id) => LEVELS[id - 1];

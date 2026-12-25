@@ -6,6 +6,7 @@ import { Group } from 'three';
 import { animalSteps, createAnimal, soakAnimal } from '../animals/index.js';
 import { starDepth } from '../figures/layout.js';
 import { DEPTH, FLOOR } from '../places/anchors.js';
+import { VIEW } from './fit.js';
 import { smooth } from './motion.js';
 
 /** Seconds the water needs to come back before it can swim out, and a calm way out. */
@@ -18,6 +19,11 @@ const CALM_S = 0.3;
  */
 const STAR_FRONT = 0.1;
 const OWN = 0.05;
+/**
+ * What comes nearer to the camera shows lower. So an animal ends this much above the sand for each
+ * unit that it came forward, and its feet stay where the sand is in the picture.
+ */
+const RISE = ((VIEW.top + VIEW.bottom) / 2 - FLOOR) / 22;
 const FORWARD = [0.05, 0.38];
 /**
  * A starfish on the rim of the porthole makes room for it: her middle comes at least this far
@@ -88,7 +94,7 @@ export function createFriend() {
       object.position.set(0, 0, DEPTH.glass);
       object.scale.set(r, r, 1);
       beyond = starDepth(level.pieces.length) + STAR_FRONT - DEPTH.glass - OWN;
-      animal = soakAnimal(createAnimal(level.animal, { preset, at: [x / r, y / r, 0], floor: FLOOR / r }));
+      animal = soakAnimal(createAnimal(level.animal, { preset, at: [x / r, y / r, 0], floor: (FLOOR + RISE * (starDepth(level.pieces.length) + STAR_FRONT)) / r }));
       object.add(animal.object);
       animal.pose('wait', 0, false);
     },

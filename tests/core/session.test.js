@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EXAMPLES, FIRST } from '../../docs/reference/rules/levels.mjs';
+import { EXAMPLES } from '../../docs/reference/rules/levels.mjs';
+import { PLAIN as FIRST } from '../helpers/plain-levels.mjs';
 import { createSession } from '../../src/core/session.js';
 import { createStudy } from '../../src/core/solver.js';
 import { nextHelp } from '../../src/core/help.js';
