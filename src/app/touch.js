@@ -21,8 +21,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * @param {() => void} deps.changed a starfish went up or down
  * @param {() => void} deps.lifting
  * @param {(x: number, y: number, hole: number) => boolean} deps.atHome this point is still at that hole
+ * @param {() => void} deps.moon a tap on the moon in the sky
  */
-export function createTouch({ board, session, play, refused, changed, lifting, atHome }) {
+export function createTouch({ board, session, play, refused, changed, lifting, atHome, moon }) {
   /** @type {number|null} the hole of the starfish that is up */
   let lifted = null;
   /** The finger that is down: what it landed on, and whether that starfish was up before. */
@@ -93,7 +94,9 @@ export function createTouch({ board, session, play, refused, changed, lifting, a
       const target = ask(() => board.at(x, y));
       finger = null;
       if (!target || target === 'pip') return false;
-      if ('star' in target) {
+      if (target === 'moon') {
+        finger = { drag: null, target };
+      } else if ('star' in target) {
         const was = lifted === target.star;
         if (takeUp(target.star)) finger = { drag: target.star, was, left: false };
       } else if (!('hole' in target) || lifted !== null) {
@@ -129,7 +132,8 @@ export function createTouch({ board, session, play, refused, changed, lifting, a
       }
       // A shaky finger still counts, as long as it ends where it began.
       if (moved && !same(ask(() => board.at(x, y)), was.target)) return;
-      if ('hole' in was.target) sendTo(was.target.hole);
+      if (was.target === 'moon') moon();
+      else if ('hole' in was.target) sendTo(was.target.hole);
       else if ('bubble' in was.target) play({ pop: was.target.bubble });
     },
     /** The system took the finger away: the starfish goes back. */

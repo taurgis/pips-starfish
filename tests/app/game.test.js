@@ -169,6 +169,13 @@ test('dragging over an open hole plays the move, elsewhere she goes back', async
   assert.equal(t.of('board.play').length, 1);
 });
 
+test('a tap on the moon in the sky does what the moon button does', () => {
+  const t = setUp();
+  t.game.start(4);
+  t.tap('moon');
+  assert.deepEqual(t.of('board.play').map((call) => call[0].move), [{ moon: true }]);
+});
+
 test('a finger on nothing, or on a hole with nobody up, says it took nothing', () => {
   const t = setUp();
   t.game.start(1);

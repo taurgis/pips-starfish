@@ -344,3 +344,23 @@ test('a thumb that rests beside the board does not stop a child from playing', {
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+test('a tap on the moon in the sky turns the tide, on a phone both ways and on a tablet', { timeout: 200_000 }, async () => {
+  const level = LEVELS[3];
+  for (const size of [PORTRAIT, { width: 667, height: 331 }, { width: 568, height: 320 }, { width: 1024, height: 768 }]) {
+    const { context, page, problems } = await game.open(size, { solved: upto(3) }, MOBILE);
+    await page.click(key('play'));
+    await arrived(page, level.id);
+    for (const move of level.plan) {
+      if ('moon' in move) {
+        const at = await screenOf(page, 'moon');
+        await finger(page, at, 8);
+        await page.waitForTimeout(300);
+      } else await make(page, [move]);
+      await quiet(page);
+    }
+    await page.waitForSelector('.play-card', { timeout: 60_000 });
+    assert.deepEqual(problems, [], `${size.width}x${size.height}`);
+    await context.close();
+  }
+});

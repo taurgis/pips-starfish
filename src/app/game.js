@@ -81,6 +81,7 @@ export function createGame({
     play: (move) => turn(move),
     changed: sync,
     lifting: () => sound('lift'),
+    moon: () => moon(),
     atHome(x, y, hole) {
       const at = board.screenOf({ hole });
       return Math.hypot(at.x - x, at.y - y) <= tapReach(board, level, hole);

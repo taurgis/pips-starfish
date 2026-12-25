@@ -63,6 +63,10 @@ export function createTargets({ level, state, fit, fingers, picture }) {
     const held = fingers.held;
     if (held) look({ star: held.hole }, [held.x, held.y]);
     now.air.forEach((air, piece) => { if (air && now.pieces[piece]) look({ bubble: piece }, spot({ bubble: piece })); });
+    if (!best && here.moon) {
+      const [mx, my, r] = moonSpot(fit.aspect);
+      if (Math.hypot(mx - bx, my - by) <= Math.max(r * 1.5, near)) return 'moon';
+    }
     if (!best) {
       const [px, py] = spot('pip');
       if (Math.hypot(px - bx, py - by) <= Math.max(PIP_REACH, near)) return 'pip';

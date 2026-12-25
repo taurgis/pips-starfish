@@ -14,6 +14,7 @@ import { ease } from '../animals/motion.js';
 import { soakAnimal } from '../animals/index.js';
 import { addLights } from '../engine/lights.js';
 import { installToonShading } from '../engine/materials.js';
+import { moonSpot } from '../places/anchors.js';
 import { placeFor } from '../places/index.js';
 import { createSea, TIDE } from '../sea/index.js';
 import { animalWork, clearOf, createPoolAnimal, middleOf, poseAnimal, wandered } from './pool-items.js';
@@ -276,7 +277,7 @@ export function createPoolScene() {
       arrange();
       write();
     },
-    /** `animals[i]` or `treasure:name` under a finger. @param {number} x @param {number} y in the canvas */
+    /** `animals[i]`, `treasure:name` or `moon` under a finger. @param {number} x @param {number} y in the canvas */
     at(x, y) {
       let found = null;
       let best = Infinity;
@@ -297,6 +298,12 @@ export function createPoolScene() {
           const [px, py] = onCanvas(world.set(spot.x, spot.y + 0.45 * spot.size, spot.z));
           near(`treasure:${shown.treasures[i]}`, px, py, Math.max(30, 0.55 * spot.size * unit));
         });
+      }
+      if (!found) {
+        // The moon in the sky, drawn as seen on the plane of the board.
+        const [mx, my, r] = moonSpot(camera.aspect);
+        const [px, py] = onCanvas(world.set(mx, my, 0));
+        near('moon', px, py, Math.max(30, 1.5 * r * unit));
       }
       return found;
     },

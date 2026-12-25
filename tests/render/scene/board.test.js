@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EXAMPLES, FIRST } from '../../../docs/reference/rules/levels.mjs';
 import { wrap } from '../../../src/core/shape.js';
+import { LEVELS as CAMPAIGN } from '../../../src/levels/index.js';
+import { moonSpot } from '../../../src/render/places/anchors.js';
 import { frames, open, random, run } from './stage.mjs';
 
 const LEVELS = [...FIRST, ...EXAMPLES];
@@ -137,5 +139,16 @@ test('the way out, watched or ended by a tap, then the feast and the next level'
       at.board.dispose();
       next.board.dispose();
     }
+  }
+});
+
+test('the moon in the sky can be tapped, in a level that has the moon', () => {
+  const [plain, tidal] = [CAMPAIGN.find((level) => !level.moon), CAMPAIGN.find((level) => level.moon)];
+  for (const [level, found] of [[plain, null], [tidal, 'moon']]) {
+    const at = open(level);
+    const [x, y] = moonSpot(at.engine.width / at.engine.height);
+    const spot = at.board.screenOf('moon');
+    assert.deepEqual(at.board.at(spot.x, spot.y), found, `level ${level.id}, the moon at ${x}, ${y}`);
+    at.board.dispose();
   }
 });

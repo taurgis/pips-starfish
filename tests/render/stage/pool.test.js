@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { FEATS } from '../../../src/core/feats.js';
-import { FLOOR } from '../../../src/render/places/anchors.js';
+import { FLOOR, moonSpot } from '../../../src/render/places/anchors.js';
 import { poolLayout } from '../../../src/render/stage/pool-layout.js';
 import { createPoolScene } from '../../../src/render/stage/pool.js';
 import { ANIMALS, animalOfPart } from '../../../src/shared/animals.js';
@@ -185,6 +185,8 @@ test('a finger finds an animal and a treasure, and each then does something', ()
   assert.equal(pool.at(...onCanvas(crab.x, crab.y + 0.6, crab.z)), 'crab');
   assert.equal(pool.at(...onCanvas(treasure.x, treasure.y + 0.4, treasure.z)), 'treasure:shortest');
   assert.equal(pool.at(5, 5), null);
+  const [mx, my] = moonSpot(343 / 475);
+  assert.equal(pool.at(...onCanvas(mx, my, 0)), 'moon', 'the moon in the sky');
   for (const name of ['crab', 'treasure:shortest']) {
     pool.dance(name);
     assert.equal(pool.lively, true, name);
