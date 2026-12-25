@@ -18,6 +18,11 @@ import { bubbleSpot, pipSpot, sideways } from './place.js';
 
 registerMessages('play', messages);
 
+/** A card comes up by itself, so its buttons answer only after this long without a tap, in
+ *  seconds, and in the end after LATEST_S whatever the finger does. */
+const WAIT_S = 0.5;
+const LATEST_S = 2.5;
+
 /** @param {HTMLElement} node @param {import('./place.js').Spot} spot */
 function setSpot(node, { left, right, top, maxWidth }) {
   node.style.left = left === null ? 'auto' : `${left}px`;
@@ -198,7 +203,24 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     else callbacks.onPipSay(said, coach.line?.mood ?? 'talk');
   }
 
+  /** While the card waits: how long still, and how long it has waited. Null when it answers. */
+  let waiting = null;
+  const tapped = () => { if (waiting) waiting.left = WAIT_S; };
+
+  function answer() {
+    waiting = null;
+    card?.node.classList.remove('play-card--wait');
+    globalThis.document?.removeEventListener?.('pointerdown', tapped, true);
+  }
+
+  function wait() {
+    waiting = { left: WAIT_S, gone: 0 };
+    card.node.classList.add('play-card--wait');
+    globalThis.document?.addEventListener?.('pointerdown', tapped, true);
+  }
+
   function removeCard() {
+    answer();
     card?.dispose?.();
     card?.node.remove();
     card = null;
@@ -283,6 +305,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       render();
       hud.node.append(card.node);
       card.primary.focus();
+      wait();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? extra.line?.mood ?? 'cheer');
     },
@@ -318,6 +341,11 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       return { left: offsetLeft + offsetWidth };
     },
     update(dt) {
+      if (waiting) {
+        waiting.left -= dt;
+        waiting.gone += dt;
+        if (waiting.left <= 0 || waiting.gone >= LATEST_S) answer();
+      }
       if (hud && coach.update(dt)) render();
     },
     close,

@@ -18,10 +18,11 @@
   font-size: 17px;
   font-weight: 700;
   color: var(--ink);
-  /* The buttons work from the first frame of the pop. */
   animation: play-pop 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
 @keyframes play-pop { from { transform: scale(0.8); opacity: 0.3; } }
+/* It has only just come up, maybe under a finger that is still tapping (index.js). */
+.play .card.play-card--wait, .play .play-card--wait button { pointer-events: none; }
 .play-card > * { flex: none; max-width: 100%; }
 .play-card h2 { font-size: 24px; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 

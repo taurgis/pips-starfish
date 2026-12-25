@@ -17,6 +17,9 @@ import { createHopeless } from './hopeless.js';
 import { createPlaceAhead } from './place-ahead.js';
 import { createTouch } from './touch.js';
 
+/** For this long after the last move a tap does not end the animal's way out: a child who is still
+ *  tapping would miss it, and the card with it. In seconds. */
+const KEEP_S = 0.8;
 
 /** The room the buttons take, and what a card asks for on top of that. */
 function widest(insets, covers) {
@@ -62,8 +65,9 @@ export function createGame({
   let done = false;
   /** A turn whose picture is still running. */
   let turning = null;
-  /** The animal is getting out. */
+  /** The animal is getting out, and for how long now. */
   let freeing = false;
+  let freeFor = 0;
   /** Counts up at every change of level, so that what was on its way knows that it is over. */
   let run = 0;
 
@@ -200,9 +204,10 @@ export function createGame({
     return given;
   }
 
-  /** @returns {boolean} the tap ended the animal's way out */
+  /** @returns {boolean} the tap was for the animal's way out: it ended it, or came too soon for that */
   function skip() {
     if (!freeing) return false;
+    if (freeFor < KEEP_S) return true;
     freeing = false;
     guard(() => board.skip());
     return true;
@@ -296,6 +301,7 @@ export function createGame({
     const rest = restNow();
     const mine = run;
     freeing = true;
+    freeFor = 0;
     ui.freeing(level.animal);
     await waited(() => board.free(cue));
     if (mine !== run) return;
@@ -366,6 +372,7 @@ export function createGame({
       if (play && !done) ui.pipSaysAfter('play.lastOne', 'tired');
     },
     update(dt) {
+      if (freeing) freeFor += dt;
       if (play && !done) hopeless.think(play, Boolean(turning));
       ui.update(dt);
     },

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pinch, swipeUp } from './fingers.mjs';
 import { LEVELS } from '../../src/levels/index.js';
-import { arrived, key, quiet, serveGame, PORTRAIT } from './game.mjs';
+import { arrived, key, quiet, serveGame, tap, PORTRAIT } from './game.mjs';
 
 const game = serveGame();
 const upto = (n) => Array.from({ length: n }, (_, i) => i + 1);
@@ -180,4 +180,32 @@ test('on a phone on its side no hole of any level comes near Pip’s button', { 
     assert.deepEqual(problems, []);
     await context.close();
   }
+});
+
+test('a child who keeps tapping after the last move sees the card, and stays in the level', { timeout: 120_000 }, async () => {
+  const size = { width: 375, height: 553 };
+  const { context, page, problems } = await game.open(size, { solved: [1] });
+  await page.click(key('play'));
+  await arrived(page, 2);
+  for (const move of LEVELS[1].plan.slice(0, -1)) {
+    await tap(page, { star: move.from });
+    await tap(page, { hole: move.to });
+    await quiet(page);
+  }
+  const last = LEVELS[1].plan.at(-1);
+  await tap(page, { star: last.from });
+  await tap(page, { hole: last.to });
+  // On and on, low in the middle, where Next comes up. (In the end the card does answer.)
+  const stop = Date.now() + 2500;
+  while (Date.now() < stop) {
+    await page.touchscreen.tap(size.width / 2, size.height - 40);
+    await page.waitForTimeout(100);
+  }
+  assert.equal(await page.evaluate(() => window.__pip.level()), 2, 'still in the level');
+  await page.waitForSelector('.play-card');
+  await page.waitForTimeout(700);
+  await page.click(key('next'));
+  await arrived(page, 3);
+  assert.deepEqual(problems, []);
+  await context.close();
 });

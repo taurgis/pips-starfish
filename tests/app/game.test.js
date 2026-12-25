@@ -294,10 +294,27 @@ test('a tap on Pip ends the animal’s way out', async () => {
   const t = setUp();
   t.game.start(1);
   await solveFirst(t);
+  t.game.update(1);
   assert.equal(t.callbacks().skip(), true);
   await settled();
   assert.equal(t.of('ui.solved').length, 1);
   assert.equal(t.callbacks().skip(), false);
+});
+
+test('a child who goes on tapping does not miss the animal: the first moment does not end it', async () => {
+  const t = setUp();
+  t.game.start(1);
+  await solveFirst(t);
+  t.game.update(0.5);
+  t.tap({ hole: 0 });
+  assert.equal(t.callbacks().skip(), true, 'and Pip offers nothing for it');
+  assert.deepEqual(t.of('board.skip').length, 1, 'only the one at the start of the level');
+  await settled();
+  assert.deepEqual(t.of('ui.solved'), []);
+  t.game.update(0.5);
+  t.tap({ hole: 0 });
+  await settled();
+  assert.equal(t.of('ui.solved').length, 1);
 });
 
 test('a finger on Pip’s button that lies nearer to the board than to him is a tap on the board', async () => {
