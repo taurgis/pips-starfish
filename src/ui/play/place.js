@@ -38,29 +38,33 @@ const pipHalf = (tablet) => (tablet ? 60 : 40);
  * @param {number} at.under the lower edge of Home and the level
  * @param {number} at.floor the top of the buttons under the bubble
  * @param {(maxWidth: number) => number} at.measure how high the bubble is at that width
+ * @param {{ left: number, right: number, bottom: number }} [at.safe] what a notch or a round corner takes
  * @returns {Spot}
  */
-export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, under, floor, measure }) {
-  const top = () => ({ left: EDGE, right: EDGE, top: under + EDGE, maxWidth: width - 2 * EDGE });
+export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, under, floor, measure, safe }) {
+  const edgeLeft = Math.max(EDGE, safe?.left ?? 0);
+  const edgeRight = Math.max(EDGE, safe?.right ?? 0);
+  const edgeFoot = Math.max(EDGE, safe?.bottom ?? 0);
+  const top = () => ({ left: edgeLeft, right: edgeRight, top: under + EDGE, maxWidth: width - edgeLeft - edgeRight });
   if (!pip) return top();
   const half = pipHalf(tablet);
   if (sides && tablet) {
     // A tablet has room under the board: beside Pip, short of the column with the buttons.
     const left = pip.x + half;
-    const maxWidth = Math.min(width - left - (leftHanded ? EDGE : COLUMN), 460);
+    const maxWidth = Math.min(width - left - (leftHanded ? edgeRight : COLUMN + (safe?.right ?? 0)), 460);
     if (maxWidth >= WIDE_ENOUGH) {
-      const start = Math.min(pip.y + BELOW, height - EDGE - measure(maxWidth));
+      const start = Math.min(pip.y + BELOW, height - edgeFoot - measure(maxWidth));
       if (start >= pip.y - RISE) return { left, right: null, top: start, maxWidth };
     }
   }
   if (sides) {
     // The column without buttons: under Home, at the lower edge.
-    const maxWidth = leftHanded ? 180 : Math.min(220, Math.max(NARROWEST - 20, pip.x - half - EDGE));
-    const spot = { left: leftHanded ? null : EDGE, right: leftHanded ? EDGE : null, maxWidth };
-    return { ...spot, top: Math.max(under + EDGE, height - EDGE - measure(maxWidth)) };
+    const maxWidth = leftHanded ? 180 : Math.min(220, Math.max(NARROWEST - 20, pip.x - half - edgeLeft));
+    const spot = { left: leftHanded ? null : edgeLeft, right: leftHanded ? edgeRight : null, maxWidth };
+    return { ...spot, top: Math.max(under + EDGE, height - edgeFoot - measure(maxWidth)) };
   }
   const left = pip.x + half;
-  const maxWidth = Math.min(width - left - EDGE, tablet ? 460 : 320);
+  const maxWidth = Math.min(width - left - edgeRight, tablet ? 460 : 320);
   if (maxWidth < NARROWEST) return top();
   const start = Math.min(pip.y + BELOW, floor - 4 - measure(maxWidth));
   if (start < pip.y - RISE) return top();

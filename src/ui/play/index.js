@@ -7,6 +7,7 @@
  */
 
 import './play.css';
+import { readSafe } from '../base/layout.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { createCard } from './card.js';
 import { createCoach } from './coach.js';
@@ -67,6 +68,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   let level = null;
   /** @type {import('../../contracts.js').ScreenPoint | null} */
   let pip = null;
+  /** What a notch or a round corner takes: read when the screen is laid out. */
+  let safe = readSafe();
   let shows = { undo: true, restart: true, help: true };
   /** @type {Parameters<import('../../contracts.js').PlayUi['sync']>[0]} */
   let now = { canUndo: false, moon: null, open: 0, lifted: false };
@@ -115,7 +118,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     const target = at.sides ? null : pointed();
     if (target) floor = Math.min(floor, target.getBoundingClientRect().top - edge - HAND_UP);
     setSpot(bubble, bubbleSpot({
-      ...at, pip, floor, under: at.sides ? 0 : top.offsetTop + top.offsetHeight,
+      ...at, pip, floor, safe, under: at.sides ? 0 : top.offsetTop + top.offsetHeight,
       measure(maxWidth) {
         setSpot(bubble, { left: 0, right: null, top: 0, maxWidth });
         return bubble.offsetHeight;
@@ -331,6 +334,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     },
     pipAt(point) {
       pip = point;
+      safe = readSafe();
       if (!hud) return;
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       placePip();

@@ -44,3 +44,11 @@ test('on a phone on its side the button begins at his head, clear of the holes a
   assert.deepEqual(pipSpot({ ...at, pip: { x: 193, y: 279 } }), { x: 193, y: 272 });
   assert.deepEqual(pipSpot({ ...at, pip: { x: 193, y: 250 } }), { x: 193, y: 250 });
 });
+
+test('a notch and a round corner push the bubble in', () => {
+  const side = { ...upright, width: 874, height: 402, sides: true, pip: { x: 270, y: 320 }, under: 0, safe: { left: 62, right: 62, bottom: 21 } };
+  const spot = bubbleSpot(side);
+  assert.equal(spot.left, 62);
+  assert.equal(spot.top, 402 - 21 - 48);
+  assert.equal(bubbleSpot({ ...side, leftHanded: true }).right, 62);
+});

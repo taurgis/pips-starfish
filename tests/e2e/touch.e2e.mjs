@@ -269,3 +269,17 @@ test('a tap that slides a little still lifts the starfish', { timeout: 120_000 }
     await context.close();
   }
 });
+
+test('Pip’s words stay clear of a notch and a round corner', { timeout: 120_000 }, async () => {
+  const size = { width: 874, height: 402 };
+  const { context, page, problems } = await game.open(size, { solved: [1, 2, 3] }, MOBILE);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 62, bottom: 21, right: 62 } });
+  await page.click(key('play'));
+  await arrived(page, 4);
+  await page.waitForSelector('.play-bubble:not([hidden])');
+  const bubble = await rectOf(page, '.play-bubble');
+  assert.ok(bubble.left >= 62 && bubble.right <= size.width - 62 && bubble.bottom <= size.height - 21, JSON.stringify(bubble));
+  assert.deepEqual(problems, []);
+  await context.close();
+});
