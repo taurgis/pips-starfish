@@ -25,7 +25,8 @@ export const sideways = (width, height) => (width > height && height <= 500) || 
 const pipHalf = (tablet) => (tablet ? 60 : 40);
 
 /**
- * @typedef {{ left: number|null, right: number|null, top: number, maxWidth: number }} Spot
+ * `over`: there was no room beside Pip, so it lies over the top of the board.
+ * @typedef {{ left: number|null, right: number|null, top: number, maxWidth: number, over?: boolean }} Spot
  */
 
 /**
@@ -45,7 +46,7 @@ export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, unde
   const edgeLeft = Math.max(EDGE, safe?.left ?? 0);
   const edgeRight = Math.max(EDGE, safe?.right ?? 0);
   const edgeFoot = Math.max(EDGE, safe?.bottom ?? 0);
-  const top = () => ({ left: edgeLeft, right: edgeRight, top: under + EDGE, maxWidth: width - edgeLeft - edgeRight });
+  const top = () => ({ left: edgeLeft, right: edgeRight, top: under + EDGE, maxWidth: width - edgeLeft - edgeRight, over: true });
   if (!pip) return top();
   const half = pipHalf(tablet);
   if (sides && tablet) {

@@ -8,10 +8,12 @@ What was found when the whole game was looked at on screens from 320x454 to 1024
 - On a phone on its side a finger on the hole beside Pip went to Pip.
 - A child who kept tapping after the last move never saw the animal and the card.
 - A thumb resting beside the board stopped every tap.
-- The hand lay over Pip's words, and a tap that slid a little was lost.
+- The hand lay over Pip's words, and a tap that slid a little was lost. Where the hand leaves no room beside Pip, the words now lie over the top of the board: on 320x568 and 375x667 that is the first time a level can no longer be won, when nothing but Step back is needed. In up to 57 of the 200 levels they cover part of a starfish, a hole or the window then, so they go at the first touch.
+- Beside Pip the words cover no starfish and no hole in any level, in all sixteen languages on those two screens. In levels 97, 120 and 200 they lie over the lower part of the window, where there is nothing to tap.
 - Pip's words reached into a notch. The sign that says ask me lay over his eyes.
 - The moon in the sky did nothing.
 - The sand ended under a card on a tablet and under the small start screen.
+- The buttons at the bottom of the card after a treasure were cut off on a phone on its side.
 - The settings and the grown-ups corner scrolled their cross away, and words broke in two.
 - Small letters on small buttons, a dead strip beside Home, and the first levels of a part half out of sight.
 
@@ -33,7 +35,6 @@ Pip is what holds the picture large: without a new place for him the gain is nea
 
 ## Left
 
-- On a phone on its side the buttons at the bottom of the card after a treasure are cut off.
 - A reload in the middle of a level starts it again.
 - A full tide pool on a phone on its side has animals over the edge and over each other.
 - A tap on the animal behind the porthole does nothing.

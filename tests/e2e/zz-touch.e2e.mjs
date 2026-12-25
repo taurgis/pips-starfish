@@ -238,6 +238,10 @@ test('the hand that points at Step back leaves Pip’s words free', { timeout: 2
     // It taps: 9 px up and down.
     const meet = hand.left < bubble.right && hand.right > bubble.left && hand.top - 9 < bubble.bottom && hand.bottom > bubble.top;
     assert.ok(!meet, `${size.width}x${size.height}: ${JSON.stringify({ hand, bubble })}`);
+    // There is no room beside Pip then: the words lie over the board until a finger comes down.
+    assert.ok(bubble.top < size.height / 3, `${size.width}x${size.height}: ${JSON.stringify(bubble)}`);
+    await page.touchscreen.tap(size.width - 4, size.height / 2);
+    await page.waitForSelector('.play-bubble', { state: 'hidden' });
     assert.deepEqual(problems, []);
     await context.close();
   }

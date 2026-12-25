@@ -12,7 +12,7 @@ test('the bubble stands beside Pip, above the buttons', () => {
 
 test('without room beside him it stands under Home and the level', () => {
   const low = bubbleSpot({ ...upright, pip: { x: 40, y: 600 } });
-  assert.deepEqual(low, { left: 8, right: 8, top: 70, maxWidth: 359 });
+  assert.deepEqual(low, { left: 8, right: 8, top: 70, maxWidth: 359, over: true });
   assert.equal(bubbleSpot({ ...upright, pip: { x: 300, y: 480 } }).top, 70);
   assert.equal(bubbleSpot({ ...upright, pip: null }).top, 70);
 });

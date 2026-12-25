@@ -208,6 +208,31 @@ test('while the level arrives the line waits', () => {
   assert.equal(at.called('say').length, 1);
 });
 
+test('a sentence that has to lie over the board goes at the first touch', () => {
+  const at = open();
+  at.ui.start(level(), false, false);
+  at.ui.pipSays('play.lastOne');
+  const bubble = at.find('bubble');
+  const touch = (target) => at.browser.document.dispatch('pointerdown', { target });
+  // Nothing is laid out yet: no room beside Pip.
+  touch(bubble);
+  assert.equal(bubble.hidden, false, 'a finger on the words reads them first');
+  touch(at.byClass('play-bottom'));
+  assert.equal(bubble.hidden, true);
+  at.ui.sync(state());
+  assert.equal(bubble.hidden, true, 'the same words stay away');
+  at.ui.pipSays('play.lastOne');
+  assert.equal(bubble.hidden, false, 'he says it again: it is there again');
+  bubble.click();
+  assert.equal(bubble.hidden, true, 'read, and out of the way');
+
+  Object.assign(at.byClass('play'), { clientWidth: 375, clientHeight: 667 });
+  at.ui.pipAt({ x: 34, y: 506 });
+  at.ui.pipSays('play.lastOne');
+  touch(at.byClass('play-bottom'));
+  assert.equal(bubble.hidden, false, 'beside Pip it hides nothing, and stays');
+});
+
 test('the coach can pulse a button and put a hand on it', () => {
   const coach = () => ({
     line: null, pulse: 'moon', point: 'moon',
