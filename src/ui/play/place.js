@@ -87,6 +87,6 @@ export function pipSpot({ pip, width, height, tablet }) {
   const above = tablet ? 30 : low ? 4 : 20;
   const below = tablet ? 66 : low ? 48 : 44;
   // A screen too small for the button (or not laid out yet) leaves him as he is.
-  const keep = (v, low, high) => (high < low ? v : Math.min(Math.max(v, low), high));
+  const keep = (v, from, to) => (to < from ? v : Math.min(Math.max(v, from), to));
   return { x: keep(pip.x, half, width - half), y: keep(pip.y, above, height - below) };
 }
