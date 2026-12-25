@@ -200,7 +200,11 @@
   :root[dir="rtl"] .play--left .play-top { align-items: flex-start; }
 }
 
-/* A phone on its side has a narrow column: a smaller word for the level. */
+/* A phone on its side has a narrow column: a smaller word for the level. The
+ * lowest holes come down to Pip there, so his button begins at his head and the
+ * sign stands at his feet: a finger on a hole never lands on him. */
 @media (orientation: landscape) and (max-height: 500px) {
   .play-label { font-size: 17px; }
+  .play-pip { height: 52px; margin-top: -4px; }
+  .play-sign { top: auto; right: -2px; bottom: 0; }
 }

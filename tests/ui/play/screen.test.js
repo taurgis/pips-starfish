@@ -244,3 +244,26 @@ test('close takes everything off the page', () => {
   at.ui.update(1);
   assert.equal(at.ui.covers(), null);
 });
+
+test('a finger that came down nearer to the board than to Pip goes to the board', () => {
+  const at = open({ help: () => ({ step: 1, piece: 0 }) });
+  const aimed = [];
+  at.callbacks.boardTap = (x, y) => {
+    aimed.push([x, y]);
+    return x > 50;
+  };
+  at.ui.start(level(), false, false);
+  at.ui.pipAt({ x: 10, y: 20 });
+  const pip = at.find('help');
+  const down = (x, y) => pip.dispatch('pointerdown', { clientX: x, clientY: y });
+  down(60, 70);
+  pip.dispatch('click', { detail: 1 });
+  assert.equal(at.called('help').length, 0, 'the board took it');
+  down(20, 30);
+  pip.dispatch('click', { detail: 1 });
+  assert.equal(at.called('help').length, 1, 'on Pip himself he answers');
+  down(60, 70);
+  pip.dispatch('click', { detail: 0 });
+  assert.equal(at.called('help').length, 2, 'a key asks Pip whatever a finger did before');
+  assert.deepEqual(aimed, [[60, 70], [20, 30]]);
+});

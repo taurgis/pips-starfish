@@ -168,9 +168,19 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     }
   }
 
-  /** A tap on Pip: an end to the animal's way out, or the next step of help. */
-  function askPip() {
+  /** Where the finger on Pip's button came down. @type {import('../../contracts.js').ScreenPoint | null} */
+  let pressed = null;
+
+  /**
+   * A tap on Pip: an end to the animal's way out, or the next step of help.
+   * @param {MouseEvent} [event] `detail` is 0 when it came from a key
+   */
+  function askPip(event) {
+    const at = event?.detail ? pressed : null;
+    pressed = null;
     if (!hud || card || callbacks.skip()) return;
+    // A browser rounds a finger on a hole beside Pip to his button: the board gets that tap.
+    if (at && callbacks.boardTap?.(at.x, at.y)) return;
     said = '';
     asking = true;
     try {
@@ -222,6 +232,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onBubble: tapBubble,
       });
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
+      // Where the finger really was: the click that follows may carry a rounded point.
+      hud.help.addEventListener('pointerdown', (event) => { pressed = { x: event.clientX, y: event.clientY }; });
       root.append(hud.node);
       // `canHelp`: whether Pip offers help on this level, for the coach's words.
       const visit = { resumed, isNew, canHelp: shows.help };

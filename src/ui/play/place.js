@@ -77,9 +77,11 @@ export function bubbleSpot({ pip, width, height, sides, leftHanded, tablet, unde
  * @param {boolean} at.tablet
  */
 export function pipSpot({ pip, width, height, tablet }) {
+  // On a phone on its side the lowest holes come down to Pip: his button begins at his head.
+  const low = !tablet && sideways(width, height);
   const half = tablet ? 52 : 36;
-  const above = tablet ? 30 : 20;
-  const below = tablet ? 66 : 44;
+  const above = tablet ? 30 : low ? 4 : 20;
+  const below = tablet ? 66 : low ? 48 : 44;
   // A screen too small for the button (or not laid out yet) leaves him as he is.
   const keep = (v, low, high) => (high < low ? v : Math.min(Math.max(v, low), high));
   return { x: keep(pip.x, half, width - half), y: keep(pip.y, above, height - below) };

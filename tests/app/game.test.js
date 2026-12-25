@@ -36,7 +36,7 @@ function setUp({ solved = [] } = {}) {
     finish: () => finishPlay(),
     free: () => new Promise((resolve) => { finishFree = () => resolve(undefined); }),
     skip: () => finishFree(),
-    screenOf: () => ({ x: 1, y: 2 }),
+    screenOf: (what) => (what === 'pip' ? { x: 1, y: 2 } : { x: 90, y: 2 }),
     arrive: () => Promise.resolve(),
     rest: () => Promise.resolve(),
   });
@@ -298,4 +298,19 @@ test('a tap on Pip ends the animal’s way out', async () => {
   await settled();
   assert.equal(t.of('ui.solved').length, 1);
   assert.equal(t.callbacks().skip(), false);
+});
+
+test('a finger on Pip’s button that lies nearer to the board than to him is a tap on the board', async () => {
+  const t = setUp();
+  t.game.start(1);
+  const aim = t.callbacks().boardTap;
+  t.point({ star: 0 });
+  assert.equal(aim(40, 2), false, 'nearer to Pip');
+  assert.deepEqual(t.of('board.lift'), []);
+  assert.equal(aim(70, 2), true);
+  assert.equal(t.of('board.lift').length, 1);
+  t.point('pip');
+  assert.equal(aim(70, 2), false);
+  t.point(null);
+  assert.equal(aim(70, 2), false);
 });

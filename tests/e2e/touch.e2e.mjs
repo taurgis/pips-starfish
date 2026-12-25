@@ -6,7 +6,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pinch, swipeUp } from './fingers.mjs';
-import { arrived, key, serveGame, PORTRAIT } from './game.mjs';
+import { LEVELS } from '../../src/levels/index.js';
+import { arrived, key, quiet, serveGame, PORTRAIT } from './game.mjs';
 
 const game = serveGame();
 const upto = (n) => Array.from({ length: n }, (_, i) => i + 1);
@@ -116,4 +117,67 @@ test('settings and grown-ups still scroll, and the corner and privacy page may z
 
   assert.deepEqual(problems, []);
   await context.close();
+});
+
+/** The sizes of a phone on its side where the lowest holes come down to Pip. */
+const SIDEWAYS = [{ width: 568, height: 320 }, { width: 667, height: 331 }];
+
+/** A finger as wide as a child's, put down and lifted. */
+async function finger(page, { x, y }, radius = 18) {
+  const cdp = await page.context().newCDPSession(page);
+  const points = [{ x, y, id: 0, radiusX: radius, radiusY: radius, force: 0.5 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points });
+  await page.waitForTimeout(60);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(100);
+}
+
+const screenOf = (page, what) => page.evaluate((target) => window.__pip.screenOf(target), what);
+
+test('on a phone on its side the hole beside Pip gets the tap that is meant for it', { timeout: 300_000 }, async () => {
+  // The first lesson with the bell, and the hole that comes down to Pip.
+  const level = LEVELS[20];
+  const hole = level.holes.findIndex(([x, y]) => x === -2 && y === -2.5);
+  for (const size of SIDEWAYS) {
+    for (const off of [-4, 0, 6]) {
+      const { context, page, problems } = await game.open(size, { solved: upto(20) }, MOBILE);
+      await page.click(key('play'));
+      await arrived(page, 21);
+      await finger(page, await screenOf(page, { star: level.stars[1] }), 8);
+      const at = await screenOf(page, { hole });
+      await finger(page, { x: at.x, y: at.y + off });
+      await quiet(page);
+      assert.equal(await page.locator(key('undo')).isDisabled(), false, `${size.width}x${size.height}, ${off} px off: the starfish went`);
+      assert.deepEqual(problems, []);
+      await context.close();
+    }
+  }
+});
+
+test('on a phone on its side no hole of any level comes near Pip’s button', { timeout: 120_000 }, async () => {
+  for (const size of SIDEWAYS) {
+    const { context, page, problems } = await game.open(size, { solved: upto(20) }, MOBILE);
+    await page.click(key('play'));
+    await arrived(page, 21);
+    // Every level is drawn the same way: two holes of this one give the measure of all.
+    const [zero, one] = [await screenOf(page, { hole: 0 }), await screenOf(page, { hole: 1 })];
+    const unit = zero.x - one.x;
+    const boxes = await page.evaluate(() => ['.play-pip', '.play-sign'].map((name) => {
+      const box = document.querySelector(name).getBoundingClientRect();
+      return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+    }));
+    const near = [];
+    for (const level of LEVELS) {
+      for (const [x, y] of level.holes) {
+        const at = { x: zero.x + x * unit, y: zero.y - y * unit };
+        const off = Math.min(...boxes.map((box) => Math.hypot(
+          Math.max(box.left - at.x, 0, at.x - box.right), Math.max(box.top - at.y, 0, at.y - box.bottom),
+        )));
+        if (off < 20) near.push(`level ${level.id}: ${Math.round(off)} px`);
+      }
+    }
+    assert.deepEqual(near.slice(0, 5), [], `${size.width}x${size.height}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
 });

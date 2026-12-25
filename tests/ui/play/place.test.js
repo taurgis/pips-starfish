@@ -38,3 +38,9 @@ test('a tablet on its side has its buttons at the sides, and the bubble beside P
   assert.equal(spot.left, 260);
   assert.ok(spot.left + spot.maxWidth <= 1024 - 188, 'short of the column with the buttons');
 });
+
+test('on a phone on its side the button begins at his head, clear of the holes above him', () => {
+  const at = { width: 568, height: 320, tablet: false };
+  assert.deepEqual(pipSpot({ ...at, pip: { x: 193, y: 279 } }), { x: 193, y: 272 });
+  assert.deepEqual(pipSpot({ ...at, pip: { x: 193, y: 250 } }), { x: 193, y: 250 });
+});

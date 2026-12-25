@@ -11,14 +11,12 @@ import { createSession } from '../core/session.js';
 import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
+import { nearerThanPip, stopsOf } from './aim.js';
 import { guard, waited } from './guard.js';
+import { createHopeless } from './hopeless.js';
 import { createPlaceAhead } from './place-ahead.js';
-import { createSag } from './sag.js';
 import { createTouch } from './touch.js';
 
-/** Thinking between two frames, in milliseconds: less while something moves. */
-const THINK_IDLE_MS = 12;
-const THINK_MS = 4;
 
 /** The room the buttons take, and what a card asks for on top of that. */
 function widest(insets, covers) {
@@ -66,15 +64,12 @@ export function createGame({
   let turning = null;
   /** The animal is getting out. */
   let freeing = false;
-  /** Whether the game has said that it cannot be won from here. */
-  let told = false;
   /** Counts up at every change of level, so that what was on its way knows that it is over. */
   let run = 0;
 
   const sound = (name, detail) => guard(() => audio.sfx(name, detail));
   /** What the board reports while it moves is heard at that moment. */
   const cue = (name, detail) => sound(name === 'out' ? `animal-${detail?.sound ?? 'step'}` : name, detail);
-  const sag = createSag((pieces) => guard(() => board.sag?.(pieces)));
   const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
   const touch = createTouch({
     board,
@@ -96,6 +91,7 @@ export function createGame({
     onHelp: help,
     onHand: (at) => guard(() => board.hand(at)),
     skip,
+    boardTap,
     showPart,
     onNext: () => start(nextLevel(solved(), levels.length)),
     onOther: () => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length)),
@@ -115,6 +111,8 @@ export function createGame({
       guard(() => board.pipMood(mood));
     },
   });
+
+  const hopeless = createHopeless({ sag: (pieces) => guard(() => board.sag?.(pieces)), sound, ui });
 
   function sync() {
     if (!play) return;
@@ -210,6 +208,18 @@ export function createGame({
     return true;
   }
 
+  /**
+   * A finger that came down on Pip's button but nearer to something on the board was meant for that:
+   * a browser rounds a finger to a button that is near.
+   * @returns {boolean}
+   */
+  function boardTap(x, y) {
+    if (!play || done || !nearerThanPip(board, x, y)) return false;
+    api.down(x, y);
+    api.up(x, y, false);
+    return true;
+  }
+
   /** Forget what is on its way: the picture and the finger. */
   function cancel() {
     run += 1;
@@ -252,7 +262,7 @@ export function createGame({
     const isNew = !solved().includes(level.id);
     play = kept ?? fresh(level, !isNew);
     done = false;
-    told = false;
+    hopeless.reset();
     guard(() => board.setInsets(insets()));
     board.load(level, play.session.state, placeFor(level.place));
     guard(() => audio.scene(level.place));
@@ -312,26 +322,7 @@ export function createGame({
     if (mine === run) sound('pool');
   }
 
-  /** Look at a few more positions, and say once that it cannot be won from here. */
-  function think() {
-    const { session, visit } = play;
-    session.think(turning ? THINK_MS : THINK_IDLE_MS);
-    // The picture first, then the words.
-    if (turning) return;
-    const stuck = session.hopeless === true;
-    sag(session, stuck);
-    if (stuck === told) return;
-    told = stuck;
-    // A level that was left stuck does not count as stuck again.
-    if (stuck && !play.stuck) {
-      visit.stuck();
-      sound('stuck');
-    }
-    play.stuck = stuck;
-    ui.hopeless(stuck, stuck ? session.because : null);
-  }
-
-  return {
+  const api = {
     start,
     /** For the warm-up behind the start screen: whatever the sea map can open, after `here`.
      * @param {import('../contracts.js').PlaceName} here */
@@ -368,22 +359,14 @@ export function createGame({
       left.clear();
       play = null;
     },
-    /** Where the keyboard can tap: every starfish and bubble, and the open holes when one is up. */
-    stops() {
-      if (!play || done) return [];
-      const { state, open } = play.session;
-      return [
-        ...state.stars.map((hole) => board.screenOf({ star: hole })),
-        ...(touch.lifted === null ? [] : open.map((hole) => board.screenOf({ hole }))),
-        ...state.air.flatMap((air, piece) => (air && state.pieces[piece] ? [board.screenOf({ bubble: piece })] : [])),
-      ];
-    },
+    /** For the keyboard's ring. */
+    stops: () => (play && !done ? stopsOf(board, play.session, touch.lifted !== null) : []),
     /** Today's time is used up while a level is open: it is finished all the same. */
     timeUp() {
       if (play && !done) ui.pipSaysAfter('play.lastOne', 'tired');
     },
     update(dt) {
-      if (play && !done) think();
+      if (play && !done) hopeless.think(play, Boolean(turning));
       ui.update(dt);
     },
     /** A level is open and not yet solved: the time that counts as play. */
@@ -395,4 +378,5 @@ export function createGame({
       if (level) fit();
     },
   };
+  return api;
 }
