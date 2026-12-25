@@ -135,15 +135,15 @@ async function finger(page, { x, y }, radius = 18) {
 const screenOf = (page, what) => page.evaluate((target) => window.__pip.screenOf(target), what);
 
 test('on a phone on its side the hole beside Pip gets the tap that is meant for it', { timeout: 300_000 }, async () => {
-  // The first lesson with the bell, and the hole that comes down to Pip.
-  const level = LEVELS[20];
-  const hole = level.holes.findIndex(([x, y]) => x === -2 && y === -2.5);
+  // The first level whose first move goes to the hole that comes down to Pip.
+  const level = LEVELS.find(({ holes, plan }) => String(holes[plan[0].to]) === '-2,-2.5');
+  const { from, to: hole } = level.plan[0];
   for (const size of SIDEWAYS) {
     for (const off of [-4, 0, 6]) {
-      const { context, page, problems } = await game.open(size, { solved: upto(20) }, MOBILE);
+      const { context, page, problems } = await game.open(size, { solved: upto(level.id - 1) }, MOBILE);
       await page.click(key('play'));
-      await arrived(page, 21);
-      await finger(page, await screenOf(page, { star: level.stars[1] }), 8);
+      await arrived(page, level.id);
+      await finger(page, await screenOf(page, { star: from }), 8);
       const at = await screenOf(page, { hole });
       await finger(page, { x: at.x, y: at.y + off });
       await quiet(page);
@@ -160,8 +160,11 @@ test('on a phone on its side no hole of any level comes near Pip’s button', { 
     await page.click(key('play'));
     await arrived(page, 21);
     // Every level is drawn the same way: two holes of this one give the measure of all.
-    const [zero, one] = [await screenOf(page, { hole: 0 }), await screenOf(page, { hole: 1 })];
-    const unit = zero.x - one.x;
+    const { holes } = LEVELS[20];
+    const other = holes.findIndex(([x]) => x !== holes[0][0]);
+    const [first, second] = [await screenOf(page, { hole: 0 }), await screenOf(page, { hole: other })];
+    const unit = (second.x - first.x) / (holes[other][0] - holes[0][0]);
+    const zero = { x: first.x - holes[0][0] * unit, y: first.y + holes[0][1] * unit };
     const boxes = await page.evaluate(() => ['.play-pip', '.play-sign'].map((name) => {
       const box = document.querySelector(name).getBoundingClientRect();
       return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
