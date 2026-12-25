@@ -23,6 +23,9 @@ registerMessages('play', messages);
 const WAIT_S = 0.5;
 const LATEST_S = 2.5;
 
+/** How far above its button a hand that points down reaches, its tap included (play.css). */
+const HAND_UP = 49;
+
 /** @param {HTMLElement} node @param {import('./place.js').Spot} spot */
 function setSpot(node, { left, right, top, maxWidth }) {
   node.style.left = left === null ? 'auto' : `${left}px`;
@@ -95,12 +98,22 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     hud.help.style.top = `${spot.y}px`;
   }
 
+  /** The button the hand points at, if any. */
+  function pointed() {
+    const name = card || freeing || held ? null : /** @type {{ point?: string|null }} */ (coach).point;
+    const target = name === 'undo' || name === 'moon' ? hud[name] : null;
+    return target && !target.hidden ? target : null;
+  }
+
   function placeBubble() {
     const { bubble, bar, top, node } = hud;
     if (bubble.hidden) return;
     const at = size();
     const edge = node.getBoundingClientRect().top;
-    const floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - edge;
+    let floor = at.sides || bar.offsetHeight === 0 ? at.height : bar.getBoundingClientRect().top - edge;
+    // A hand that points down stands on top of its button: the bubble stays above the hand.
+    const target = at.sides ? null : pointed();
+    if (target) floor = Math.min(floor, target.getBoundingClientRect().top - edge - HAND_UP);
     setSpot(bubble, bubbleSpot({
       ...at, pip, floor, under: at.sides ? 0 : top.offsetTop + top.offsetHeight,
       measure(maxWidth) {
@@ -116,10 +129,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
    */
   function placeHand() {
     const { hand, node } = hud;
-    const name = card || freeing || held ? null : /** @type {{ point?: string|null }} */ (coach).point;
-    const target = name === 'undo' || name === 'moon' ? hud[name] : null;
-    hand.hidden = !target || target.hidden;
-    if (hand.hidden) return;
+    const target = pointed();
+    hand.hidden = !target;
+    if (!target) return;
     const box = target.getBoundingClientRect();
     const edge = node.getBoundingClientRect();
     const { sides } = size();

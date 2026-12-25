@@ -209,3 +209,36 @@ test('a child who keeps tapping after the last move sees the card, and stays in 
   assert.deepEqual(problems, []);
   await context.close();
 });
+
+const rectOf = (page, selector) => page.evaluate((name) => {
+  const box = document.querySelector(name).getBoundingClientRect();
+  return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+}, selector);
+
+/** Plays moves by tapping. */
+async function make(page, moves) {
+  for (const move of moves) {
+    await tap(page, { star: move.from });
+    await tap(page, { hole: move.to });
+    await quiet(page);
+  }
+}
+
+test('the hand that points at Step back leaves Pip’s words free', { timeout: 200_000 }, async () => {
+  for (const size of [{ width: 320, height: 568 }, { width: 375, height: 553 }, PORTRAIT]) {
+    const { context, page, problems } = await game.open(size, { solved: [1, 2] });
+    await page.click(key('play'));
+    await arrived(page, 3);
+    // Two moves after which this level cannot be won any more.
+    await make(page, [{ from: 0, to: 4 }, { from: 4, to: 0 }]);
+    await page.waitForSelector('.play-hand:not([hidden])');
+    await page.waitForTimeout(400);
+    const hand = await rectOf(page, '.play-hand');
+    const bubble = await rectOf(page, '.play-bubble');
+    // It taps: 9 px up and down.
+    const meet = hand.left < bubble.right && hand.right > bubble.left && hand.top - 9 < bubble.bottom && hand.bottom > bubble.top;
+    assert.ok(!meet, `${size.width}x${size.height}: ${JSON.stringify({ hand, bubble })}`);
+    assert.deepEqual(problems, []);
+    await context.close();
+  }
+});
