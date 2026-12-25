@@ -28,7 +28,7 @@ export function createWords(ideas) {
   function fromIdeas(/** @type {Level} */ level, /** @type {(idea: CoachIdea) => any} */ ask) {
     for (const idea of uses(level)) {
       const line = ask(idea);
-      if (line) return { idea: idea.name, words: /** @type {Words} */ (own(idea, line)) };
+      if (line) return { idea: idea.name, counts: Boolean(idea.aside), words: /** @type {Words} */ (own(idea, line)) };
     }
     return null;
   }
@@ -40,7 +40,7 @@ export function createWords(ideas) {
      */
     ideaOf(/** @type {Level} */ level) {
       if (level.lesson?.idea) return level.lesson.idea;
-      const mine = uses(level);
+      const mine = uses(level).filter((idea) => !idea.aside);
       if (mine.length) return mine[mine.length - 1].name;
       return level.moon ? 'moon' : 'cover';
     },
@@ -66,8 +66,9 @@ export function createWords(ideas) {
       return null;
     },
 
-    refused(/** @type {Level} */ level, /** @type {'covered'|'asleep'|'held'} */ why) {
-      return fromIdeas(level, (idea) => idea.refused?.(why, level))?.words ?? { key: `coach.refused.${why}` };
+    refused(/** @type {Level} */ level, /** @type {'covered'|'asleep'|'held'} */ why,
+      /** @type {{ star: number }|{ piece: number }|null} */ what = null) {
+      return fromIdeas(level, (idea) => idea.refused?.(why, level, what))?.words ?? { key: `coach.refused.${why}` };
     },
 
     /** @param {Level} level @param {string|null|undefined} because the idea with its own words */

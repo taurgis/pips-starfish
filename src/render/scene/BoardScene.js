@@ -219,14 +219,15 @@ export function createBoard(engine) {
   /** @param {{ star: number } | { piece: number }} what */
   function refuse(what) {
     if (!now.level) return;
-    if ('star' in what) cast.stars.wiggle(now.shown.stars.indexOf(what.star));
-    else {
+    const answered = props.refuse(what);
+    if ('star' in what) {
+      if (!answered) cast.stars.wiggle(now.shown.stars.indexOf(what.star));
+    } else {
       fingers.shake(what.piece);
       // Without the shake, a ring shows what lies in the way.
       const pose = now.shown.pieces[what.piece];
       if (now.calm && pose) now.flash = middleOf(now.level, what.piece, pose);
     }
-    props.refuse(what);
     stir(0.9);
   }
 

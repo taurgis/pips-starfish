@@ -65,9 +65,12 @@ export function createProps(root, { safely }, all = BOARD_IDEAS) {
     dress(picture, state) {
       for (const { idea, prop } of here) safely(idea.name, () => idea.dress?.(picture, state, level, prop));
     },
-    /** A tap that could not do anything. @param {{ star: number } | { piece: number }} what */
+    /** A tap that could not do anything. True: an idea answers it itself.
+     * @param {{ star: number } | { piece: number }} what */
     refuse(what) {
-      for (const { idea, prop } of here) safely(idea.name, () => prop?.refuse?.(what));
+      let answered = false;
+      for (const { idea, prop } of here) safely(idea.name, () => { answered = prop?.refuse?.(what) === true || answered; });
+      return answered;
     },
     /** @param {Picture} picture @param {import('../../contracts.js').State} state @param {number} dt @param {boolean} calm */
     update(picture, state, dt, calm) {

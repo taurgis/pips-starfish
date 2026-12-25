@@ -80,10 +80,7 @@ export function createCoach(callbacks, { ideas = IDEAS } = {}) {
     about = 'other';
   }
 
-  const touched = () => {
-    quiet = 0;
-    stage = 0;
-  };
+  const touched = () => { quiet = 0; stage = 0; };
 
   /* The hand of level 1. */
 
@@ -260,13 +257,16 @@ export function createCoach(callbacks, { ideas = IDEAS } = {}) {
       }
       if (!visit.lost && !pips) {
         const remark = words.remark(level, turn);
-        if (remark && isFresh(remark.idea)) show(remark.words);
+        if (remark && isFresh(remark.idea)) {
+          show(remark.words);
+          if ('counts' in remark && remark.counts) callbacks.onKnown(remark.idea, known(remark.idea) + 1);
+        }
       }
       if (goingRound) wander();
     },
 
-    /** @param {'covered'|'asleep'|'held'|'full'} why */
-    refused(why) {
+    /** @param {'covered'|'asleep'|'held'|'full'} why @param {{ star: number }|{ piece: number }|null} [what] */
+    refused(why, what = null) {
       if (!level) return;
       touched();
       after = null;
@@ -280,7 +280,7 @@ export function createCoach(callbacks, { ideas = IDEAS } = {}) {
         return;
       }
       if (why === 'covered' && !isFresh('cover')) return;
-      show(words.refused(level, why), 'oops');
+      show(words.refused(level, why, what), 'oops');
     },
 
     /** @param {boolean} on @param {string|null} [because] */

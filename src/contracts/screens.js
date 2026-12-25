@@ -54,14 +54,14 @@
  *  is no button. `open`: how many holes are free. `lifted`: a starfish is up. `isNew` at a start:
  *  never solved before, so the buttons that are not of use yet stay away (docs/onboarding.md).
  *  `turned` after the picture of a turn, for what Pip says about it. `refused`: a tap that could not
- *  do anything, and why. `hopeless`: it cannot be won from here, and which idea has its own words for that. `freeing`: the animal is getting out,
+ *  do anything, why, and what was tapped. `hopeless`: it cannot be won from here, and which idea has its own words for that. `freeing`: the animal is getting out,
  *  the buttons make room. `covers`: what a card takes of the screen that the board must stay clear of.
  *  In `solved`, `last`: nothing comes after this level. */
 /** @typedef {{
  *   start(level: Level, resumed?: boolean, isNew?: boolean): void,
  *   sync(state: { canUndo: boolean, moon: 'flood'|'ebb'|null, open: number, lifted: boolean }): void,
  *   turned(turn: Turn, seenBefore: boolean): void,
- *   refused(why: 'covered'|'asleep'|'held'|'full'): void,
+ *   refused(why: 'covered'|'asleep'|'held'|'full', what?: { star: number }|{ piece: number }|null): void,
  *   hopeless(on: boolean, because?: string|null): void, freeing(animal: AnimalName | null): void,
  *   solved(result: { isNew: boolean, last: boolean, rest: Rest, earned: Earned|null, other: number|null }): void,
  *   pipSays(key: string, mood?: PipMood): void, pipSaysAfter(key: string, mood?: PipMood): void,
