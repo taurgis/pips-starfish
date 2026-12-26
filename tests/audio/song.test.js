@@ -2,12 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { composeBar, stepsPerBar } from '../../src/audio/music/composer.js';
-import { phraseAt, phraseOf, ROLES } from '../../src/audio/music/lines.js';
-import { MusicEngine } from '../../src/audio/music/engine.js';
-import { stepSecondsFor } from '../../src/audio/music/sequencer.js';
-import { createAudio } from '../../src/audio/index.js';
-import { FakeContext, fakeWindow } from './fake-audio.js';
+import { composeBar, stepsPerBar } from 'pips-engine/audio/music/composer.js';
+import { phraseAt, phraseOf, ROLES } from 'pips-engine/audio/music/lines.js';
+import { stepSecondsFor } from 'pips-engine/audio/music/sequencer.js';
 
 const songs = Object.values(THEMES).filter((theme) => theme.song);
 const SEEDS = [1, 2, 3, 4, 5];
@@ -191,100 +188,4 @@ test('it starts with tune, chords and bass, and the other layers join', () => {
     assert.ok(!layers(0).has('counter') && !layers(0).has('shaker') && !layers(0).has('tick'), theme.id);
     assert.ok(layers(8).has('counter'), theme.id);
   }
-});
-
-/** A made-up tune: one long note to a bar, on the root of C. */
-const madeUp = (id, beats) => ({
-  ...THEMES.menu,
-  id,
-  song: { ...THEMES.menu.song, beats, chords: Array.from({ length: 8 }, () => [0, 0]), tune: Array.from({ length: 8 }, (_, bar) => [bar * beats * 4, 72, beats * 4]) },
-});
-
-test('a made-up tune plays in four and in three quarter time', () => {
-  for (const theme of [madeUp('four', 4), madeUp('three', 3)]) {
-    const bar = composeBar(theme, 1, 0);
-    assert.equal(bar.byStep.length, theme.song.beats * 4);
-    assert.deepEqual(bar.byStep[0].filter((e) => e.layer === 'melody').map((e) => e.midi), [72]);
-  }
-});
-
-/** The engine on a fake context, with the song that sounds at each step. */
-function engineOn(theme) {
-  const ctx = new FakeContext({ sampleRate: 8000 });
-  const engine = new MusicEngine(ctx, { music: ctx.createGain() }, { seed: 2 });
-  engine.setTheme(theme);
-  let step = 0;
-  const run = (count) => {
-    for (let i = 0; i < count; i++, step++) engine.onStep(step, step * 0.15);
-  };
-  return { ctx, engine, run };
-}
-
-test('a change from four to three quarter time and back falls on a bar line', () => {
-  const { engine, run } = engineOn('menu');
-  const starts = [];
-  const start = engine._startSong.bind(engine);
-  engine._startSong = (id, step, time) => {
-    starts.push([id, step]);
-    start(id, step, time);
-  };
-  run(5);
-  engine.setTheme('kelp');
-  run(20);
-  engine.setTheme('ice');
-  run(20);
-  assert.deepEqual(starts, [['menu', 0], ['kelp', 16], ['ice', 28]]);
-});
-
-test('a new song starts at full level and the old one dies quickly', () => {
-  const { engine, run } = engineOn('menu');
-  run(1);
-  const old = engine.song.bus;
-  engine.setTheme('ice');
-  run(16);
-  const at = 16 * 0.15;
-  assert.equal(engine.song.bus.gain.at(at), 1);
-  assert.ok(old.gain.at(at + 0.5) < 0.05);
-});
-
-test('after a silence a song starts again at bar 1', () => {
-  for (const [id, again] of [['menu', true], ['harbour', true]]) {
-    const { engine, run } = engineOn(id);
-    run(5);
-    const before = engine.song;
-    engine.restart();
-    run(1);
-    assert.equal(engine.song !== before, again, id);
-    assert.equal(engine.bar.barIndex, 0);
-    run(16);
-    assert.equal(engine.bar.barIndex, 1, 'and only once');
-  }
-});
-
-test('the game asks for that restart only after more than two seconds without music', () => {
-  const win = fakeWindow();
-  const clock = { ms: 0 };
-  const audio = createAudio({ window: win, document: { hidden: false }, seed: 1, now: () => clock.ms });
-  audio.unlock();
-  const ctx = win.contexts[0];
-  const run = (ms, ticks) => {
-    for (let i = 0; i < ticks; i++) {
-      clock.ms += ms;
-      ctx.currentTime += ms / 1000;
-      for (const timer of win.intervals) timer.fn();
-    }
-  };
-  // Every song starts with a bus of its own that is set to 1.
-  const songsStarted = () => ctx.nodes.filter((node) => node.kind === 'gain' && node.gain.events.some((e) => e.type === 'set' && e.value === 1)).length;
-  run(50, 40);
-  audio.setMuted(true);
-  clock.ms += 1000;
-  audio.setMuted(false);
-  run(50, 10);
-  assert.equal(songsStarted(), 1, 'a short break');
-  audio.setMuted(true);
-  clock.ms += 5000;
-  audio.setMuted(false);
-  run(50, 10);
-  assert.equal(songsStarted(), 2);
 });

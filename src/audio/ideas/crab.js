@@ -1,6 +1,6 @@
 /** @file The sounds of the hermit crab, in the form of `audio/sounds/board.js`. */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, tone } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, tone } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 

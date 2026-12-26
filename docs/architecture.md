@@ -52,7 +52,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `input/TapInput.js` | `createTapInput(canvas, handlers)` → `TapInput` |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. The play screen knows him only by the calls written there |
-| `audio/index.js`, `audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader` |
+| `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
 | `platform/`, `app/state.js`, `i18n/index.js` | As in Fireflies |
 
 ### Moves name holes, not starfish
@@ -227,7 +227,7 @@ docs/reference/         tested rules, level drafts, notes on the tunes and on Pi
 
 Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
-- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `audio/` also uses the shared engine's `pips-engine/audio/`.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
@@ -294,7 +294,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 | `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The workflow already shares the browser tests out over three runners |
 | `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
 | `src/app/` | All of it. `game.js` follows this game's rules |
-| `src/audio/` | The engine as it is; other tunes, themes and effects |
+| `src/audio/` | The engine as it is; other tunes, themes and effects. Since 2026-12-26 the engine part is not a copy any more: it comes from [pips-engine](https://github.com/taurgis/pips-engine), at the commit in `package.json` |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas |
 | `src/render/scene/{timeline,effects,fit,scenery,host}.js`, `src/render/figures/` (`createParts`), `src/render/places/{kit,shapes,anchors}.js` | The method |
 | `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place. Since then he is the fox on four legs of Pip's Burrow, taken by way of Pip's Penguins |
@@ -311,7 +311,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 - **The first visit.** The first worker takes the page that brought it (`clientsClaim`). Without it, what that page had not loaded yet failed without a network until the game was opened again.
 - **Safari storage.** A site that is not on the home screen can lose its data after seven days of Safari use without a visit. Keep the backup, and explain installing in the grown-ups corner.
 - **Speech on iOS** must start inside the tap itself. Only voices with `localService` are used.
-- **Sound on iOS.** The context can be interrupted or hang. Take `audio/index.js` as it is.
+- **Sound on iOS.** The context can be interrupted or hang. The engine's `pips-engine/audio/sound.js` sees to that; `audio/index.js` only hands it this game's themes and effects.
 - **Crash reports.** Sentry's own defaults send more than we want. The code stays out of a build without `VITE_SENTRY_DSN`, and that address is not set before the privacy page is there.
 - **Ink line.** A shape with an ink line has to come out of `merge()` in `render/engine/geo.js`, which adds `inkNormal`, and may not be turned afterwards.
 - **Ink line under what hangs.** `actorInk` keeps what starts above 0 from going under 0, for figures that stand on the ground. A shape that hangs on the wall is built below 0 and put back by a bone (`render/figures/rig.js`).

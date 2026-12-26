@@ -1,6 +1,6 @@
 /** @file The moments around the board: solved, the tide pool, a treasure, and the buttons. */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, whoosh, pop, bubbles } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, whoosh, pop, bubbles } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 
@@ -39,7 +39,7 @@ export const GAME_SOUNDS = {
   },
   // Step back: three quick notes down and a soft sweep.
   undo: {
-    trim: 0.73, target: -20, limits: [0.75, 0.15, 0.5],
+    cuts: 'water', trim: 0.73, target: -20, limits: [0.75, 0.15, 0.5],
     plan: (k, rng) => [
       ...[4, 2, 0].map((s, n) => note('kalimba', k(s, -1), n * 0.06, 0.1, 0.45, rng)),
       note('kalimba', k(2), 0.12, 0.08, 0.2, rng),

@@ -1,6 +1,6 @@
 /** @file The sounds of the bubble, in the form of `audio/sounds/board.js`. */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, pop, bubbles } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, pop, bubbles } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 

@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAudio } from '../../src/audio/index.js';
-import { createReader } from '../../src/audio/read-aloud.js';
-import { effectPlan, planLength } from '../../src/audio/effects.js';
+import { planLength } from 'pips-engine/audio/effects.js';
+import { effectPlan } from '../../src/audio/effects.js';
 import { THEMES } from '../../src/audio/music/themes.js';
-import { mulberry32 } from '../../src/audio/music/theory.js';
+import { mulberry32 } from 'pips-engine/audio/music/theory.js';
 import { fakeWindow } from './fake-audio.js';
 
 const LINE = 'Daar ligt iets voor.';
@@ -55,52 +55,6 @@ for (const effect of ['ebb', 'flood', 'solved', 'pool', 'treasure', 'wake']) {
     }
   });
 }
-
-test('without an effect Pip is heard after a moment', () => {
-  const { audio, at } = setup();
-  audio.pipSay(LINE);
-  assert.ok(at(0.06).length > 0);
-});
-
-test('the last of two lines wins', () => {
-  const one = setup();
-  one.audio.pipSay(LINE);
-  const line = one.at(0.06).length;
-  const { audio, at } = setup();
-  audio.pipSay('Hallo daar, kijk eens goed wie er eerst mag!');
-  audio.pipSay(LINE);
-  assert.equal(at(0.06).length, line);
-  assert.equal(at(3).length, 0);
-});
-
-test('Step back, a button, a new screen, muting, hiding and reading aloud each drop the waiting line', () => {
-  const reader = createReader({ getLocale: () => 'nl', isEnabled: () => true }, {
-    synth: { getVoices: () => [{ name: 'Xander', lang: 'nl-NL', localService: true }], speak() {}, cancel() {} },
-    Utterance: class {},
-    setTimer: () => 1,
-    clearTimer() {},
-  });
-  const drops = {
-    undo: (audio) => audio.sfx('undo'),
-    button: (audio) => audio.sfx('button', { keep: true }),
-    home: (audio) => audio.scene('menu'),
-    mute: (audio) => audio.setMuted(true),
-    hidden: (audio) => audio.suspend(),
-    reading: () => reader.speak('Teken een weg.'),
-  };
-  for (const [name, drop] of Object.entries(drops)) {
-    const { audio, at } = setup();
-    audio.sfx('solved');
-    audio.pipSay(LINE);
-    drop(audio);
-    reader.stop();
-    audio.setMuted(false);
-    audio.resume();
-    // Let every timer run, long after the line's turn: nothing may sound any more.
-    const later = [...at(2), ...at(5)];
-    assert.equal(later.length, 0, name);
-  }
-});
 
 test('the win waits until the last piece has been heard leaving', () => {
   const { audio, added } = setup();
