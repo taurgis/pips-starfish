@@ -44,7 +44,7 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
-| `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble. `pipSteps(preset)` makes his shape ahead, a part a frame. The fox itself is `Pip.js`, `fox/`, `motion.js`, `springs.js` and `gestures.js`, the same in every Pip game that has him: `gestures.js` says what he wants in a mood, `motion.js` gets him there on springs, `fox/poses.js` says where his joints are (sitting, pointing, cheering) with the tools of `fox/sheet.js`, `fox/moves.js` goes from one to the next, `fox/mood.js` lays his mood over it, `fox/steps.js` makes a paw step instead of slide and `fox/swim.js` is the round he swims to cheer under water. His skin is numbers in `fox/data.js`, made from soft shapes by `npm run pip` (`tools/pip-fox/`) |
+| `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble. `pipSteps(preset)` makes his shape ahead, a part a frame. The fox himself, swimming too, is the shared engine's (`pips-engine/fox/`), the same in every Pip game that takes it: `createPip({ swim: SWIM })` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons, and `resize(room)` says which part is Pip's |
 | `render/stage/traffic.js`, `render/stage/fish.js` | What swims past on the start screen: `createTraffic(scene)`, with who comes and how in `SWIMMERS`; the small fish and the school. One passes at a time, is made a step every third update in the quiet before it and drawn once off the canvas. A new swimmer is a `pass` pose and one line in `SWIMMERS` |
@@ -297,7 +297,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 | `src/audio/` | The engine as it is; other tunes, themes and effects. Since 2026-12-26 the engine part is not a copy any more: it comes from [pips-engine](https://github.com/taurgis/pips-engine), at the commit in `package.json` |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas |
 | `src/render/scene/{timeline,effects,fit,scenery,host}.js`, `src/render/figures/` (`createParts`), `src/render/places/{kit,shapes,anchors}.js` | The method |
-| `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place. Since then he is the fox on four legs of Pip's Burrow, taken by way of Pip's Penguins |
+| `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place. Since then he is the fox on four legs of Pip's Burrow, taken by way of Pip's Penguins. Since 2026-12-26 he is not a copy any more: the fox and the soft-toy look (`render/engine/{materials,geo}.js`) come from [pips-engine](https://github.com/taurgis/pips-engine) |
 | `tools/levels*`, `tools/{gallery,places,sounds}.html`, `tools/sound-levels.mjs`, `tools/brand/`, `tests/e2e/` | The method |
 | `src/core/`, `src/levels/`, `src/render/lines/`, `src/input/` | Not. `src/core/feats.js` shows the form of the clever moments |
 

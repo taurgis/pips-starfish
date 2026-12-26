@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { BackSide, Vector3 } from 'three';
 import { createPip, pipSteps } from '../../../src/render/pip/diver.js';
 import { HELMET_R } from '../../../src/render/pip/helmet.js';
-import { NAMES } from '../../../src/render/pip/fox/shape.js';
+import { NAMES } from 'pips-engine/fox/shape.js';
 
 /** @type {(import('../../../src/contracts.js').PipMood|null)[]} */
 const MOODS = [null, 'talk', 'cheer', 'point', 'oops', 'tired', 'wave', 'shake'];
