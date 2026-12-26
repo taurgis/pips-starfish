@@ -1,7 +1,7 @@
 /**
  * @file What the board does: starfish, pieces, the sand and the sea. The form of a sound:
  *
- * - `plan(k, rng, detail)`: the steps (`audio/steps.js`); `k(index, octave)` is a note in the key.
+ * - `plan(k, rng, detail)`: the steps (`pips-engine/audio/steps.js`); `k(index, octave)` is a note in the key.
  * - `trim`: a factor on the levels of the plan, set so that it lands on `target`.
  * - `target`: how loud its punch is in the mix, in LUFS (`tools/sound-levels.mjs`).
  * - `limits`: longest audible time in seconds, and the range of the dry peak on the effects bus.
@@ -9,10 +9,11 @@
  * - `dip`: `[depth, seconds]`, how far the music steps back under it, and for how long.
  * - `telling`: it says what happened, so Pip does not talk through it.
  * - `lead`: seconds that it starts after the call.
- * - `water`: it is the sea moving. The next one cuts it off.
+ * - `channel: 'water'`: it is the sea moving. The next one cuts it off.
+ * - `cuts: 'water'`: it ends the sea that is moving (stepping back).
  */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, pop, glide, whoosh, tone, bubble, bubbles } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, pop, glide, whoosh, tone, bubble, bubbles } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 
@@ -108,7 +109,7 @@ export const BOARD_SOUNDS = {
   },
   // The moon draws the sea out: one long wash that falls away, and the last drops.
   ebb: {
-    water: true, telling: true, trim: 1.2, target: -22, limits: [2, 0.07, 0.45], dip: [0.65, 1.3],
+    channel: 'water', telling: true, trim: 1.2, target: -22, limits: [2, 0.07, 0.45], dip: [0.65, 1.3],
     plan: (k, rng) => [
       note('bell', k(3), 0, 0.5, 0.2, rng),
       whoosh(0, 1.35, 2100, 420, 0.3, 0.8),
@@ -118,7 +119,7 @@ export const BOARD_SOUNDS = {
   },
   // And back: the wash rises and ends in bubbles.
   flood: {
-    water: true, telling: true, trim: 1.4, target: -22, limits: [2, 0.07, 0.45], dip: [0.65, 1.3],
+    channel: 'water', telling: true, trim: 1.4, target: -22, limits: [2, 0.07, 0.45], dip: [0.65, 1.3],
     plan: (k, rng) => [
       note('bell', k(0), 0, 0.5, 0.2, rng),
       whoosh(0, 1.35, 380, 2000, 0.3, 0.8),

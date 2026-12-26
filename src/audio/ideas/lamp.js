@@ -1,6 +1,6 @@
 /** @file The sounds of the lamp, in the form of `audio/sounds/board.js`. */
-import { midiToFrequency } from '../music/theory.js';
-import { note, whoosh, glide } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, whoosh, glide } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 

@@ -2,8 +2,8 @@
  * @file What a freed animal is heard doing on its way out (`AnimalSound` in the contract). Small
  * sounds: they come in rows, and the animal is what there is to see.
  */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, pop, whoosh, tone, bubble, bubbles } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, pop, whoosh, tone, bubble, bubbles } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 const around = (rng, value, spread = 0.12) => value * (1 - spread + rng() * spread * 2);

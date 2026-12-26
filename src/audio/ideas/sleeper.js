@@ -1,6 +1,6 @@
 /** @file The sounds of the sleeper, in the form of `audio/sounds/board.js`. */
-import { midiToFrequency } from '../music/theory.js';
-import { note, noise, glide, whoosh } from '../steps.js';
+import { midiToFrequency } from 'pips-engine/audio/music/theory.js';
+import { note, noise, glide, whoosh } from 'pips-engine/audio/steps.js';
 
 const hz = midiToFrequency;
 
