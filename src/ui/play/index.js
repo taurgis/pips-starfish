@@ -16,6 +16,7 @@ import messages from './messages.js';
 import '../base/pool-words.js';
 import { createPartEnd } from './part-end.js';
 import { bubbleSpot, pipSpot, sideways } from './place.js';
+import { createSoundOffer } from './sound-offer.js';
 // Last, so that its rules win.
 import './words.css';
 
@@ -64,6 +65,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   const coach = makeCoach(callbacks);
   /** @type {ReturnType<typeof createHud> | null} */
   let hud = null;
+  /** @type {ReturnType<typeof createSoundOffer>} */
+  let soundOffer;
   /** @type {import('./part-end.js').Card | null} */
   let card = null;
   /** @type {import('../../contracts.js').Level | null} */
@@ -197,8 +200,9 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (readable) bubble.setAttribute('title', t('play.readAloud'));
     else bubble.removeAttribute('title');
     speaker.style.display = readable ? '' : 'none';
-    // Sound off: the speaker stays, struck through, to say why nothing is read.
-    speakerOff.style.display = !readable && callbacks.readingSilenced() ? '' : 'none';
+    // Sound off: the speaker stays, struck through, until a tap offers the sound.
+    const offered = soundOffer.show(bubble, text);
+    speakerOff.style.display = !readable && callbacks.readingSilenced() && !offered ? '' : 'none';
     placeBubble();
     placeHand();
     if (!bubble.hidden && !asking && said !== text) {
@@ -232,10 +236,10 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
 
   function tapBubble() {
     if (callbacks.skip()) return;
-    if (callbacks.canReadAloud()) callbacks.onReadAloud(said);
-    // Without a voice Pip chirps the line again; with sound off that is silent too.
-    else callbacks.onPipSay(said, coach.line?.mood ?? 'talk');
-    moveAway();
+    soundOffer.tap(said, coach.line?.mood ?? 'talk');
+    render();
+    // The bubble stays for its offer of sound (sound-offer.js).
+    if (!soundOffer.open) moveAway();
   }
 
   /** While the card waits: how long still, and how long it has waited. Null when it answers. */
@@ -281,6 +285,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       freeing = false;
       held = false;
       lost = false;
+      soundOffer = createSoundOffer(callbacks);
       hud = createHud(next, {
         onHome: () => callbacks.onHome(),
         onMoon: () => callbacks.onMoon(),
@@ -289,6 +294,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
         onPip: askPip,
         onBubble: tapBubble,
       });
+      hud.bubble.append(soundOffer.node);
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       // Where the finger really was: the click that follows may carry a rounded point.
       hud.help.addEventListener('pointerdown', (event) => { pressed = { x: event.clientX, y: event.clientY }; });
