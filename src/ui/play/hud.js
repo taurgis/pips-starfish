@@ -48,6 +48,6 @@ export function createHud(level, on) {
   const hand = el('span', { class: 'play-hand', 'aria-hidden': 'true' }, [icon('hand', 'play')]);
   hand.hidden = true;
 
-  const node = el('div', { class: 'play' }, [top, help, bubble, bar, hand]);
+  const node = el('main', { class: 'play' }, [top, help, bubble, bar, hand]);
   return { node, top, bar, moon, undo, restart, help, sign, bubble, line, speaker, speakerOff, hand };
 }
