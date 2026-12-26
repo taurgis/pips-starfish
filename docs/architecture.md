@@ -37,16 +37,16 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
-| `shared/{play-time,pace,settings}.js` | As in Fireflies |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine` |
-| `render/engine/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
+| `shared/{play-time,pace,settings}.js` | As in Fireflies; `pace.js` is pips-engine's |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, and passes on `describeDevice` and `rest` |
+| pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
 | `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble. `pipSteps(preset)` makes his shape ahead, a part a frame. The fox himself, swimming too, is the shared engine's (`pips-engine/fox/`), the same in every Pip game that takes it: `createPip({ swim: SWIM })` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
-| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. On the start screen its canvas is the whole screen, behind the buttons, and `resize(room)` says which part is Pip's |
+| `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. While a level is up its canvas gives the picture buffers back (`rest`). On the start screen its canvas is the whole screen, behind the buttons, and `resize(room)` says which part is Pip's |
 | `render/stage/traffic.js`, `render/stage/fish.js` | What swims past on the start screen: `createTraffic(scene)`, with who comes and how in `SWIMMERS`; the small fish and the school. One passes at a time, is made a step every third update in the quiet before it and drawn once off the canvas. A new swimmer is a `pass` pose and one line in `SWIMMERS` |
 | `render/stage/pool*.js`, `ui/home/pool*.js`, `ui/play/part-end.js` | The tide pool: `createPoolScene` → `PoolScene`, with where things stand in `pool-layout.js` (no Three.js), and `createPoolScreen`. Each animal is measured as it is made and stands or swims far enough forward to stay out of the rock behind it; in a full pool neighbours swim at different depths and nearer to their own place, so that they pass and hardly touch. `part-end.js` is the card of a finished part, with its animal swimming in the canvas of the start screen (`PlayCallbacks.showPart`), or of a treasure |
 | `input/TapInput.js` | `createTapInput(canvas, handlers)` → `TapInput` |

@@ -6,7 +6,7 @@
  */
 
 import { WebGLRenderer } from 'three';
-import { describeDevice } from '../engine/Engine.js';
+import { describeDevice, rest } from '../engine/Engine.js';
 import { isOld, pixelRatioFor } from '../engine/quality.js';
 import { GRADE } from '../engine/tone.js';
 import { createPoolScene } from './pool.js';
@@ -85,6 +85,11 @@ export function createStage(canvas) {
     leave() {
       print.free();
       pip.leave();
+    },
+    rest() {
+      print.free();
+      // Off the page until the child comes back, and resize() asks for the buffers again.
+      if (!lost) rest(renderer);
     },
     setQuality(choice) {
       const next = choice === 'auto' ? 'balanced' : choice;
