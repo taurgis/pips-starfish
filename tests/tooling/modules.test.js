@@ -16,7 +16,7 @@ const MODULES = {
   'render/sea/index.js': ['createSea'],
   'render/places/index.js': ['placeFor', 'freeScenery'],
   'render/animals/index.js': ['createAnimal', 'animalSteps'],
-  'render/pip/Pip.js': ['createPip'],
+  'render/pip/diver.js': ['createPip'],
   'render/scene/BoardScene.js': ['createBoard'],
   'render/stage/StageView.js': ['createStage'],
   'input/TapInput.js': ['createTapInput'],

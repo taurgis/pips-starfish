@@ -17,7 +17,7 @@ Read [CLAUDE.md](../CLAUDE.md) first: the rules that stay, and how a change gets
 | The save | `src/platform/store.js`, `src/app/{state,merge-saves}.js` | `tests/platform/`. A save of before has to load |
 | Animals, figures and places | `src/render/animals/`, `src/render/figures/`, `src/render/places/`; see them in `tools/animals.html`, `tools/gallery.html` and `tools/places.html` | `tests/render/`, which holds the budgets |
 | A new place | its recipe in `src/render/places/` (with `litter` for the start screen), its land in `src/render/land/recipes.js`, its water in `src/render/stage/seabed.js` and `src/ui/home/home.css` | the same; look at it on the start screen, on a phone and a tablet |
-| Pip | `src/render/pip/`. The fox is the same in every Pip game that has him, so change them together; `diver.js` and `helmet.js` are this game's. His shape: `tools/pip-fox/`, then `npm run pip`. Every mood: `tools/pip.html` | `tests/render/pip/` |
+| Pip | `src/render/pip/`: `diver.js` and `helmet.js`, what this game has him wear and how he floats. The fox, what he does (swimming too) and his shape are the shared engine's (`pips-engine/fox/`), as is the soft-toy look: a change there is a change of the engine. Every mood: `tools/pip.html` | `tests/render/pip/`; a new engine version: `npm run compare` in the engine |
 | Sound and music | Tunes, themes and effects: `src/audio/`; listen in `tools/sounds.html`. How they are played is the shared engine's (`pips-engine/audio/`): a change there is a change of the engine | `tests/audio/`; a new engine version: `npm run compare:sound` in the engine |
 | Name, icons, launch images, pictures for the install window and the README | `tools/brand/`, then `npm run images` | look at every picture |
 

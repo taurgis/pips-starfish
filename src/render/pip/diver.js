@@ -1,12 +1,14 @@
 /**
- * @file Pip as this game has him: the fox that all Pip games share (Pip.js) in
- * his diving bubble, floating while he is under water. What he does with his
- * body is all in the shared files; change those in every game.
+ * @file Pip as this game has him: the fox that all Pip games share, from the
+ * shared engine (`pips-engine/fox/`), in his diving bubble, floating while he is
+ * under water. What he does with his body, swimming too, is the engine's; a change
+ * there is a change of every game.
  */
 
 import { Group, Vector3 } from 'three';
+import { createPip as createFox, pipSteps } from 'pips-engine/fox/Pip.js';
+import { SWIM } from 'pips-engine/fox/swim.js';
 import { createHelmet, HELMET_OFF, HELMET_R } from './helmet.js';
-import { createPip as createFox, pipSteps } from './Pip.js';
 
 export { pipSteps };
 
@@ -24,7 +26,7 @@ const PAW = 0.06;
 
 /** @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number }} [options] */
 export function createPip({ preset = 'balanced', seed } = {}) {
-  const fox = createFox({ preset, seed, chin: CHIN });
+  const fox = createFox({ preset, seed, chin: CHIN, swim: SWIM });
   const helmet = createHelmet(preset);
   helmet.object.visible = false;
   const { head } = fox.bones;

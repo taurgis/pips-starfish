@@ -41,8 +41,8 @@ THE SOFTWARE.
 
 ----------------------------------------------------------------------
 pips-engine (MIT) - https://github.com/taurgis/pips-engine
-The code the Pip games share: here the music, the effects, Pip's voice and
-reading aloud. By the same author.
+The code the Pip games share: here Pip, the soft-toy look, the music, the
+effects, Pip's voice and reading aloud. By the same author.
 ----------------------------------------------------------------------
 MIT License
 
