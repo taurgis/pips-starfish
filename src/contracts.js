@@ -286,11 +286,12 @@
  *  the canvas is the whole start screen: Pip keeps to `room` and animals pass by in the open water.
  *  `update` makes what a screen needs, one small step at a time, before anything moves; `settled`
  *  says that everything has come in. `setQuality`: the quality chosen in the settings. `leave`: the
- *  start screen is left, and what the place made for it is freed. */
+ *  start screen is left, and what the place made for it is freed. `rest`: a level is up and the canvas is off
+ *  the page; it gives its picture buffers back until the next `resize`. */
 /** @typedef {{ showPip(place: PlaceName, animals?: AnimalName[]): void,
  *              showPool(pool: { animals: string[], treasures: string[], sea: 'flood'|'ebb', arriving?: string }): void,
  *              at(x: number, y: number): string | null, dance(key?: string): void, setQuality?(choice: 'auto'|QualityPreset): void,
- *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void, leave?(): void,
+ *              setCalm(calm: boolean): void, update(dt: number): void, dispose(): void, leave?(): void, rest?(): void,
  *              resize(room?: { x: number, y: number, width: number, height: number } | null): void,
  *              readonly lively: boolean, readonly settled: boolean }} StageView */
 
