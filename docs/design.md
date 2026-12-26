@@ -220,7 +220,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - Swinging has weight: under water slow and springy, in the air faster. A piece that comes to rest against a starfish knocks and springs back a little. The starfish squints.
 - Ebb and flood take 1.35 s and begin at the edge of the picture, so that the child sees the change come at once. Wood starts to swing when the waterline passes its starfish.
 - Every sound tells something: wood and iron knock, rise and sink differently. The moon draws a long soft wash of water.
-- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud.
+- Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
 - Calm motion (the system's setting or the game's own switch) stops swaying, confetti, schools of fish and overshoot. Pieces still turn to where they go, in a short even movement, because that shows what happens. The sea changes in 0.4 s.
 
 ## 11. The child test

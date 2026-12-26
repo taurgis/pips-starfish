@@ -189,11 +189,14 @@ test('the bubble reads aloud, chirps without a voice, and shows when the sound i
   mute.ui.start(level(), false, false);
   mute.ui.pipSays('play.lastOne', 'tired');
   assert.equal(mute.find('bubble').getAttribute('title'), null);
+  const [, speakerOff] = mute.find('bubble').children;
+  assert.equal(speakerOff.style.display, '');
   mute.find('bubble').click();
   assert.equal(mute.called('read').length, 0);
   assert.equal(mute.called('say').length, 2);
-  const [, speakerOff] = mute.find('bubble').children;
-  assert.equal(speakerOff.style.display, '');
+  // The tap offers the sound where the struck speaker stood (tests/ui/play/sound-offer.test.js).
+  assert.equal(speakerOff.style.display, 'none');
+  assert.match(mute.words(mute.byClass('play-bubble')), /Sound on/);
 });
 
 test('while the level arrives the line waits', () => {
