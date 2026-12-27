@@ -251,6 +251,8 @@
  * place or a level that is to come, without showing it. `rehearse`, only under a cover: draw it once.
  * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when `calm`.
  * Any movement the board cannot see for itself asks for frames with `stir`.
+ * `hurry`: a finger or a button waits, so the rest of a move, or of the way out, goes by quicker, and
+ * `hurrying` is true while it does. Not in calm motion.
  */
 /** @typedef {{
  *   load(level: Level, state: State, place: Place): void, show(state: State): void,
@@ -259,6 +261,7 @@
  *   refuse(what: { star: number } | { piece: number }): void,
  *   at(x: number, y: number): Target | null, help(help: Help | null): void, hand(at: Target | null): void, sag?(pieces: number[]): void,
  *   free(onCue?: (cue: Cue, detail?: CueDetail) => void): Promise<void>, skip(): void, party(): void,
+ *   hurry(): void, readonly hurrying: boolean,
  *   arrive(newPlace?: boolean): Promise<void>, rest(): Promise<void>,
  *   screenOf(what: Target): ScreenPoint,
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
@@ -320,7 +323,7 @@
  *              speak(text: string): void, stop(): void }} Reader */
 
 /** @typedef {'lift'|'land'|'swing'|'knock'|'up'|'down'|'sand'|'ebb'|'flood'|'wake'|'snore'|'pop'|'bell'|'drift'|'shine'|'douse'|'crab'|'anemone'|'no'|'stuck'
- *            |'solved'|'pool'|'treasure'|'undo'|'button'|`animal-${AnimalSound}`} SoundName */
+ *            |'solved'|'pool'|'treasure'|'undo'|'button'|'tick'|`animal-${AnimalSound}`} SoundName */
 
 /**
  * Made by `audio/index.js`: `createAudio()`. `keep`: play it when a sleeping context wakes, within a
