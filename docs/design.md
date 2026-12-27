@@ -140,7 +140,7 @@ Pip travels from the sunny reef to the harbour. In each place something else is 
 
 A **part** is ten levels in a row. Which part lies where is provisional until package LP. In the deep sea there is no moon: a rest from the main rule.
 
-At ebb each place shows its other face: wet sand, pools, the moon in a pale sky. The wall with the holes is calm and one step darker or lighter than wood and iron, so that both read on it.
+At ebb each place shows its other face: wet sand, pools, the moon in a pale sky. The wall with the holes is calm and one step darker or lighter than wood and iron, so that both read on it. The wall, the pieces and the animals stand out from the place around them: every figure has a line in its own darker colour, on Battery saver too, and the surroundings behind step back into a thin mist. The sand stays clear.
 
 ## 7. The animals
 
@@ -231,7 +231,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - Ebb and flood take 1.35 s and begin at the edge of the picture, so that the child sees the change come at once. Wood starts to swing when the waterline passes its starfish.
 - Every sound tells something: wood and iron knock, rise and sink differently. The moon draws a long soft wash of water.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
-- Calm motion (the system's setting or the game's own switch) stops swaying, the stars of the party, schools of fish and overshoot. Pieces still turn to where they go, in a short even movement, because that shows what happens. The sea changes in 0.4 s.
+- Calm motion (the system's setting or the game's own switch) stops swaying, the stars of the party, schools of fish and overshoot. Pieces still turn to where they go, in a short even movement, because that shows what happens. The sea changes in 0.4 s. Pip holds his pose: only his breath and his blinks go on.
 
 ## 11. The child test
 

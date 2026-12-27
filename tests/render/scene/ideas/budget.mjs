@@ -2,6 +2,7 @@
 // screen. For the budget test of each idea (docs/architecture.md section 5).
 import assert from 'node:assert/strict';
 import { loadDrafts } from '../../../../tools/levels/drafts.js';
+import { actorInk } from '../../../../src/render/engine/materials.js';
 import { QUALITY } from '../../../../src/render/engine/quality.js';
 import { frames, open } from '../stage.mjs';
 
@@ -11,7 +12,8 @@ const BUDGET = { high: [80, 200_000], balanced: [60, 100_000], saver: [40, 40_00
 const IDEAS = { high: [12, 20_000], balanced: [12, 10_000], saver: [12, 4_000] };
 
 function workload(root, preset) {
-  const settings = QUALITY[preset];
+  // The engine draws the figures' line at every quality, also where the preset has none.
+  const settings = { ...QUALITY[preset], actorInk: true };
   let calls = 0;
   let triangles = 0;
   root.traverseVisible((mesh) => {
@@ -19,7 +21,8 @@ function workload(root, preset) {
     const { index, attributes, drawRange } = mesh.geometry;
     const count = mesh.isInstancedMesh ? mesh.count : 1;
     if (!count) return;
-    const passes = mesh.castShadow && settings.shadows ? 2 : 1;
+    // The engine draws the actors' line a second time, as a light edge.
+    const passes = (mesh.castShadow && settings.shadows ? 2 : 1) + (mesh.material === actorInk && mesh.userData.edge !== false ? 1 : 0);
     calls += passes;
     triangles += (Math.min(index?.count ?? attributes.position.count, drawRange.count) / 3) * count * passes;
   });

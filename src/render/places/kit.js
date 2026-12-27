@@ -22,6 +22,8 @@
  *                 of the start screen
  *   front         { rim, hole, frame, rivet, glass }: colours of the holes and
  *                 the porthole
+ *   mist          { lift, strength, grey }: how what is round the wreck steps back
+ *                 (mist.js)
  *
  * `d` is the detail of the quality (`DETAIL` of engine/geo.js).
  */
@@ -31,7 +33,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { blob, DETAIL, merge, ring } from '../engine/geo.js';
-import { actorInk, plainMaterial, sceneInk, tintedMaterial } from '../engine/materials.js';
+import { actorInk, plainMaterial, sceneInk, tintedMaterial, withMist } from '../engine/materials.js';
 import { wet } from '../sea/index.js';
 import { DEPTH, FLOOR, WALL } from './anchors.js';
 import { dunesGeometry } from './dunes.js';
@@ -41,7 +43,7 @@ import { blade, face, patch, random } from './shapes.js';
 const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
 
 /** The wall and what stands on the sand. */
-export const sceneryMaterial = wet(soft());
+export const sceneryMaterial = withMist(wet(soft()));
 /** The sand, with light that moves over it under water. */
 export const sandMaterial = wet(soft(), { glints: true });
 
@@ -62,7 +64,7 @@ plantMaterial.onBeforeCompile = (shader) => {
 	transformed.y -= bend.x * 0.42 * ( 1.0 - afloat );`);
 };
 plantMaterial.customProgramCacheKey = () => 'pip-weed';
-wet(plantMaterial);
+withMist(wet(plantMaterial));
 
 const SHARED = new Set([sceneryMaterial, sandMaterial, plainSandMaterial, plantMaterial, plainMaterial, tintedMaterial, actorInk, sceneInk]);
 
@@ -218,6 +220,7 @@ export function createPlace(recipe) {
   return {
     name: recipe.name,
     sea: recipe.sea,
+    mist: recipe.mist,
     *steps(preset) {
       const job = jobFor(preset);
       for (let left = job.todo.length; left > 0; left--) yield () => job.todo.shift()?.();

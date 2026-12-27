@@ -221,6 +221,7 @@ const fans = (colour) => (d, rnd) => coral(d, colour, rnd);
 export default createPlace({
   name: 'wreck',
   sea: { deep: 0x3d3470, shallow: 0x7a6fb3, air: 0xe8d8ee, sky: 0xc3b4e6, far: 0xc7a6b4, tides: true },
+  mist: { lift: -0.2, strength: 0.3, grey: 0.15 },
   sand: {
     colours: ['#dcc3b4', '#c9aca6'],
     shade: '#8f7586',

@@ -204,6 +204,7 @@ function cup(d) {
 export default createPlace({
   name: 'grotto',
   sea: { deep: 0x151e48, shallow: 0x3a57a0, air: 0xf0dcae, sky: 0xc3cdf2, far: 0x9d8fb4, tides: true },
+  mist: { lift: -0.35, strength: 0.35, grey: 0.2 },
   sand: {
     colours: ['#8d86b4', '#7b75a6'],
     shade: '#514b7c',

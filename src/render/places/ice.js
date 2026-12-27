@@ -172,6 +172,7 @@ export default createPlace({
   name: 'ice',
   // The sky is deeper than the snow, so that the pale moon is seen in it.
   sea: { deep: 0x3a75a6, shallow: 0xa6dcee, air: 0xe9f4fd, sky: 0x86b4e4, far: 0xdfecf8, tides: true },
+  mist: { lift: 0.3, strength: 0.35, grey: 0.15 },
   sand: {
     colours: ['#f1f7ff', '#d8e8f7'],
     shade: '#93b1d3',

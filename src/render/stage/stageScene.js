@@ -19,7 +19,7 @@ import {
 import { INK } from '../../shared/colors.js';
 import { animalSteps, createAnimal } from '../animals/index.js';
 import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
+import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
 import { createPip, pipSteps } from '../pip/diver.js';
 import { placeFor } from '../places/index.js';
 import { passTime, TIDE, water } from '../sea/water.js';
@@ -29,6 +29,10 @@ import { framing, slotAt, SLOTS, TILT } from './layout.js';
 import { createTraffic } from './traffic.js';
 
 installToonShading();
+// These screens draw before there is a board: they ask for the fresh shade and the lines in
+// the hue of their figure themselves (engine `createEngine({ fresh: true })`).
+installFreshShade();
+for (const line of [actorInk, sceneInk]) line.uniforms.uOwn.value = 1;
 
 const JUMP_S = 1.3;
 const HOP_S = 0.8;

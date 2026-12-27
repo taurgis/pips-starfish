@@ -14,11 +14,13 @@ export { describeDevice, rest } from 'pips-engine/look/Engine.js';
 /**
  * With `pace` a device that cannot keep the pace of its screen draws a steady 30
  * at full sharpness, and only then gets softer (pips-engine `look/steady.js`).
+ * With `fresh` the shade keeps the colour of a figure and every line takes its hue
+ * (pips-engine `look/materials.js`).
  *
  * @param {HTMLCanvasElement} canvas
  * @param {{ quality?: import('../../contracts.js').QualityPreset }} [options]
  * @returns {import('../../contracts.js').Engine & { nextLevel(): void }}
  */
 export function createEngine(canvas, { quality } = {}) {
-  return engine(canvas, { quality, pace: 'auto', tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk } });
+  return engine(canvas, { quality, pace: 'auto', fresh: true, tone: GRADE, board: BOARD, ink: { actor: actorInk, scene: sceneInk } });
 }

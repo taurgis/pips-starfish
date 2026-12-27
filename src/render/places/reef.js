@@ -86,6 +86,7 @@ const corals = (colour) => (d, rnd) => coral(d, colour, rnd);
 export default createPlace({
   name: 'reef',
   sea: { deep: 0x1c739c, shallow: 0x74dbe0, air: 0xfbe9c4, sky: 0xbfe6ea, far: 0xeac88e, tides: true },
+  mist: { lift: 0.3, strength: 0.3, grey: 0.15 },
   sand: {
     colours: ['#efd391', '#e5c27c'],
     shade: '#bd9a60',

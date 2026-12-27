@@ -38,13 +38,13 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
 | `shared/{play-time,pace,settings}.js` | As in Fireflies; `pace.js` is pips-engine's |
-| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, and passes on `describeDevice` and `rest` |
+| `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, asks for `fresh` (fresher shade, lines in the hue of their figure, and the figures' line at every quality), and passes on `describeDevice` and `rest` |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
-| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` |
+| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js`; how its surroundings step back behind the wreck is `mist.js`, which the board and the engine take with `engine.setPlace` |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
-| `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble. `pipSteps(preset)` makes his shape ahead, a part a frame. The fox himself, swimming too, is the shared engine's (`pips-engine/fox/`), the same in every Pip game that takes it: `createPip({ swim: SWIM })` |
+| `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble, who moves the same on a slow device (`steady`). `pipSteps(preset)` makes his shape ahead, a part a frame. The fox himself, swimming too, is the shared engine's (`pips-engine/fox/`), the same in every Pip game that takes it: `createPip({ swim: SWIM })` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/stage/StageView.js` | `createStage(canvas)` → `StageView`. While a level is up its canvas gives the picture buffers back (`rest`). On the start screen its canvas is the whole screen, behind the buttons, and `resize(room)` says which part is Pip's |
 | `render/stage/traffic.js`, `render/stage/fish.js` | What swims past on the start screen: `createTraffic(scene)`, with who comes and how in `SWIMMERS`; the small fish and the school. One passes at a time, is made a step every third update in the quiet before it and drawn once off the canvas. A new swimmer is a `pass` pose and one line in `SWIMMERS` |
@@ -251,9 +251,9 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | --- | --- | --- | --- | --- |
 | High | 80 | 200,000 | up to 2 | both |
 | Balanced | 60 | 100,000 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on figures and Pip only |
-| Battery saver | 40 | 40,000 | up to 1, at most 0.8 million pixels | neither |
+| Battery saver | 40 | 40,000 | up to 1, at most 0.8 million pixels | no shadows; ink on figures and Pip only |
 
-The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 9 starfish, 11 holes, two ideas, Pip, and the largest animal on its way out. How to share them:
+The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 9 starfish, 11 holes, two ideas, Pip, and the largest animal on its way out. On this dark wall the engine draws each figure's line a second time, as a light edge, and the tests count that too (`render/scene/models.js` says who has it). How to share them:
 
 | Part | Calls at most (High) | Triangles at most (High) |
 | --- | --- | --- |
@@ -264,18 +264,18 @@ The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 
 | Rings, hand, help, effects | 6 | 6,000 |
 | Ideas | 12 | 20,000 |
 | The animal | 16 | 24,000 |
-| Pip | 8 | 20,000 |
+| Pip | 8 | 42,000 |
 
-Half of the triangles on Balanced, a fifth on Battery saver. The sea is the exception on Balanced: the far bottom is the same shape as on High, so it keeps to 6,000 there.
+Pip's share is what the round fox with a painted face needs, the same in every Pip game; the parts are at most, and the fullest board still keeps to the table above. Half of the triangles on Balanced, a fifth on Battery saver. The sea is the exception on Balanced: the far bottom is the same shape as on High, so it keeps to 6,000 there.
 
 **The far bottom** (`render/land/`, in the sea of the board and of the tide pool): three rows of rises that fade into the water, with what stands on them, one drawing without a lamp for each place, between 2,000 and 4,000 triangles. It is drawn after the things of the place, so only what they leave free is worked out, and it draws the moon again over itself (`render/sea/moon.js`), so that nothing far off covers what is tapped. A place is painted a rise a step, ahead of time (`Sea.ahead`), and kept. Battery saver has none: its backdrop draws two flat rows.
 
-**The start screen** (`render/stage/`): at most 16 draw calls and 50,000 triangles on Balanced with the three largest animals beside Pip, half of what a level may draw. It fills the screen, so its sand and its painted land (`render/land/`) are drawn without a lamp; the things of the place are made with the coarsest detail, those off the canvas not at all, with an ink line on High only, and not at all on Battery saver. The soft shades are one drawing. Land, sand and things are freed when the screen is left or the place changes. The sea over it is up only while it is drawn, because its height is one number that the board shares.
+**The start screen** (`render/stage/`): at most 16 draw calls and 65,000 triangles on Balanced with the three largest animals beside Pip, under two thirds of what a level may draw (Pip is at his finest here). It fills the screen, so its sand and its painted land (`render/land/`) are drawn without a lamp; the things of the place are made with the coarsest detail, those off the canvas not at all, with an ink line on High only, and not at all on Battery saver. The soft shades are one drawing. Land, sand and things are freed when the screen is left or the place changes. The sea over it is up only while it is drawn, because its height is one number that the board shares.
 
 On Balanced and Battery saver what stands still (land, sand, things and weeds) is drawn once, copied to a texture and laid behind Pip in every later picture (`render/stage/print.js`); only Pip, the guests, their shades and what swims past are drawn again. So the weeds stand still there, what moves is always in front of the place, and a picture costs about what the bare screen with its rock did (drawn in software at 1024x768: 50 ms against 51, and 60 without the copy). On High nothing is copied: the weeds sway and the light moves over the sand. The copy is made again after a change of place, canvas or quality and after a lost canvas, and freed with the place.
 
 - **Few layers that you can see through.** An old iPad is limited by pixels, not by triangles. The sketch laid two see-through sheets as large as the screen over everything. Here the **water colours what lies below its line in the shared material**, with the height of the sea as one number for all of them. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
-- **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) in a bubble of which only the far side of the glass is drawn. His head stays inside it and his paws stay outside, in every pose. With shadow, ink line and bubble: 5 calls and about 16,200 triangles on High, 5 and 9,600 on Balanced, 3 and 1,800 on Battery saver. His shadow is drawn up to where his ink line stops: eyes and mouth cast none that could be seen. A screen runs `pipSteps` before it makes him.
+- **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) in a bubble of which only the far side of the glass is drawn. His head stays inside it and his paws stay outside, in every pose. With shadow, ink line and bubble: 6 calls and about 37,400 triangles on High, 6 and 18,600 on Balanced, 4 and 1,600 on Battery saver, where he has no line. His shadow is drawn up to where his ink line stops: his painted face is outside it, casts none that could be seen, and is one draw call of its own. A screen runs `pipSteps` before it makes him.
 - **One animal moves at a time**, and only the places of its parts change. No new geometry while it moves.
 - **Pieces are made once for a level.** Swinging changes a few numbers.
 

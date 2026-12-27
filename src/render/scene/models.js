@@ -11,6 +11,7 @@ import { createFriend } from './friend.js';
 import { createHost } from './host.js';
 import { aheadSteps, compiler, prepareSteps } from './prepare.js';
 import { createProps } from './props.js';
+import { placeOf } from '../places/mist.js';
 import { createScenery } from './scenery.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -34,6 +35,10 @@ function measured(root) {
     node.boundingSphere = node.geometry.boundingSphere.clone();
   });
 }
+
+/** The lines of the pieces and the starfish, and of who is only looked at. */
+const PLAYED = new Set(['wood ink', 'iron ink', 'star bodies ink']);
+const WATCHED = new Set(['pip ink', 'animal ink']);
 
 /**
  * @param {import('../../contracts.js').Engine} engine @param {any} root
@@ -61,14 +66,29 @@ export function createModels(engine, root, guard) {
   /** The level hangs on the board and nothing has happened on it: loading it again has nothing to do. */
   let untouched = false;
 
+  /**
+   * Who gets which line. The light edge is a second drawing of the dark one, so Pip and
+   * the animal do not have it. Battery saver gives it to the pieces and the starfish
+   * only, and draws Pip without a line.
+   */
+  function lines() {
+    root.traverse((node) => {
+      if (!node.userData.ink) return;
+      node.userData.edge = PLAYED.has(node.name) || (preset !== 'saver' && !WATCHED.has(node.name));
+      if (node.name === 'pip ink') node.visible = preset !== 'saver';
+    });
+  }
+
   /** The models of this level at the engine's quality. */
   function dress() {
     scenery.load(place, level, preset);
     sea.look(place);
+    engine.setPlace?.(placeOf(place, preset));
     cast.load(level);
     safely('friend', () => friend.load(level, preset));
     safely('host', () => { host.stand(level.window); host.ready(preset); });
     props.load(level, preset);
+    lines();
     safely('measure', () => measured(root));
   }
 

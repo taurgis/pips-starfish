@@ -165,12 +165,14 @@
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
  *   readonly beat: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
- *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown> }} Engine */
+ *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown>,
+ *   setPlace?(place: any): void }} Engine */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
  * level to level. `front` gives what belongs to one level: the holes and the porthole in the wall.
  * `sea`: how its water looks (`sky`, `far`: upper sky and far land). `steps`: `build`, in pieces.
+ * `mist`: how its surroundings step back behind the wreck (`places/mist.js`).
  * For the start screen, where there is no wall: `yard` is the sand with soft dunes, and `garden` the
  * things, weeds and litter of the place, one step at a time. `settle` gets the box of each thing and
  * says where it goes, so that nothing stands inside Pip or an animal, or null to leave it out.
@@ -178,6 +180,7 @@
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(level: Level, preset: QualityPreset): any,
  *              sea: { deep: number, shallow: number, air: number, tides: boolean, sky?: number, far?: number },
+ *              mist?: { lift: number, strength: number, grey: number },
  *              steps?(preset: QualityPreset): Iterable<() => unknown>,
  *              yard?(preset: QualityPreset): any,
  *              garden?(preset: QualityPreset, plan: GardenPlan): { steps: (() => unknown)[], build(): any } }} Place */
