@@ -1,6 +1,6 @@
 /**
- * @file One finger on the board, and the keyboard through the same calls (contracts.js,
- * `TapHandlers`). A second finger changes nothing, unless the first one landed on nothing: a thumb
+ * @file One finger on the board, and the keyboard and the buttons over the board through the
+ * same calls (contracts.js, `TapHandlers`). A second finger changes nothing, unless the first one landed on nothing: a thumb
  * that rests beside the board must not stop the child from playing. The arrows move a ring to the
  * next starfish or hole that way.
  */
@@ -130,15 +130,21 @@ export function createTapInput(canvas, handlers) {
 
   function onKey(event) {
     // Buttons and fields keep their own keys. Only an arrow also counts on a button of the play
-    // screen, where Tab leaves the focus: it takes the focus back to the board.
+    // screen or over the board, where Tab leaves the focus: it takes the focus back to the board.
+    // Over the board the moon's key and Escape count too.
     const free = event.target === canvas.ownerDocument.body || event.target === canvas;
-    const left = event.key in ARROWS && !(event.altKey || event.ctrlKey || event.metaKey) ? playButton(event.target) : null;
-    if (!enabled || event.defaultPrevented || !(free || left)) return;
+    const over = event.target?.matches?.('.board-button') ? event.target : null;
+    const plain = !(event.altKey || event.ctrlKey || event.metaKey);
+    const left = event.key in ARROWS && plain ? over ?? playButton(event.target) : null;
+    const aside = over && plain && ['Escape', 'm', 'M'].includes(event.key);
+    if (!enabled || event.defaultPrevented || !(free || left || aside)) return;
     const stops = event.key === 'Escape' ? [] : handlers.stops();
     if (event.key in ARROWS && stops.length) {
+      // Where the ring goes on from, before leaving the button takes it away.
+      const from = mark.hidden || !ring ? null : nearest(stops, ring);
       // So that Enter goes to the ring and not to the button.
       left?.blur();
-      place(mark.hidden || !ring ? nearest(stops, ring ?? stops[0]) : nextStop(stops, nearest(stops, ring), ARROWS[event.key]));
+      place(from ? nextStop(stops, from, ARROWS[event.key]) : nearest(stops, ring ?? stops[0]));
     } else if ((event.key === 'Enter' || event.key === ' ') && !mark.hidden && ring && stops.length) {
       const { x, y } = nearest(stops, ring);
       place({ x, y });
@@ -167,6 +173,19 @@ export function createTapInput(canvas, handlers) {
       mark.hidden = true;
     },
     release,
+    /** A tap without a finger, on a place of the screen. @param {ScreenPoint} stop */
+    tap(stop) {
+      if (!enabled || finger) return;
+      mark.hidden = true;
+      ring = { x: stop.x, y: stop.y };
+      handlers.onDown(stop.x, stop.y);
+      handlers.onUp(stop.x, stop.y, false);
+    },
+    /** Show the ring on a place, or take it away. @param {ScreenPoint|null} stop */
+    look(stop) {
+      if (!stop) mark.hidden = true;
+      else if (enabled && !finger) place({ x: stop.x, y: stop.y });
+    },
     dispose() {
       release();
       mark.remove();

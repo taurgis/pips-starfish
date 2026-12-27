@@ -74,6 +74,7 @@ function boot() {
     },
     always(dt) {
       level.stage?.game.update(dt);
+      level.stage?.buttons.update(dt);
       if (playing && level.stage.game.running && playTime.add(dt)) level.stage.game.timeUp();
     },
     onHidden: () => audio.suspend(),

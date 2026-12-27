@@ -386,6 +386,8 @@ export function createGame({
     get running() { return Boolean(play) && !done; },
     /** Something still moves. */
     get busy() { return Boolean(turning) || freeing; },
+    /** For the buttons over the board: the level being played, and the hole of the starfish that is up. */
+    get open() { return play && !done ? { session: play.session, lifted: touch.lifted } : null; },
     get levelId() { return level?.id ?? null; },
     relayout() {
       if (level) fit();
