@@ -94,6 +94,13 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 - One finger plays, and while it does, a palm or a second finger changes nothing. A finger that lands on nothing does not count as playing: a thumb may rest beside the board while another finger taps. (A button does not answer beside a resting finger: the browser makes no click for a second finger.) When the system takes the finger away, the starfish goes back.
 - A tap on a button that slides a little (up to 30 px) still counts. A quick tap on what has just come in the place of the button before is dropped: a second tap on the same button counts.
 
+**Keys, switches and screen readers.** The arrows move a ring over the board, Enter or space taps, m is the moon and Escape a step back. A real, named button also lies over every starfish, every bubble and, while a starfish is up, every free hole, so that Tab, a switch, VoiceOver and Voice Control can play (`ui/board-buttons` of pips-engine). Nobody sees them and a finger goes through them: a child who plays with a finger notices nothing.
+
+- A name says where the place is, counted in rows from the top and from the left, then what is there: "Row 1, place 2: starfish with wood, iron", with "asleep", "stuck" or "lifted" when that is so. It never says what would solve the level.
+- The button with the focus shows the same ring as the arrows.
+- After a press, what happened is said once: lifted and how many holes are free, or what left and what turned. A tap that cannot do anything is explained by Pip, as for a finger.
+- One double tap is one tap, also when a screen reader sends a click and a touch.
+
 | A tap that cannot do anything | What happens |
 | --- | --- |
 | A closed hole while a starfish is up | The piece that lies over it shakes. "There is something in front." |

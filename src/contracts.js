@@ -271,11 +271,13 @@
 /** Made by `input/TapInput.js`: `createTapInput(canvas, handlers)`. One finger, others are ignored,
  *  unless `onDown` answers false: that finger landed on nothing, and the next one may take over.
  *  `onMove` only after it moved 14 CSS pixels, once a frame. `onCancel`: the system took the finger.
- *  The keyboard uses the same calls: arrows walk along `stops`, Enter or space is a tap. */
+ *  The keyboard uses the same calls: arrows walk along `stops`, Enter or space is a tap. `tap`, `look`:
+ *  a tap and the ring without a finger, for the buttons over the board. */
 /** @typedef {{ onDown(x: number, y: number): boolean | void, onMove(x: number, y: number): void,
  *              onUp(x: number, y: number, moved: boolean): void, onCancel(): void,
  *              stops(): ScreenPoint[], onMoon(): void, onBack(): void }} TapHandlers */
-/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void }} TapInput */
+/** @typedef {{ setEnabled(enabled: boolean): void, release(): void, dispose(): void,
+ *              tap(stop: ScreenPoint): void, look(stop: ScreenPoint|null): void }} TapInput */
 
 /** The start screen's Pip and the tide pool, in one canvas (`render/stage/StageView.js`).
  *  `showPip`: Pip in the colours of `place`, with up to three animals that live in the pool. `showPool`:

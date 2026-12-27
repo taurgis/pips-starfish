@@ -23,3 +23,14 @@ export function coveredBy(level, state, hole, foot = FOOT) {
   }
   return null;
 }
+
+/**
+ * The pieces that have a hole of their own in this hole: what a starfish there holds.
+ * @param {Level} level @param {State} state @param {number} hole @returns {number[]}
+ */
+export function through(level, state, hole) {
+  return state.pieces.flatMap((pose, i) => {
+    const piece = level.pieces[i];
+    return pose && piece.holes.some((own) => samePlace(where(piece, pose, own), level.holes[hole])) ? [i] : [];
+  });
+}
