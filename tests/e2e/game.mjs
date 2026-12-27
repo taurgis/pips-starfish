@@ -100,9 +100,9 @@ export async function solve(page, level) {
   }
 }
 
-/** Wait until the level is on the screen. */
+/** Wait until the level is on the screen, with the wave between two levels gone. */
 export async function arrived(page, level) {
-  await page.waitForFunction((id) => window.__pip.level() === id, level);
+  await page.waitForFunction((id) => window.__pip.level() === id && !window.__pip.busy(), level, { timeout: 90_000 });
   await page.waitForTimeout(200);
 }
 
