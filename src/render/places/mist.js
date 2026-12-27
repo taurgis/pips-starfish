@@ -1,7 +1,7 @@
 /**
  * @file How the surroundings of a place step back behind the wreck (`engine.setPlace`):
  * towards a paler colour of its sea by day, towards night where the place is dark.
- * The wall with its holes, the pieces, the starfish and Pip stay as they are.
+ * The wall with its holes, the pieces, the starfish, Pip and the sand stay as they are.
  */
 
 import { Color } from 'three';
@@ -31,7 +31,7 @@ const AROUND = [
  */
 export function placeOf(place, preset) {
   const floor = /** @type {const} */ ('dark');
-  const line = { edge: preset === 'saver' ? 0.08 : 0.035, back: 0.02 };
+  const line = { edge: preset === 'saver' ? 0.1 : 0.035, back: 0.02 };
   if (!place.mist) return { floor, line };
   const { lift, strength, grey } = place.mist;
   const color = `#${new Color(place.sea.shallow).lerp(new Color(lift < 0 ? NIGHT : '#ffffff'), Math.abs(lift)).getHexString()}`;

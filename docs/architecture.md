@@ -253,7 +253,7 @@ The floor is Safari/iOS 15 on an iPad Air 2.
 | Balanced | 60 | 100,000 | up to 2 (1.5 on an old device), at most 1.2 million pixels | shadows; ink on figures and Pip only |
 | Battery saver | 40 | 40,000 | up to 1, at most 0.8 million pixels | no shadows; ink on figures and Pip only |
 
-The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 9 starfish, 11 holes, two ideas, Pip, and the largest animal on its way out. How to share them:
+The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 9 starfish, 11 holes, two ideas, Pip, and the largest animal on its way out. On this dark wall the engine draws each figure's line a second time, as a light edge, and the tests count that too (`render/scene/models.js` says who has it). How to share them:
 
 | Part | Calls at most (High) | Triangles at most (High) |
 | --- | --- | --- |
@@ -275,7 +275,7 @@ Pip's share is what the round fox with a painted face needs, the same in every P
 On Balanced and Battery saver what stands still (land, sand, things and weeds) is drawn once, copied to a texture and laid behind Pip in every later picture (`render/stage/print.js`); only Pip, the guests, their shades and what swims past are drawn again. So the weeds stand still there, what moves is always in front of the place, and a picture costs about what the bare screen with its rock did (drawn in software at 1024x768: 50 ms against 51, and 60 without the copy). On High nothing is copied: the weeds sway and the light moves over the sand. The copy is made again after a change of place, canvas or quality and after a lost canvas, and freed with the place.
 
 - **Few layers that you can see through.** An old iPad is limited by pixels, not by triangles. The sketch laid two see-through sheets as large as the screen over everything. Here the **water colours what lies below its line in the shared material**, with the height of the sea as one number for all of them. At most one see-through sheet as large as the screen on High and Balanced, none on Battery saver.
-- **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) in a bubble of which only the far side of the glass is drawn. His head stays inside it and his paws stay outside, in every pose. With shadow, ink line and bubble: 6 calls and about 37,400 triangles on High, 6 and 18,600 on Balanced, 5 and 2,700 on Battery saver. His shadow is drawn up to where his ink line stops: his painted face is outside it, casts none that could be seen, and is one draw call of its own. A screen runs `pipSteps` before it makes him.
+- **Pip** is one skinned mesh ([`reference/pip/`](reference/pip/README.md)) in a bubble of which only the far side of the glass is drawn. His head stays inside it and his paws stay outside, in every pose. With shadow, ink line and bubble: 6 calls and about 37,400 triangles on High, 6 and 18,600 on Balanced, 4 and 1,600 on Battery saver, where he has no line. His shadow is drawn up to where his ink line stops: his painted face is outside it, casts none that could be seen, and is one draw call of its own. A screen runs `pipSteps` before it makes him.
 - **One animal moves at a time**, and only the places of its parts change. No new geometry while it moves.
 - **Pieces are made once for a level.** Swinging changes a few numbers.
 

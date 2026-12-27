@@ -10,6 +10,7 @@ import { QUALITY } from '../../../src/render/engine/quality.js';
 import { frames, open } from './stage.mjs';
 
 /** Draw calls and triangles, with the shadow and ink passes. */
+import { actorInk } from '../../../src/render/engine/materials.js';
 const BUDGET = { high: [80, 200_000], balanced: [60, 100_000], saver: [40, 40_000] };
 
 /** @type {import('../../../src/contracts.js').Level} */
@@ -36,7 +37,8 @@ function workload(scene, preset) {
     const { index, attributes, drawRange } = mesh.geometry;
     const count = mesh.isInstancedMesh ? mesh.count : mesh.geometry.isInstancedBufferGeometry ? mesh.geometry.instanceCount : 1;
     if (!count) return;
-    const passes = mesh.castShadow && settings.shadows ? 2 : 1;
+    // On this wall the engine draws the actors' line a second time, as a light edge.
+    const passes = (mesh.castShadow && settings.shadows ? 2 : 1) + (mesh.material === actorInk && mesh.userData.edge !== false ? 1 : 0);
     calls += passes;
     triangles += (Math.min(index?.count ?? attributes.position.count, drawRange.count) / 3) * count * passes;
   });

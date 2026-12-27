@@ -45,7 +45,7 @@ const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, 
 /** The wall and what stands on the sand. */
 export const sceneryMaterial = withMist(wet(soft()));
 /** The sand, with light that moves over it under water. */
-export const sandMaterial = withMist(wet(soft(), { glints: true }));
+export const sandMaterial = wet(soft(), { glints: true });
 
 /** The sand of the start screen: it fills the screen, so no lamp is worked out for it,
  *  and the light on it is faint, or its painted dunes are lost. */

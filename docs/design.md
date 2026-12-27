@@ -140,7 +140,7 @@ Pip travels from the sunny reef to the harbour. In each place something else is 
 
 A **part** is ten levels in a row. Which part lies where is provisional until package LP. In the deep sea there is no moon: a rest from the main rule.
 
-At ebb each place shows its other face: wet sand, pools, the moon in a pale sky. The wall with the holes is calm and one step darker or lighter than wood and iron, so that both read on it. The wall, the pieces and the animals stand out from the place around them: every figure has a line in its own darker colour, on Battery saver too, and the surroundings step back into a thin mist.
+At ebb each place shows its other face: wet sand, pools, the moon in a pale sky. The wall with the holes is calm and one step darker or lighter than wood and iron, so that both read on it. The wall, the pieces and the animals stand out from the place around them: every figure has a line in its own darker colour, on Battery saver too, and the surroundings behind step back into a thin mist. The sand stays clear.
 
 ## 7. The animals
 
