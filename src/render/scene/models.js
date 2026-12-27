@@ -66,7 +66,7 @@ export function createModels(engine, root, guard) {
   function dress() {
     scenery.load(place, level, preset);
     sea.look(place);
-    engine.setPlace?.(placeOf(place));
+    engine.setPlace?.(placeOf(place, preset));
     cast.load(level);
     safely('friend', () => friend.load(level, preset));
     safely('host', () => { host.stand(level.window); host.ready(preset); });
