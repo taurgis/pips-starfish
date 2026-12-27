@@ -163,6 +163,7 @@ const pebble = (colour) => (d) => [blob({ c: [0, 0.05, 0], r: [0.09, 0.06, 0.09]
 export default createPlace({
   name: 'deep',
   sea: { deep: 0x040817, shallow: 0x10204a, air: 0x10204a, sky: 0x10204a, far: 0x141a36, tides: false },
+  mist: { lift: -0.35, strength: 0.35, grey: 0.2 },
   sand: {
     colours: ['#39436a', '#2f385c'],
     shade: '#171d38',

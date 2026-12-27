@@ -13,7 +13,7 @@ import { createRigged, shaping } from '../animals/rig.js';
 import { ease } from '../animals/motion.js';
 import { soakAnimal } from '../animals/index.js';
 import { addLights } from '../engine/lights.js';
-import { installToonShading } from '../engine/materials.js';
+import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
 import { moonSpot } from '../places/anchors.js';
 import { placeFor } from '../places/index.js';
 import { createSea, TIDE } from '../sea/index.js';
@@ -23,6 +23,10 @@ import { createRocks, createSand } from './pool-rocks.js';
 import { POKE_S, treasureKind } from './pool-treasures.js';
 
 installToonShading();
+// These screens draw before there is a board: they ask for the fresh shade and the lines in
+// the hue of their figure themselves (engine `createEngine({ fresh: true })`).
+installFreshShade();
+for (const line of [actorInk, sceneInk]) line.uniforms.uOwn.value = 1;
 
 /** Seconds the tide takes, as on the board, and with calm motion. */
 const TIDE_S = 1.35;

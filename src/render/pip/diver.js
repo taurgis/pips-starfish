@@ -24,9 +24,12 @@ const SOAK_S = 0.5;
 /** A paw reaches so far from the point of it that is asked to stay out of the glass, in model units. */
 const PAW = 0.06;
 
-/** @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number }} [options] */
-export function createPip({ preset = 'balanced', seed } = {}) {
-  const fox = createFox({ preset, seed, chin: CHIN, swim: SWIM });
+/**
+ * `steady`: he moves the same on a slow device (pips-engine).
+ * @param {{ preset?: import('../../contracts.js').QualityPreset, seed?: number, steady?: boolean }} [options]
+ */
+export function createPip({ preset = 'balanced', seed, steady = true } = {}) {
+  const fox = createFox({ preset, seed, chin: CHIN, swim: SWIM, steady });
   const helmet = createHelmet(preset);
   helmet.object.visible = false;
   const { head } = fox.bones;

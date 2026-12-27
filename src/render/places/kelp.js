@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   blob, box, DETAIL, ring, slab, soft, tube,
 } from '../engine/geo.js';
+import { withMist } from '../engine/materials.js';
 import { wet } from '../sea/index.js';
 import { FLOOR, WALL } from './anchors.js';
 import { createPlace } from './kit.js';
@@ -233,7 +234,7 @@ function shaded(options) {
   };
   material.customProgramCacheKey = () => 'pip-kelp-shadows';
   // Last, so that the water declares the clock of the sea before the lines above use it.
-  return wet(material, options);
+  return withMist(wet(material, options));
 }
 
 export const kelpWallMaterial = shaded({});
@@ -242,6 +243,7 @@ export const kelpSandMaterial = shaded({ glints: true });
 const kit = createPlace({
   name: 'kelp',
   sea: { deep: 0x1f5c45, shallow: 0x55a878, air: 0xe4efd2, sky: 0xc4e4d4, far: 0xbdb57a, tides: true },
+  mist: { lift: 0.2, strength: 0.3, grey: 0.15 },
   sand: {
     colours: ['#c6bb80', '#afa870'],
     shade: '#75794f',

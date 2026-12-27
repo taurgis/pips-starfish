@@ -11,7 +11,8 @@ const BUDGET = { high: [80, 200_000], balanced: [60, 100_000], saver: [40, 40_00
 const IDEAS = { high: [12, 20_000], balanced: [12, 10_000], saver: [12, 4_000] };
 
 function workload(root, preset) {
-  const settings = QUALITY[preset];
+  // The engine draws the figures' line at every quality, also where the preset has none.
+  const settings = { ...QUALITY[preset], actorInk: true };
   let calls = 0;
   let triangles = 0;
   root.traverseVisible((mesh) => {

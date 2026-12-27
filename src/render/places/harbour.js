@@ -195,6 +195,7 @@ export default createPlace({
   name: 'harbour',
   // Deep blue below, the glow of the evening at the surface and in the air.
   sea: { deep: 0x2d4f86, shallow: 0xc58d9c, air: 0xffc27d, sky: 0xc57796, far: 0xb06f68, tides: true },
+  mist: { lift: -0.25, strength: 0.3, grey: 0.15 },
   sand: {
     colours: ['#eab278', '#d99a68'],
     shade: '#9c6450',

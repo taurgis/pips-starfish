@@ -27,7 +27,8 @@ const FULL = {
 };
 
 function workload(scene, preset) {
-  const settings = QUALITY[preset];
+  // The engine draws the figures' line at every quality, also where the preset has none.
+  const settings = { ...QUALITY[preset], actorInk: true };
   let calls = 0;
   let triangles = 0;
   scene.traverseVisible((mesh) => {

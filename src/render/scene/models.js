@@ -11,6 +11,7 @@ import { createFriend } from './friend.js';
 import { createHost } from './host.js';
 import { aheadSteps, compiler, prepareSteps } from './prepare.js';
 import { createProps } from './props.js';
+import { placeOf } from '../places/mist.js';
 import { createScenery } from './scenery.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -65,6 +66,7 @@ export function createModels(engine, root, guard) {
   function dress() {
     scenery.load(place, level, preset);
     sea.look(place);
+    engine.setPlace?.(placeOf(place));
     cast.load(level);
     safely('friend', () => friend.load(level, preset));
     safely('host', () => { host.stand(level.window); host.ready(preset); });
