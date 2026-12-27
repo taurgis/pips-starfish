@@ -45,6 +45,7 @@ export function createCast(root, preset) {
       pieces.load(next.pieces);
       stars.load(next.stars.length, next.pieces.length);
       marks.load(next.pieces.length);
+      marks.prepare(); // the hand too, when Play was tapped before it was made ahead
       signed = false;
       soak(pieces.group);
       soak(stars.group);
