@@ -4,7 +4,7 @@
 
 import { act, coveredBy, isHeld, isOpen, isWon, moves } from './rules.js';
 import { createStudy } from './solver.js';
-import { nextHelp } from './help.js';
+import { nextHelp, wakerOf } from './help.js';
 import { ideasOf } from './ideas/index.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
@@ -89,6 +89,7 @@ export function createSession(level) {
       }
       return help;
     },
+    waker: () => wakerOf(level, state, study),
     get helped() { return helped; },
     get turns() { return turns; },
     get backs() { return backs; },

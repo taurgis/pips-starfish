@@ -123,7 +123,7 @@
               blames?(level: Level, state: State): boolean }} RuleIdea */
 
 /**
- * Pip's help, one step further each time. 1: this piece can go next. 2: this starfish has to move,
+ * Pip's help, one step further each time. 1: this piece can go next, or wakes a sleeper. 2: this starfish has to move,
  * or the moon, or a bubble. 3: the move itself, which the board then plays. `back`: it cannot be won
  * from here, so the help is a step back.
  */
@@ -139,6 +139,7 @@
  * `hopeless` can be null: not known yet. The game calls it between frames, never in one go.
  * `because`: the idea that needs its own words when it is hopeless ('bell', 'lamp'), else null.
  * `help` works out what it needs by itself, also while thinking. `stays`: the pieces that will not leave.
+ * `waker`: the piece that will wake a sleeper, for a tap on her; null when it cannot be won.
  */
 /** The half-played level as the save keeps it (`app/kept-level.js`): `of` marks the board it was
  *  played on, `seen` is what the visit had counted, `stuck` that it was already called hopeless. */
@@ -148,7 +149,7 @@
  *              readonly open: number[], covers(hole: number): number|null, canLift(hole: number): boolean,
  *              play(move: Move): Turn | null, undo(): boolean, again(): boolean,
  *              think(ms: number): boolean, readonly hopeless: boolean|null, readonly because: string|null,
- *              help(): Help, stays?(): number[]|null, readonly helped: number, readonly turns: number, readonly backs: number,
+ *              help(): Help, stays?(): number[]|null, waker?(): number|null, readonly helped: number, readonly turns: number, readonly backs: number,
  *              readonly moves: readonly (Move|'again')[], readonly canUndo: boolean }} Session
  * `moves`: what leads from the start to this position, in order; Step back takes the last one off.
  */

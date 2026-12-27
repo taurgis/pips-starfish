@@ -45,7 +45,7 @@ A part with a new idea holds nothing else that is new. The table says what retur
 
 ## 3. The ten levels of a part
 
-Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](onboarding.md) section 2).
+Odd parts use rhythm A, even parts B. Part 1 has its own order ([onboarding.md](onboarding.md) section 2), and so has part 2: `show use sly stretch breather show twist breather peak feast`. Its second show, level 16, is where the moon first meets the sleeper.
 
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ The sizes in 10 are the ones to change first when a real small phone shows that 
 ## 5. Going live
 
 - **In order, without a gap.** `src/levels/index.js` holds only parts that are complete and whose ideas are in the game. The map shows only those parts.
-- **A level number never changes its level** once it is online. Once it did, when the pieces came to keep the animals in (section 4, rule 13): every board changed, in 163 of them only by a guard and her piece. Each number kept its place, ideas and role, and the save holds numbers only, so what was solved stays solved.
+- **A level number never changes its level** once it is online. Once it did, when the pieces came to keep the animals in (section 4, rule 13): every board changed, in 163 of them only by a guard and her piece. Each number kept its place, ideas and role, and the save holds numbers only, so what was solved stays solved. On 2026-12-27 levels 16, 17 and 19 got gentler boards ([progress/L1.md](progress/L1.md)). A level that was left half played on an old board starts afresh.
 - All twenty parts are live, so the card of the last part to be finished ends the journey, and offers the map ([design.md](design.md) section 9).
 
 ## 6. Tests that grow with the levels
