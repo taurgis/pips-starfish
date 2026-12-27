@@ -104,7 +104,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 | A tap that cannot do anything | What happens |
 | --- | --- |
 | A closed hole while a starfish is up | The piece that lies over it shakes. "There is something in front." |
-| A sleeper | She snores and wiggles. "She is asleep." |
+| A sleeper | She snores and wiggles, and the piece that can wake her glows. "Let a piece bump her awake!" |
 | A starfish that an anemone holds | The arms grip. "The anemone is holding her." |
 | The guard before her turn | She shakes her head kindly and looks at a piece that has to go first. No sound of a mistake. Pip: "She waits until the rest is gone." |
 | No hole is open | The starfish comes up, no ring appears, the moon pulses if there is one |
@@ -116,7 +116,7 @@ Never a buzzer, a cross or "wrong".
 **When it can no longer be won** the game says so at once: Pip says "This won't work any more. One step back!", and Step back lights up. The child may go on trying. This looks at all positions the level can still reach, in small pieces of time, so that nothing stutters.
 
 **Help comes in three steps,** one for each tap on Pip:
-1. The piece that can go next glows.
+1. The piece that can go next glows, or the one that will wake a sleeper when that comes first.
 2. The starfish that has to move for it pulses, or the moon, or the bubble.
 3. Pip makes that one move.
 

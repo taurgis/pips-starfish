@@ -51,7 +51,7 @@ test('rule 6: a level that is not in the range of its place', () => {
 });
 
 test('rule 7: a thinking place that the rule of thumb wins', () => {
-  refused({ ...first(7), id: 16, role: 'twist', dots: 2 }, 'thumb', /wins 100%/);
+  refused({ ...first(7), id: 17, role: 'twist', dots: 2 }, 'thumb', /wins 100%/);
 });
 
 test('rule 8: too many hopeless positions for an easy place', () => {
@@ -59,7 +59,7 @@ test('rule 8: too many hopeless positions for an easy place', () => {
 });
 
 test('rule 9: a level that another one already is', async () => {
-  const twice = [{ ...first(7), id: 16, role: 'twist' }, { ...first(7), id: 26, place: 'wreck' }];
+  const twice = [{ ...first(7), id: 17, role: 'twist' }, { ...first(7), id: 26, place: 'wreck' }];
   const results = await checkLevels(twice);
   assert.ok(!rulesOf(results[0]).includes('alike'));
   assert.ok(rulesOf(results[1]).includes('alike'));

@@ -1,7 +1,8 @@
 /**
  * @file The ten places of a part (docs/level-plan.md section 3): which role is
  * where, and what each role asks for. Part 1 has its own order
- * (docs/onboarding.md section 2).
+ * (docs/onboarding.md section 2), and so has part 2: there the moon meets the
+ * sleeper for the first time, and that pair gets a show of its own too.
  */
 import { LEVELS_PER_PART, PARTS, partOf } from '../../src/shared/campaign.js';
 
@@ -10,11 +11,12 @@ import { LEVELS_PER_PART, PARTS, partOf } from '../../src/shared/campaign.js';
 const ODD = 'show use twist breather stretch sly breather mix peak feast';
 const EVEN = 'show use sly stretch breather twist mix breather peak feast';
 const FIRST = 'show show use show breather use breather use peak feast';
+const SECOND = 'show use sly stretch breather show twist breather peak feast';
 
 /** @returns {Role} the role of a level by its place in the journey */
 export function roleOf(/** @type {number} */ id) {
   const part = partOf(id);
-  const order = part === 1 ? FIRST : part % 2 ? ODD : EVEN;
+  const order = part === 1 ? FIRST : part === 2 ? SECOND : part % 2 ? ODD : EVEN;
   return /** @type {Role} */ (order.split(' ')[(id - 1) % LEVELS_PER_PART]);
 }
 
