@@ -22,16 +22,16 @@ const AROUND = [
 
 /**
  * The place of a level. The wall is darker than what hangs on it, so the line round a
- * figure gets its light edge, and a wide one. Battery saver has no shadows to part
- * pieces that overlap, so its edge also stays close behind them; elsewhere that would
- * make the figures stand out less in grey.
+ * figure gets its light edge, close behind it: further back the wall would cut it to
+ * pieces. It is thin, because a wide one draws the eye away from the figures in grey;
+ * Battery saver has no shadows to part pieces that overlap, and gets a wide one.
  *
  * @param {import('../../contracts.js').Place} place
  * @param {import('../../contracts.js').QualityPreset} preset
  */
 export function placeOf(place, preset) {
   const floor = /** @type {const} */ ('dark');
-  const line = preset === 'saver' ? { edge: 0.08, back: 0.02 } : { edge: 0.08 };
+  const line = { edge: preset === 'saver' ? 0.08 : 0.035, back: 0.02 };
   if (!place.mist) return { floor, line };
   const { lift, strength, grey } = place.mist;
   const color = `#${new Color(place.sea.shallow).lerp(new Color(lift < 0 ? NIGHT : '#ffffff'), Math.abs(lift)).getHexString()}`;
