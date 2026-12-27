@@ -162,6 +162,7 @@
  *  `compile()` makes the programs of all that hangs in the scene, also what is hidden. */
 /** @typedef {{ canvas: HTMLCanvasElement, renderer: any, scene: any, camera: any,
  *   readonly preset: QualityPreset, readonly width: number, readonly height: number,
+ *   readonly beat: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
  *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown> }} Engine */
 
