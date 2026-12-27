@@ -14,7 +14,7 @@ const NEAR = 0.05;
 /** How far the arms of a starfish reach from her middle, and how far from the middle of the porthole
  *  and how soon she has made room (scene/friend.js). */
 const ARM = 0.4;
-const ROOM = 0.55;
+const ROOM = 0.6;
 const ROOM_S = 0.25;
 
 const smooth = (k) => {

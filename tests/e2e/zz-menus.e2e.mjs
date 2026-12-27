@@ -108,8 +108,9 @@ test('a finger at the edge counts for Home, and a part shows its levels whole on
   assert.ok(level.y + level.height <= sea.y + sea.height, `level 1 ends at ${level.y + level.height}, the sea at ${sea.y + sea.height}`);
 
   await press(page, key('level-4'));
-  await page.waitForFunction(() => window.__pip.level() === 4);
-  await page.waitForTimeout(500);
+  // Also until the wave is gone: it takes no finger.
+  await arrived(page, 4);
+  await page.waitForTimeout(300);
   await page.touchscreen.tap(3, 3);
   await page.waitForFunction(() => window.__pip.level() === null, null, { timeout: 10_000 });
   assert.deepEqual(problems, []);

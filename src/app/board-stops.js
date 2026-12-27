@@ -19,7 +19,7 @@ const EVERY_S = 0.1;
  * @param {HTMLElement} deps.root
  * @param {HTMLCanvasElement} deps.canvas
  * @param {Pick<import('../contracts.js').Board, 'screenOf'>} deps.board
- * @param {Pick<ReturnType<typeof import('./game.js').createGame>, 'open'|'busy'>} deps.game
+ * @param {Pick<ReturnType<typeof import('./game.js').createGame>, 'open'|'busy'|'hurry'>} deps.game
  * @param {Pick<import('../contracts.js').TapInput, 'tap'|'look'>} deps.input
  */
 export function createBoardStops({ root, canvas, board, game, input }) {
@@ -70,6 +70,7 @@ export function createBoardStops({ root, canvas, board, game, input }) {
     press,
     ring: (stop) => input.look(stop),
     busy: () => game.busy,
+    hurry: () => game.hurry(),
     say,
   });
 
