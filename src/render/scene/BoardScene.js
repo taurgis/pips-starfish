@@ -6,21 +6,21 @@
  */
 
 import { Group } from 'three';
-import { TIDE } from '../sea/index.js';
 import { createFingers } from './fingers.js';
-import { createFit, VIEW } from './fit.js';
+import { createFinale } from './finale.js';
+import { createFit } from './fit.js';
 import { createFrame } from './frame.js';
-import { RISE_S } from './friend.js';
 import { createGlide, ARRIVE_S } from './glide.js';
 import { createGuard } from './guard.js';
 import { createHelp } from './help.js';
 import { createLeaving } from './leaving.js';
 import { createModels } from './models.js';
+import { createPartyShow } from './party.js';
 import { rehearseSteps } from './rehearse.js';
 import { createPicture, freeHanging, middleOf, seaHeight } from './picture.js';
 import { createTargets } from './targets.js';
 import { createTeach } from './teach.js';
-import { createTurning, tideRange } from './turning.js';
+import { createTurning } from './turning.js';
 import { createWaiting } from './waiting.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
@@ -65,6 +65,7 @@ export function createBoard(engine) {
   const fingers = createFingers();
   const help = createHelp();
   const teach = createTeach();
+  const festive = createPartyShow(root, engine);
   const glide = createGlide();
   const leaving = createLeaving({ cue, effect: (what, x, y) => safely('effects', () => effects.burst(what, x, y)) });
   const targets = createTargets({ level: () => now.level, state: () => now.shown, fit, fingers, picture });
@@ -72,11 +73,14 @@ export function createBoard(engine) {
     picture, guard, glide, fingers, leaving, props, help, teach, targets, fit, friend, host, cast, sea: () => models.sea,
   });
 
+  const finale = createFinale(now, { friend, host, stars: cast.stars, picture, festive, safely, still });
+
   function stir(seconds = 0.5) {
     stirring = Math.max(stirring, seconds);
   }
 
   function endTurn() {
+    finale.rush.stop();
     const ended = now.turning;
     if (ended) {
       now.turning = null;
@@ -102,6 +106,7 @@ export function createBoard(engine) {
     fingers.clear();
     leaving.clear();
     effects.clear();
+    festive.clear();
     help.show(null);
     teach.hand(null);
     now.rise = null;
@@ -234,14 +239,6 @@ export function createBoard(engine) {
 
   /* ---------------------------------------------------------------- the end of a level */
 
-  /** The sea is back and stays. */
-  function flooded() {
-    if (!now.rise) return;
-    now.rise = null;
-    now.shown = { ...now.shown, sea: 'flood' };
-    still();
-  }
-
   /** @param {OnCue} [onCue] */
   function free(onCue = () => {}) {
     if (!now.level) return Promise.resolve();
@@ -252,8 +249,7 @@ export function createBoard(engine) {
     teach.hand(null);
     const dry = now.shown.sea === 'ebb';
     if (dry) {
-      const [from, to] = tideRange(TIDE.ebb, TIDE.flood, fit.top);
-      now.rise = { from, to, t: 0 };
+      finale.comeBack(fit.top);
       cue('flood');
     }
     stir(0.5);
@@ -261,9 +257,7 @@ export function createBoard(engine) {
   }
 
   function party() {
-    safely('host', () => host.mood('cheer'));
-    for (let i = 0; i < picture.stars.length; i += 1) cast.stars.cheer(i);
-    safely('effects', () => effects.confetti(VIEW.left, VIEW.right, fit.top));
+    finale.party();
     stir(2);
   }
 
@@ -289,6 +283,8 @@ export function createBoard(engine) {
   /** @param {number} dt */
   function update(dt) {
     const { calm } = now;
+    const step = finale.rush.step(dt);
+    safely('party', () => festive.update(dt));
     fit.check();
     fit.update(dt);
     now.clock += dt;
@@ -297,13 +293,10 @@ export function createBoard(engine) {
     glide.update(dt);
     leaving.update(dt);
     if (now.turning) {
-      safely('turning', () => now.turning.update(dt));
+      safely('turning', () => now.turning.update(step));
       if (guard.broken('turning') || now.turning.done) endTurn();
     } else now.calmed = Math.min(1, now.calmed + dt / 1.5);
-    if (now.rise) {
-      now.rise.t += dt;
-      if (now.rise.t >= RISE_S) flooded();
-    }
+    finale.update(step);
     if (arrived.open && !glide.busy) arrived.done();
     if (rested.open) {
       resting -= dt;
@@ -313,7 +306,8 @@ export function createBoard(engine) {
     compose();
     props.update(picture, now.shown, dt, calm);
     cast.update(dt);
-    safely('friend', () => friend.update(dt, now.clock, calm));
+    safely('friend', () => friend.update(step, now.clock, calm));
+    if (!now.turning && !friend.moving) finale.rush.stop();
     safely('host', () => host.update(dt));
     safely('effects', () => {
       if (!calm) models.breathe(dt, now.shown);
@@ -347,11 +341,13 @@ export function createBoard(engine) {
     sag(pieces) { help.sag(pieces); stir(0.7); },
     free,
     skip() {
-      flooded();
+      finale.flooded();
       safely('friend', () => friend.skip());
       stir(0.3);
     },
     party,
+    hurry: finale.hurry,
+    get hurrying() { return finale.rush.on; },
     arrive,
     rest,
     /** @param {Target} what */
@@ -373,7 +369,7 @@ export function createBoard(engine) {
       stir(0.3);
     },
     /** @param {import('../../contracts.js').Insets} insets */
-    setInsets(insets) { fit.setInsets(insets); stir(0.1); },
+    setInsets(insets) { festive.settle(); fit.setInsets(insets); stir(0.1); },
     /** @param {import('../../contracts.js').PipMood} mood */
     pipMood(mood) {
       safely('host', () => host.mood(mood));
@@ -382,12 +378,13 @@ export function createBoard(engine) {
     update,
     get lively() {
       return stirring > 0 || now.turning !== null || now.rise !== null || rested.open || glide.busy || fingers.busy
-        || leaving.busy || effects.busy || props.busy || friend.moving || host.busy || fit.moving || cast.marks.moving;
+        || leaving.busy || effects.busy || festive.active || props.busy || friend.moving || host.busy || fit.moving || cast.marks.moving;
     },
     get calm() { return now.calm; },
     stir,
     dispose() {
       clear();
+      festive.dispose();
       models.dispose();
       engine.scene.remove(root);
     },

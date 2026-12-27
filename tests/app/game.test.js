@@ -30,14 +30,45 @@ test('a level is solved by tapping: lift, play, and the animal gets out', async 
   assert.equal(t.game.busy, true);
   assert.deepEqual(t.of('ui.solved'), []);
   await t.free();
+  assert.equal(t.of('board.party').length, 1, 'the party first');
+  assert.deepEqual(t.of('ui.solved'), [], 'and the card a moment later');
+  assert.equal(t.game.busy, true);
+  t.game.update(1);
   assert.equal(t.of('ui.solved')[0][0].isNew, true);
   assert.equal(t.game.busy, false);
   assert.equal(t.game.running, false);
   assert.ok(t.sounds().includes('solved'));
 });
 
-test('a finger that lands while a turn still moves is answered at once', async () => {
+test('a finger that comes while a turn still moves waits, and the turn goes by quicker', async () => {
   const t = setUp();
+  t.game.start(3);
+  const [first] = LEVELS[2].plan;
+  t.tap({ star: first.from });
+  t.tap({ hole: first.to });
+  t.tap({ star: LEVELS[2].plan[1].from });
+  assert.equal(t.of('board.finish').length, 0, 'nothing is cut off');
+  assert.equal(t.of('board.hurry').length, 1);
+  assert.equal(t.of('board.lift').length, 1, 'she is not up yet');
+  await t.rest();
+  assert.equal(t.of('board.lift').length, 2, 'now she is');
+  assert.equal(t.of('ui.turned').length, 1);
+});
+
+test('the first turn of a new idea keeps its own pace, and the finger still counts', async () => {
+  const t = setUp();
+  t.game.start(1);
+  t.tap({ star: 0 });
+  t.tap({ hole: 2 });
+  t.tap({ star: 1 });
+  assert.equal(t.of('board.hurry').length, 0);
+  assert.equal(t.of('board.finish').length, 0);
+  await t.rest();
+  assert.equal(t.of('board.lift').length, 2);
+});
+
+test('in calm motion a finger cuts, and is answered at once', async () => {
+  const t = setUp({ calm: true });
   t.game.start(1);
   t.tap({ star: 0 });
   t.tap({ hole: 2 });
@@ -48,6 +79,18 @@ test('a finger that lands while a turn still moves is answered at once', async (
   assert.equal(t.of('board.lift').length, 2);
   await settled();
   assert.equal(t.of('ui.turned').length, 1, 'and only once');
+});
+
+test('a button that comes while a turn still moves waits too', async () => {
+  const t = setUp();
+  t.game.start(3);
+  const [first] = LEVELS[2].plan;
+  t.tap({ star: first.from });
+  t.tap({ hole: first.to });
+  t.callbacks().onUndo();
+  assert.equal(t.of('board.show').length, 0);
+  await t.rest();
+  assert.equal(t.of('board.show').length, 1);
 });
 
 test('a tap on the starfish that is up puts her back; a cancelled finger too', () => {
@@ -227,30 +270,44 @@ test('a winning move is never lost, also when the child leaves at once', async (
   assert.deepEqual(t.of('ui.solved'), [], 'no card on a screen that is gone');
 });
 
-test('a tap on Pip ends the animal’s way out', async () => {
+test('a tap on Pip lets the rest of the animal’s way out go by quicker', async () => {
   const t = setUp();
   t.game.start(1);
   await solveFirst(t);
   t.game.update(1);
   assert.equal(t.callbacks().skip(), true);
-  await settled();
+  assert.equal(t.of('board.hurry').length, 1);
+  assert.equal(t.of('board.skip').length, 1, 'only the one at the start of the level');
+  await t.free();
+  assert.equal(t.callbacks().skip(), true, 'a tap during the party brings the card');
   assert.equal(t.of('ui.solved').length, 1);
   assert.equal(t.callbacks().skip(), false);
 });
 
-test('a child who goes on tapping does not miss the animal: the first moment does not end it', async () => {
+test('in calm motion a tap ends the animal’s way out', async () => {
+  const t = setUp({ calm: true });
+  t.game.start(1);
+  await solveFirst(t);
+  t.game.update(1);
+  assert.equal(t.callbacks().skip(), true);
+  await settled();
+  t.game.update(1);
+  assert.equal(t.of('board.skip').length, 2);
+  assert.equal(t.of('ui.solved').length, 1);
+});
+
+test('a child who goes on tapping does not miss the animal: the first moment does not hurry it', async () => {
   const t = setUp();
   t.game.start(1);
   await solveFirst(t);
   t.game.update(0.5);
   t.tap({ hole: 0 });
   assert.equal(t.callbacks().skip(), true, 'and Pip offers nothing for it');
-  assert.deepEqual(t.of('board.skip').length, 1, 'only the one at the start of the level');
-  await settled();
-  assert.deepEqual(t.of('ui.solved'), []);
+  assert.equal(t.of('board.hurry').length, 0);
   t.game.update(0.5);
   t.tap({ hole: 0 });
-  await settled();
+  assert.equal(t.of('board.hurry').length, 1);
+  await t.card();
   assert.equal(t.of('ui.solved').length, 1);
 });
 

@@ -86,7 +86,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 - A tap counts for the nearest starfish, open hole or bubble within reach. The child never has to aim at the middle.
 - Tapping a starfish lifts her and rings the holes she can go to. Tapping her again puts her back. Tapping another one lifts that one instead.
 - Dragging does the same: she follows the finger, leans towards an open hole, and goes back when she is let go elsewhere.
-- **A finger is answered at once.** If something still swings, it stands still in its place in that same frame, and the tap counts.
+- **Every touch is answered.** If something still swings, the finger or button waits: the rest of the turn goes by in under half a second, and then what was asked happens. The turns of a level that shows something new keep their own pace the first time. In calm motion nothing waits: what swings stands still in its place in that same frame, and the tap counts. Where nothing else answers a touch, a ring shows under it, with a very soft tick.
 - A tap on the moon in the sky does what the moon button does, in a level and in the tide pool.
 - A tap that slides a little is still a tap.
 - Pip's words stand beside him, under the board. Where there is no room there they lie over the top of the board, and then they go at the first touch.
@@ -166,8 +166,9 @@ The first four are made and approved in movement. All the others are made and ha
 Made, and not yet judged by the owner: moray eel, lobster, jellyfish and anglerfish. The moray and the anglerfish are friendly ones, with big eyes, a smile and no teeth.
 
 - **At ebb the water comes back first,** so that the animal can swim.
-- **It takes at most five seconds. A tap ends it,** and the card is there.
-- **Calm:** the water is there and the animal is out, without the way there. It only sways a little.
+- **It takes at most five seconds. A tap lets the rest of it go by** in under half a second.
+- **Then the party.** Stars burst from the way out and from every starfish, one after another, the camera leans in, and the card comes after about a second, or at a tap.
+- **Calm:** the water is there and the animal is out, without the way there. It only sways a little. A tap ends the way out, and there are no stars and no lean; the card comes after 0.3 s.
 - **One animal moves at a time,** and only the places of its parts change. Under half a millisecond a frame on the build machine; not measured on an old iPad.
 
 ## 8. Pip and rewards
@@ -184,7 +185,7 @@ Pip guides and cheers, in a diving helmet as long as he is under water. He is no
 
 When a level is solved the sea is back before he cheers, so in this game he nearly always cheers swimming. Under the glass his paws stay below it. Under water he floats and falls slower. In calm motion he is simply there.
 
-- **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter. A child who is still tapping sees it first: a tap does not end the way out at once, and the card takes none until the fingers have rested for half a second.
+- **Ordinary level.** The animal gets out and waves, a low card with one large Next and a small Again. No prize, no counter. A child who is still tapping sees it first: a tap does not hurry the way out at once, and the card takes none until the fingers have rested for half a second. Play and Next go over to the level behind a wave in two colours of the sea (calm: a short fade); Again and Step back do not.
 - **The tide pool.** When all ten levels of a part are solved, one of its animals comes to live in Pip's pool. A tap on the moon there makes it ebb, and they sit on the stones; at flood they swim around, each in its own way. With twenty parts and fewer animals, a kind can come twice: the second one is small.
 - **Treasures.** Eight clever moments bring something for the pool, the first time only, the rarest first: a compass (the shortest way), a snail shell (a way of one's own), a moon fish (one tap on the moon), a shell horn (a sleeper woken), a little chest (many pieces), a clam with two pearls (two in one move), a sand dollar (no step back) and an anchor (kept trying). On the card stands what the child did.
 - At most one of these after a level. **Nothing shows what is still missing:** no empty places, no outlines, no counts. Praise says what the child did, never what the child is.
@@ -228,7 +229,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - Ebb and flood take 1.35 s and begin at the edge of the picture, so that the child sees the change come at once. Wood starts to swing when the waterline passes its starfish.
 - Every sound tells something: wood and iron knock, rise and sink differently. The moon draws a long soft wash of water.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
-- Calm motion (the system's setting or the game's own switch) stops swaying, confetti, schools of fish and overshoot. Pieces still turn to where they go, in a short even movement, because that shows what happens. The sea changes in 0.4 s.
+- Calm motion (the system's setting or the game's own switch) stops swaying, the stars of the party, schools of fish and overshoot. Pieces still turn to where they go, in a short even movement, because that shows what happens. The sea changes in 0.4 s.
 
 ## 11. The child test
 

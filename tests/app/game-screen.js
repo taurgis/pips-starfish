@@ -8,13 +8,13 @@ import { LEVELS } from '../../src/levels/index.js';
 /** Lets the promises of the pictures resolve. */
 export const settled = () => new Promise((resolve) => { setImmediate(resolve); });
 
-/** An object that records every call; `answers` gives what a call returns. */
-function recorder(calls, name, answers = {}) {
+/** An object that records every call; `answers` gives what a call returns, `values` what it is. */
+function recorder(calls, name, answers = {}, values = {}) {
   return new Proxy({}, {
-    get: (_target, method) => (...args) => {
+    get: (_target, method) => (method in values ? values[method] : (...args) => {
       calls.push([`${name}.${String(method)}`, ...args]);
       return answers[method]?.(...args);
-    },
+    }),
   });
 }
 
@@ -22,7 +22,7 @@ function recorder(calls, name, answers = {}) {
  * The board here is a row: a target is `at(x)` when x is its number, so that a
  * test taps holes by number. Its pictures end only when the test says so.
  */
-export function setUp({ solved = [], halfway = undefined } = {}) {
+export function setUp({ solved = [], halfway = undefined, calm = false } = {}) {
   const calls = [];
   let target = null;
   let finishPlay = () => {};
@@ -37,7 +37,7 @@ export function setUp({ solved = [], halfway = undefined } = {}) {
     screenOf: (what) => (what === 'pip' ? { x: 1, y: 2 } : { x: 90, y: 2 }),
     arrive: () => Promise.resolve(),
     rest: () => Promise.resolve(),
-  });
+  }, { calm, hurrying: false });
   let callbacks;
   const ui = recorder(calls, 'ui', { covers: () => null });
   const done = [...solved];
@@ -90,6 +90,12 @@ export function setUp({ solved = [], halfway = undefined } = {}) {
     free: async () => {
       finishFree();
       await settled();
+    },
+    /** The animal is out and the party is over: the card is up. */
+    card: async () => {
+      finishFree();
+      await settled();
+      game.update(1);
     },
     sounds: () => of('audio.sfx').map(([name]) => name),
     state: () => of('ui.sync').at(-1)[0],

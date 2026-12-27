@@ -33,10 +33,12 @@ const SCREENS = { createHome, createPrompts, createSettings };
  * @param {import('../contracts.js').Audio['sfx']} deps.sfx
  * @param {(canvas: HTMLCanvasElement) => import('../contracts.js').StageView} deps.createStage
  * @param {typeof SCREENS} [deps.screens]
+ * @param {(swap: () => void) => unknown} [deps.pass] goes over to the level with no hard cut; false: it
+ *   does not, as one is on its way already
  */
 export function createMenus({
   root, back, reader, install, levels, state, onPlay, playing, onUpdate, onSettled, onForget, sfx, createStage,
-  screens = SCREENS,
+  screens = SCREENS, pass = (swap) => swap(),
 }) {
   let updateReady = false;
   /** A crash that no grown-up has been asked about yet. */
@@ -97,14 +99,27 @@ export function createMenus({
     });
   }
 
+  /** A level is on its way behind the wave; `asked` counts up when the child goes elsewhere. */
+  let opening = false;
+  let asked = 0;
+
   /** Today's time is used up: Play says so, and a grown-up can add some right there. */
   function play(levelId) {
+    // A second tap on the way changes nothing.
+    if (opening) return;
     if (limitReached(state().save)) {
       prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: () => play(levelId) })) });
       return;
     }
-    home.close();
-    onPlay(levelId);
+    const turn = ++asked;
+    opening = true;
+    const went = pass(() => {
+      if (turn !== asked) return;
+      opening = false;
+      home.close();
+      onPlay(levelId);
+    });
+    if (went === false) opening = false;
   }
 
   const home = screens.createHome(root, {
@@ -191,6 +206,8 @@ export function createMenus({
     },
     /** @param {'start'|'map'} [name] the sea map lies over the start screen */
     showHome(name = 'start') {
+      opening = false;
+      asked += 1;
       home.open('start');
       if (name === 'map') home.open('map');
       askAboutCrash();

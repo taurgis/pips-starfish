@@ -1,7 +1,6 @@
 /**
  * @file Small things that come and go: bubbles where wood lives or a piece plunges, sand that jumps
- * where something lands, and confetti for a feast. One draw call of small flat squares. Calm motion
- * has none of them.
+ * where something lands. One draw call of small flat squares. Calm motion has none of them.
  */
 
 import {
@@ -9,9 +8,8 @@ import {
 } from 'three';
 
 const MOST = 90;
-const KIND = { bubble: 0, dot: 1, paper: 2 };
+const KIND = { bubble: 0, dot: 1 };
 const SAND = ['#efd391', '#e5c27c', '#cdae72'];
-const PAPER = ['#ff6f61', '#19b8d0', '#ffc531', '#a27be8', '#5fbf4d'];
 
 const VERTEX = /* glsl */`
   attribute vec4 paint; // colour, kind
@@ -49,10 +47,9 @@ const FRAGMENT = /* glsl */`
 `;
 
 const matrix = new Matrix4();
-const turn = new Quaternion();
+const upright = new Quaternion();
 const spot = new Vector3();
 const size = new Vector3();
-const AXIS = new Vector3(0, 0, 1);
 
 export function createEffects() {
   const square = new PlaneGeometry(1, 1);
@@ -76,11 +73,11 @@ export function createEffects() {
 
   const between = (/** @type {number} */ a, /** @type {number} */ b) => a + Math.random() * (b - a);
 
-  /** @param {Partial<{ x: number, y: number, z: number, vx: number, vy: number, pull: number, drag: number, long: number, r: number, spin: number, flat: number }> & { x: number, y: number, kind: number, colour: string }} part */
+  /** @param {Partial<{ x: number, y: number, z: number, vx: number, vy: number, pull: number, drag: number, long: number, r: number }> & { x: number, y: number, kind: number, colour: string }} part */
   function add(part) {
     if (parts.length >= MOST) parts.shift();
     colour.set(part.colour);
-    parts.push({ z: 0.9, vx: 0, vy: 0, pull: 0, drag: 0, long: 1, r: 0.08, spin: 0, flat: 1, t: 0, rgb: [colour.r, colour.g, colour.b], ...part });
+    parts.push({ z: 0.9, vx: 0, vy: 0, pull: 0, drag: 0, long: 1, r: 0.08, t: 0, rgb: [colour.r, colour.g, colour.b], ...part });
   }
 
   const bubble = (x, y, spread, rise) => add({
@@ -123,16 +120,6 @@ export function createEffects() {
       }
       if (what === 'glug') for (let i = 0; i < 4; i += 1) bubble(x, y + 0.1, 0.3, 0.8);
     },
-    /** Paper from above, between these edges. */
-    confetti(left, right, top) {
-      if (calm) return;
-      for (let i = 0; i < MOST; i += 1) {
-        add({
-          x: between(left, right), y: top + between(0, 4), z: between(1.5, 3), vx: between(-0.3, 0.3), vy: between(-2.6, -1.4),
-          long: 3.6, r: between(0.09, 0.15), spin: between(2, 7), flat: 0.6, kind: KIND.paper, colour: PAPER[i % PAPER.length],
-        });
-      }
-    },
     /** @param {number} dt */
     update(dt) {
       if (!parts.length) return;
@@ -148,10 +135,8 @@ export function createEffects() {
       parts = parts.filter((p) => p.t < p.long);
       parts.forEach((p, i) => {
         const grow = Math.min(1, p.t * 9);
-        const flutter = p.spin ? Math.abs(Math.cos(p.t * p.spin)) * 0.9 + 0.1 : 1;
-        turn.setFromAxisAngle(AXIS, p.spin ? Math.sin(p.t * p.spin * 0.6 + i) : 0);
         const wide = p.r * 2 * grow;
-        matrix.compose(spot.set(p.x + (p.spin ? Math.sin(p.t * 3 + i) * 0.2 : 0), p.y, p.z), turn, size.set(wide * flutter, wide * p.flat, 1));
+        matrix.compose(spot.set(p.x, p.y, p.z), upright, size.set(wide, wide, 1));
         object.setMatrixAt(i, matrix);
         paints.array.set([p.rgb[0], p.rgb[1], p.rgb[2], p.kind], i * 4);
         fades.array[i] = Math.min(1, (p.long - p.t) / (p.long * 0.35));

@@ -29,7 +29,7 @@ const FORWARD = [0.05, 0.38];
  * A starfish on the rim of the porthole makes room for it: her middle comes at least this far
  * outside the glass, and she is there before the animal comes forward.
  */
-const ROOM = 0.55;
+const ROOM = 0.6;
 const ROOM_S = 0.25;
 
 export function createFriend() {
@@ -101,6 +101,8 @@ export function createFriend() {
     /** On its way out, or out. */
     get freed() { return out !== null; },
     get moving() { return Boolean(out?.done); },
+    /** Seconds of the way out still to come. */
+    get left() { return out ? Math.max(0, out.rise + out.long - out.t) : 0; },
     /** Where to look for it, or null while it waits. @returns {[number, number]|null} */
     get spot() {
       if (!out) return null;

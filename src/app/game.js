@@ -1,24 +1,26 @@
 /**
  * @file The game screen: it connects the session (what happens), the board (the
  * picture), the play buttons and the sound. The rules are always ahead of the
- * picture, so a finger is answered at once: what still moves stands still in its
- * place first (docs/architecture.md section 2). A broken animation or sound never
- * ends a level.
+ * picture. A finger that comes while a turn still moves waits while the rest of it
+ * goes by quicker (answer.js); in calm motion the picture is cut to where the state
+ * says (docs/architecture.md section 2). A broken animation or sound never ends a
+ * level.
  */
 
 import { isOpen, levelAt, nextLevel, otherLevel, PARTS } from '../shared/campaign.js';
 import { readInsets } from '../ui/base/layout.js';
 import { createPlayUi } from '../ui/play/index.js';
 import { nearerThanPip, stopsOf, tapReach } from './aim.js';
+import { createAnswer } from './answer.js';
+import { createEnding } from './ending.js';
 import { guard, waited } from './guard.js';
 import { createHopeless } from './hopeless.js';
 import { createKept } from './kept-level.js';
 import { createPlaceAhead } from './place-ahead.js';
 import { createTouch } from './touch.js';
 
-/** For this long after the last move a tap does not end the animal's way out: a child who is still
- *  tapping would miss it, and the card with it. In seconds. */
-const KEEP_S = 0.8;
+/** While the rest of a turn hurries by, only what it brought is heard. */
+const BROUGHT = new Set(['wake', 'up', 'down', 'pop', 'out']);
 
 /** The room the buttons take, and what a card asks for on top of that. */
 function widest(insets, covers) {
@@ -50,11 +52,13 @@ function widest(insets, covers) {
  * @param {typeof readInsets} [deps.insets] likewise
  * @param {Parameters<typeof createPlaceAhead>[0]['run']} [deps.prepareAhead] likewise
  * @param {Parameters<typeof createKept>[0]} [deps.halfway] the half-played level in the save
+ * @param {Parameters<typeof createAnswer>[0]['marks']} [deps.marks] the ring and the tick of a touch
+ * @param {(swap: () => void) => unknown} [deps.pass] goes over to another level with no hard cut
  */
 export function createGame({
   root, board, audio, reader, levels, placeFor, onSolved, solved, restNow, onMoreTime, leftHanded, onSoundOn,
   known, onKnown, onHome, onMap, showPart, releaseFingers = () => {}, createUi = createPlayUi, insets = readInsets, prepareAhead,
-  halfway = { get: () => null, set() {} },
+  halfway = { get: () => null, set() {} }, marks = { ring() {}, tick() {} }, pass = (swap) => swap(),
 }) {
   /** @type {import('../contracts.js').Level|null} */
   let level = null;
@@ -66,15 +70,17 @@ export function createGame({
   let done = false;
   /** A turn whose picture is still running. */
   let turning = null;
-  /** The animal is getting out, and for how long now. */
-  let freeing = false;
-  let freeFor = 0;
+  /** The level was not solved before: what it shows for the first time keeps its own pace. */
+  let first = false;
   /** Counts up at every change of level, so that what was on its way knows that it is over. */
   let run = 0;
 
   const sound = (name, detail) => guard(() => audio.sfx(name, detail));
   /** What the board reports while it moves is heard at that moment. */
-  const cue = (name, detail) => sound(name === 'out' ? `animal-${detail?.sound ?? 'step'}` : name, detail);
+  const cue = (name, detail) => {
+    if (board.hurrying === true && !BROUGHT.has(name)) return;
+    sound(name === 'out' ? `animal-${detail?.sound ?? 'step'}` : name, detail);
+  };
   const ahead = createPlaceAhead({ board, levels, placeFor, run: prepareAhead });
   const touch = createTouch({
     board,
@@ -94,17 +100,31 @@ export function createGame({
     },
   });
 
+  const ending = createEnding({ board, ui: () => ui, sound });
+  const isPlaying = () => Boolean(play) && !done;
+  const answer = createAnswer({
+    board,
+    touch,
+    marks,
+    shown: () => Boolean(play),
+    open: isPlaying,
+    moving: () => Boolean(turning),
+    fresh: () => first && level.role === 'show' && turning?.seenBefore === false,
+    skip: (quiet) => ending.skip(quiet),
+    cut: settle,
+  });
+
   const ui = createUi(root, {
     onUndo: undo,
-    onRestart: () => back((session) => session.again(), (visit) => visit.again()),
+    onRestart: again,
     onMoon: moon,
     onHelp: help,
     onHand: (at) => guard(() => board.hand(at)),
-    skip,
+    skip: () => ending.skip(),
     boardTap,
     showPart,
-    onNext: () => start(nextLevel(solved(), levels.length)),
-    onOther: () => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length)),
+    onNext: () => pass(() => start(nextLevel(solved(), levels.length))),
+    onOther: () => pass(() => start(otherLevel(solved(), levels.length) ?? nextLevel(solved(), levels.length))),
     onAgain: () => start(level.id),
     onHome: () => onHome(),
     onMap: () => onMap(),
@@ -143,12 +163,19 @@ export function createGame({
     landed(turning);
   }
 
-  /** The picture of a turn has come to rest. */
+  /** As `settle`, and so is everything that waited for it: a move that was asked for is never lost. */
+  function flush() {
+    do settle();
+    while (isPlaying() && answer.next());
+  }
+
+  /** The picture of a turn has come to rest. @returns {boolean} it had not yet */
   function landed(mine) {
-    if (turning !== mine) return;
+    if (turning !== mine) return false;
     turning = null;
     ui.turned(mine.turn, mine.seenBefore);
     if (play.session.solved) finish();
+    return true;
   }
 
   /** @param {import('../contracts.js').Move} move */
@@ -166,7 +193,7 @@ export function createGame({
     guard(() => board.help(null));
     guard(() => board.hand(null));
     sync();
-    waited(() => board.play(next, cue)).then(() => landed(mine));
+    waited(() => board.play(next, cue)).then(() => { if (landed(mine)) answer.drain(); });
   }
 
   /** A button or a key may act on the level: it is open, unsolved and at rest. */
@@ -176,6 +203,7 @@ export function createGame({
   }
 
   function moon() {
+    if (answer.waits()) return answer.later(moon);
     if (!ready() || !level.moon) return;
     touch.putBack();
     turn({ moon: true });
@@ -200,10 +228,17 @@ export function createGame({
   }
 
   function undo() {
+    if (answer.waits()) return answer.later(undo);
     back((session) => session.undo(), (visit) => visit.back());
   }
 
+  function again() {
+    if (answer.waits()) return answer.later(again);
+    back((session) => session.again(), (visit) => visit.again());
+  }
+
   function help() {
+    flush();
     if (!ready()) return null;
     touch.putBack();
     const given = play.session.help();
@@ -214,15 +249,6 @@ export function createGame({
     if ('step' in given && given.step === 3) turn(given.move);
     else guard(() => board.help(given));
     return given;
-  }
-
-  /** @returns {boolean} the tap was for the animal's way out: it ended it, or came too soon for that */
-  function skip() {
-    if (!freeing) return false;
-    if (freeFor < KEEP_S) return true;
-    freeing = false;
-    guard(() => board.skip());
-    return true;
   }
 
   /**
@@ -241,7 +267,8 @@ export function createGame({
   function cancel() {
     run += 1;
     turning = null;
-    freeing = false;
+    ending.cancel();
+    answer.clear();
     releaseFingers();
     touch.reset();
     guard(() => board.drop());
@@ -264,11 +291,12 @@ export function createGame({
 
   function start(levelId) {
     // A turn that wins is never lost.
-    settle();
+    flush();
     cancel();
     if (play) kept.leave(play, done);
     level = levels.find((candidate) => candidate.id === levelId) ?? levels[0];
     const isNew = !solved().includes(level.id);
+    first = isNew;
     const opened = kept.open(level, !isNew);
     play = opened.play;
     done = false;
@@ -292,40 +320,24 @@ export function createGame({
     guard(() => ahead.ready(level, comingUp()));
   }
 
-  async function finish() {
+  function finish() {
     done = true;
+    answer.clear();
     const count = solved().length;
     const { isNew, earned } = onSolved(level.id, play.visit.moments());
     // Only now that the solving is stored.
     kept.done(level.id);
     const rest = restNow();
-    const mine = run;
-    freeing = true;
-    freeFor = 0;
-    ui.freeing(level.animal);
-    await waited(() => board.free(cue));
-    if (mine !== run) return;
-    freeing = false;
-    ui.freeing(null);
-    sound('solved');
-    guard(() => board.party());
-    ui.solved({
+    ending.start(level.animal, {
       isNew,
       earned,
       rest,
       last: count >= levels.length - 1 && solved().length >= levels.length,
       other: otherLevel(solved(), levels.length),
+    }, cue, () => {
+      fit();
+      guard(() => ahead.ready(level, comingUp()));
     });
-    fit();
-    guard(() => ahead.ready(level, comingUp()));
-    if (!earned) return;
-    if ('feat' in earned) {
-      sound('treasure');
-      return;
-    }
-    // A finished part ends calmly.
-    await waited(() => board.rest());
-    if (mine === run) sound('pool');
   }
 
   const api = {
@@ -333,26 +345,17 @@ export function createGame({
     /** For the warm-up behind the start screen: whatever the sea map can open, after `here`.
      * @param {import('../contracts.js').PlaceName} here */
     mapAhead: (here) => ahead.places(here, onTheMap()),
-    /** A finger on the board. A tap on a turn that still moves counts all the same.
-     * @returns {boolean} the finger took something */
-    down(x, y) {
-      if (skip() || !ready()) return false;
-      guard(() => board.hand(null));
-      return touch.down(x, y);
-    },
-    move(x, y) {
-      if (play && !done) touch.move(x, y);
-    },
-    up(x, y, moved) {
-      if (play && !done) touch.up(x, y, moved);
-    },
-    cancelFinger() {
-      if (play && !done) touch.cancel();
-    },
+    /** A finger on the board (answer.js). `down` returns true when it took something. */
+    down: answer.down,
+    move: answer.move,
+    up: answer.up,
+    cancelFinger: answer.cancel,
+    /** A press is waiting elsewhere (the named buttons): what moves may go by quicker. */
+    hurry: answer.hurry,
     moon,
     undo,
     close() {
-      settle();
+      flush();
       cancel();
       if (play) kept.leave(play, done);
       // The sea map may lie behind this: a child can pick another place there.
@@ -373,7 +376,7 @@ export function createGame({
       if (play && !done) ui.pipSaysAfter('play.lastOne', 'tired');
     },
     update(dt) {
-      if (freeing) freeFor += dt;
+      ending.update(dt);
       if (play && !done) {
         const { stuck } = play;
         hopeless.think(play, Boolean(turning));
@@ -385,7 +388,7 @@ export function createGame({
     /** A level is open and not yet solved: the time that counts as play. */
     get running() { return Boolean(play) && !done; },
     /** Something still moves. */
-    get busy() { return Boolean(turning) || freeing; },
+    get busy() { return Boolean(turning) || ending.busy; },
     /** For the buttons over the board: the level being played, and the hole of the starfish that is up. */
     get open() { return play && !done ? { session: play.session, lifted: touch.lifted } : null; },
     get levelId() { return level?.id ?? null; },

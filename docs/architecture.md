@@ -18,7 +18,7 @@ flowchart LR
 
 A move goes into `core/`, and out comes a **Turn**: everything that this move does, as data. Which pieces swing, how far and against whom, what leaves, who wakes. The board plays that Turn, the help, the coach, the clever moments and the level tools read it. The picture never decides a rule, and the rules never wait for an animation.
 
-Because the rules are ahead of the picture, a finger is always answered at once: `board.finish()` puts everything where the state already says it is.
+Because the rules are ahead of the picture, a finger is never lost. While a turn still moves it waits and `board.hurry()` lets the rest go by in under half a second (`app/answer.js`); in calm motion, and before a level changes, `board.finish()` puts everything where the state already says it is.
 
 ## 2. Contracts
 
@@ -50,6 +50,8 @@ Because the rules are ahead of the picture, a finger is always answered at once:
 | `render/stage/traffic.js`, `render/stage/fish.js` | What swims past on the start screen: `createTraffic(scene)`, with who comes and how in `SWIMMERS`; the small fish and the school. One passes at a time, is made a step every third update in the quiet before it and drawn once off the canvas. A new swimmer is a `pass` pose and one line in `SWIMMERS` |
 | `render/stage/pool*.js`, `ui/home/pool*.js`, `ui/play/part-end.js` | The tide pool: `createPoolScene` → `PoolScene`, with where things stand in `pool-layout.js` (no Three.js), and `createPoolScreen`. Each animal is measured as it is made and stands or swims far enough forward to stay out of the rock behind it; in a full pool neighbours swim at different depths and nearer to their own place, so that they pass and hardly touch. `part-end.js` is the card of a finished part, with its animal swimming in the canvas of the start screen (`PlayCallbacks.showPart`), or of a treasure |
 | `input/TapInput.js` | `createTapInput(canvas, handlers)` → `TapInput`. `tap` and `look`: a tap and the ring without a finger |
+| `app/answer.js`, `app/ending.js` | The finger and the buttons that wait while a turn moves, and the ring and tick of a touch; the animal's way out, the party and then the card |
+| pips-engine `feel/` | Hurry and waiting, the party, the burst and the lean, the ring and tick, the wave between levels. Their colours and the sound of the tick are this game's (`main.js`, `render/scene/party.js`, `audio/`) |
 | `app/board-stops.js`, `ui/play/board-names.js` | The named buttons over the board (pips-engine `ui/board-buttons`): where they stand, what they are called, and what a press did, said once. A press goes through `TapInput.tap`, so through the finger's own handlers |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. The play screen knows him only by the calls written there |
@@ -82,7 +84,8 @@ To know whether a level can still be won, all positions it can reach have to be 
 | `models.js`, `cast.js`, `scenery.js` | What a level is made of on the screen: the figures, the place, the sea, made again when the quality changes |
 | `host.js`, `friend.js` | Pip beside the board; the animal in the porthole and its way out |
 | `help.js`, `teach.js` | The three steps of help and the sag of a piece that can no longer leave; the hand that shows where to tap |
-| `effects.js`, `prepare.js`, `rehearse.js` | Splashes, bubbles, sand, confetti; work done ahead; the first level drawn once behind the start screen |
+| `finale.js`, `party.js` | The end of a level: the sea that comes back, the burst of stars and the lean; the clock of a hurried turn |
+| `effects.js`, `prepare.js`, `rehearse.js` | Splashes, bubbles, sand; work done ahead; the first level drawn once behind the start screen |
 | `props.js`, `ideas/` | One file for each idea, see below |
 | `guard.js`, `waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
@@ -228,7 +231,7 @@ docs/reference/         tested rules, level drafts, notes on the tunes and on Pi
 
 Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
-- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `audio/` also uses the shared engine's `pips-engine/audio/`.
+- `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `audio/` also uses the shared engine's `pips-engine/audio/`. `render/` also uses its `look/`, `fox/` and `feel/`.
 - A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
