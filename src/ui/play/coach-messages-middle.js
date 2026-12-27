@@ -15,7 +15,7 @@ export default {
     noHole: 'Nie ma wolnej dziurki. Dotknij księżyca!',
     full: 'Nie ma wolnej dziurki.',
     stuck: 'Tak się już nie uda. Krok wstecz!',
-    refused: { covered: 'Coś leży z przodu.', asleep: 'Ona jeszcze śpi.', held: 'Ona nie może teraz iść.' },
+    refused: { covered: 'Coś leży z przodu.', held: 'Ona nie może teraz iść.' },
     while: {
       up: 'Płynie w górę!', down: 'Plusk, na dno!', sand: 'Bęc, w piasek!',
       ebb: 'Woda odpływa. Wszystko wisi w dół.', flood: 'Woda wraca. Drewno chce w górę.',
@@ -48,7 +48,7 @@ export default {
     noHole: 'Boş delik yok. Aya dokun!',
     full: 'Boş delik yok.',
     stuck: 'Böyle artık olmaz. Bir adım geri!',
-    refused: { covered: 'Önünde bir şey var.', asleep: 'O hâlâ uyuyor.', held: 'O şimdi gidemez.' },
+    refused: { covered: 'Önünde bir şey var.', held: 'O şimdi gidemez.' },
     while: {
       up: 'Yukarı gidiyor!', down: 'Cump, dibe!', sand: 'Pat, kuma!',
       ebb: 'Su çekiliyor. Her şey aşağı sarkıyor.', flood: 'Su geliyor. Tahta yukarı çıkmak istiyor.',
@@ -80,7 +80,7 @@ export default {
     noHole: 'Tidak ada lubang kosong. Ketuk bulan!',
     full: 'Tidak ada lubang kosong.',
     stuck: 'Begini tidak bisa lagi. Mundur selangkah!',
-    refused: { covered: 'Ada sesuatu di depannya.', asleep: 'Dia masih tidur.', held: 'Dia belum bisa pergi.' },
+    refused: { covered: 'Ada sesuatu di depannya.', held: 'Dia belum bisa pergi.' },
     while: {
       up: 'Naik ke atas!', down: 'Byur, ke dasar!', sand: 'Pluk, di pasir!',
       ebb: 'Air surut. Semua menggantung ke bawah.', flood: 'Air datang. Kayu ingin naik.',
@@ -113,7 +113,7 @@ export default {
     noHole: 'Свободных дырок нет. Нажми на луну!',
     full: 'Свободных дырок нет.',
     stuck: 'Так уже не получится. Шаг назад!',
-    refused: { covered: 'Что-то лежит впереди.', asleep: 'Она ещё спит.', held: 'Ей пока не уйти.' },
+    refused: { covered: 'Что-то лежит впереди.', held: 'Ей пока не уйти.' },
     while: {
       up: 'Поплыло вверх!', down: 'Бульк, на дно!', sand: 'Плюх, на песок!',
       ebb: 'Вода уходит. Всё повисает.', flood: 'Вода идёт. Дерево хочет вверх.',
@@ -146,7 +146,7 @@ export default {
     noHole: 'لا ثقب فارغ. المس القمر!',
     full: 'لا ثقب فارغ.',
     stuck: 'لن ينجح الأمر هكذا. خطوة إلى الخلف!',
-    refused: { covered: 'هناك شيء أمامه.', asleep: 'ما زالت نائمة.', held: 'لا تستطيع الذهاب الآن.' },
+    refused: { covered: 'هناك شيء أمامه.', held: 'لا تستطيع الذهاب الآن.' },
     while: {
       up: 'ها هو يصعد!', down: 'طشش، إلى القاع!', sand: 'بُم، على الرمل!',
       ebb: 'الماء ينسحب. كل شيء يتدلّى.', flood: 'الماء يعود. الخشب يريد الصعود.',

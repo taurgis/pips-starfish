@@ -15,7 +15,7 @@ export default {
     noHole: 'Kein Loch frei. Tipp auf den Mond!',
     full: 'Kein Loch frei.',
     stuck: 'So geht es nicht mehr. Einen Schritt zurück!',
-    refused: { covered: 'Da liegt etwas davor.', asleep: 'Er schläft noch.', held: 'Er kann jetzt nicht weg.' },
+    refused: { covered: 'Da liegt etwas davor.', held: 'Er kann jetzt nicht weg.' },
     while: {
       up: 'Da geht es nach oben!', down: 'Platsch, auf den Grund!', sand: 'Plumps, in den Sand!',
       ebb: 'Das Wasser geht. Alles hängt herunter.', flood: 'Das Wasser kommt. Das Holz will hoch.',
@@ -48,7 +48,7 @@ export default {
     noHole: 'Aucun trou libre. Touche la lune !',
     full: 'Aucun trou libre.',
     stuck: 'Ça ne marche plus. Un pas en arrière !',
-    refused: { covered: 'Il y a quelque chose devant.', asleep: 'Elle dort encore.', held: 'Elle ne peut pas partir maintenant.' },
+    refused: { covered: 'Il y a quelque chose devant.', held: 'Elle ne peut pas partir maintenant.' },
     while: {
       up: 'Et hop, ça monte !', down: 'Plouf, au fond !', sand: 'Pouf, dans le sable !',
       ebb: 'L’eau s’en va. Tout pend vers le bas.', flood: 'L’eau revient. Le bois veut monter.',
@@ -81,7 +81,7 @@ export default {
     noHole: 'No queda agujero libre. ¡Toca la luna!',
     full: 'No queda agujero libre.',
     stuck: 'Así ya no sale. ¡Un paso atrás!',
-    refused: { covered: 'Hay algo delante.', asleep: 'Todavía duerme.', held: 'Ahora no puede irse.' },
+    refused: { covered: 'Hay algo delante.', held: 'Ahora no puede irse.' },
     while: {
       up: '¡Allá va, hacia arriba!', down: '¡Chof, al fondo!', sand: '¡Paf, en la arena!',
       ebb: 'El agua se va. Todo cuelga.', flood: 'El agua viene. La madera quiere subir.',
@@ -114,7 +114,7 @@ export default {
     noHole: 'Nenhum buraco livre. Toque na lua!',
     full: 'Nenhum buraco livre.',
     stuck: 'Assim não dá mais. Um passo atrás!',
-    refused: { covered: 'Tem algo na frente.', asleep: 'Ela ainda está dormindo.', held: 'Ela não pode sair agora.' },
+    refused: { covered: 'Tem algo na frente.', held: 'Ela não pode sair agora.' },
     while: {
       up: 'Lá vai, para cima!', down: 'Tchibum, para o fundo!', sand: 'Puf, na areia!',
       ebb: 'A água vai embora. Tudo fica pendurado.', flood: 'A água vem. A madeira quer subir.',
@@ -147,7 +147,7 @@ export default {
     noHole: 'Nessun buco libero. Tocca la luna!',
     full: 'Nessun buco libero.',
     stuck: 'Così non va più. Un passo indietro!',
-    refused: { covered: 'C’è qualcosa davanti.', asleep: 'Lei dorme ancora.', held: 'Ora non può andare.' },
+    refused: { covered: 'C’è qualcosa davanti.', held: 'Ora non può andare.' },
     while: {
       up: 'Su, verso l’alto!', down: 'Splash, sul fondo!', sand: 'Puf, nella sabbia!',
       ebb: 'L’acqua se ne va. Tutto penzola.', flood: 'L’acqua arriva. Il legno vuole salire.',
