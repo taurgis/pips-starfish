@@ -4,7 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { challengeWords } from '../../src/ui/base/parental-gate.js';
+import { challengeWords } from 'pips-engine/ui/base/parental-gate.js';
 import { key, LANDSCAPE, PORTRAIT, serveGame, shot } from './game.mjs';
 
 const game = serveGame();

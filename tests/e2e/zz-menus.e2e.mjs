@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { challengeWords } from '../../src/ui/base/parental-gate.js';
+import { challengeWords } from 'pips-engine/ui/base/parental-gate.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { arrived, key, quiet, serveGame, tap } from './game.mjs';
 

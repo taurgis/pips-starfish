@@ -37,7 +37,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `levels/index.js` | `LEVELS`, in order and without a gap |
 | `shared/campaign.js` | `LEVELS_PER_PART` (10), `PARTS` (place of each part), `partOf(id)`, `placeOf(id)`, `levelAt(part, n)`, `isOpen(id, solved)`, `nextLevel(solved, count)`, `otherLevel(solved, count)` |
 | `shared/animals.js` | `ANIMALS`: name, place, and which part brings it to the pool |
-| `shared/{play-time,pace,settings}.js` | As in Fireflies; `pace.js` is pips-engine's |
+| `shared/{play-time,pace,settings}.js` | The files of pips-engine at the paths they had: the sums of the play limits, the steady pace, the choices of the settings |
 | `render/engine/Engine.js` | `createEngine(canvas, { quality })` → `Engine`. The engine itself is pips-engine's (`look/Engine.js`); this file gives it the colours, the sun and the ink lines of this game, asks for `fresh` (fresher shade, lines in the hue of their figure, and the figures' line at every quality), and passes on `describeDevice` and `rest` |
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
@@ -56,7 +56,8 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. The play screen knows him only by the calls written there |
 | `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
-| `platform/`, `app/state.js`, `i18n/index.js` | As in Fireflies |
+| `platform/`, `app/state.js` | As in Fireflies |
+| `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: the bar of the close button (`dialog.js`, `dialog.css`), `more.js`, `own-messages.js`, the emblem of a notice and the look. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
 
 ### Moves name holes, not starfish
 Two starfish that change places give the same position, and the solver counts it as one. So a stored answer cannot say which starfish. The sketch did name them, and could point at the wrong one.
@@ -237,9 +238,9 @@ Checked by a test from A0:
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.
 
-**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach and the tide pool put their own name in front). `tests/i18n/` refuses a text that is missing or extra in any language, one that fills in other names than the English one, and a plural without a form its language needs.
+**Messages.** Each feature has one `messages.js` with one block per language. Where that would pass 400 lines, `messages.js` holds Dutch and English and `messages-{west,middle,asia}.js` the others (the coach and the tide pool put their own name in front). In `ui/base/`, `ui/prompts/` and `ui/settings/` the words are pips-engine's; what this game says its own way stands in `own-messages.js`. `tests/i18n/` refuses a text that is missing or extra in any language, one that fills in other names than the English one, and a plural without a form its language needs.
 
-**Styles.** Each feature has its own CSS file. Shared variables, buttons and dialogs are in `ui/base/`.
+**Styles.** Each feature has its own CSS file. The shared variables and the dialog with its bar are in `ui/base/`; the style sheets of buttons, the sum, focus and the turn screen are pips-engine's, imported there.
 
 **Browser tests** find buttons through `data-key`, never through text or class names.
 
@@ -323,7 +324,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 - **Water colour and added light.** `AdditiveBlending` disappears against a light sky at ebb. Paint light there.
 - **Straight up.** A piece that hangs exactly upside down could turn either way because of a rounding error. The rule says: against the clock. Within 0.001 radians it counts as exact.
 - **A starfish by number** (section 2).
-- **Taps on buttons.** `ui/base/slid-taps.js` says the click that a browser gives up after about 15 px of sliding; `ui/base/ghost-taps.js` drops the second of two quick taps at one place on two different buttons.
+- **Taps on buttons.** pips-engine's `ui/base/slid-taps.js` says the click that a browser gives up after about 15 px of sliding; its `ghost-taps.js` drops the second of two quick taps at one place on two different buttons.
 - **Touch on iOS.** `touch-action: none` on the canvas, `setPointerCapture`, and no long-press menu. The canvas of the board stops `touchmove` too: a quick swipe can set off a scroll that eats the next tap.
 - **The hook is weaker than the checks.** `npm run verify` has to end with exit code 0 by itself.
 - **CI.** Node 22 there and here. Time limits in tests run only on a local machine.
