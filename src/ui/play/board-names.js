@@ -5,7 +5,6 @@
  * see: never what would solve it.
  */
 
-import { samePlace, where } from '../../core/shape.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import messages from './board-messages.js';
 
@@ -44,14 +43,6 @@ export function pieceName(/** @type {Level} */ level, /** @type {number} */ piec
 
 export const list = (/** @type {string[]} */ words) => words.join(t('board.list'));
 
-/** The pieces that have a hole of their own round the starfish in this hole. */
-function heldBy(/** @type {Level} */ level, /** @type {State} */ state, /** @type {number} */ hole) {
-  return state.pieces.flatMap((pose, i) => {
-    const piece = level.pieces[i];
-    return pose && piece.holes.some((own) => samePlace(where(piece, pose, own), level.holes[hole])) ? [i] : [];
-  });
-}
-
 /**
  * @param {Object} now
  * @param {Level} now.level
@@ -59,15 +50,16 @@ function heldBy(/** @type {Level} */ level, /** @type {State} */ state, /** @typ
  * @param {readonly number[]} now.open the holes a starfish could go to
  * @param {number|null} now.lifted the hole of the starfish that is up
  * @param {(hole: number) => boolean} now.canLift
+ * @param {(hole: number) => number[]} now.holds the pieces that the starfish in this hole holds
  * @param {(what: Place) => { x: number, y: number }} now.at where a place is on the screen
  * @returns {BoardStop[]} in reading order: the holes row by row, then the bubbles
  */
-export function boardStops({ level, state, open, lifted, canLift, at }) {
+export function boardStops({ level, state, open, lifted, canLift, holds, at }) {
   const grid = gridOf(level);
   const stop = (id, /** @type {Place} */ what, name) => ({ id, ...at(what), name, what });
 
   const starName = (/** @type {number} */ hole) => {
-    const things = heldBy(level, state, hole).map((piece) => pieceName(level, piece));
+    const things = holds(hole).map((piece) => pieceName(level, piece));
     let name = things.length ? t('board.with', { things: list(things) }) : t('board.star');
     if (state.asleep.includes(hole)) name = t('board.asleep', { what: name });
     else if (!canLift(hole)) name = t('board.stuck', { what: name });

@@ -6,6 +6,7 @@
 
 import { createBoardButtons } from 'pips-engine/ui/board-buttons/board-buttons.js';
 import 'pips-engine/ui/board-buttons/board-buttons.css';
+import { through } from '../core/cover.js';
 import { t } from '../i18n/index.js';
 import { boardStops, happened } from '../ui/play/board-names.js';
 import { guard } from './guard.js';
@@ -34,7 +35,8 @@ export function createBoardStops({ root, canvas, board, game, input }) {
     const { session, lifted } = open;
     return boardStops({
       level: session.level, state: session.state, open: session.open, lifted,
-      canLift: (hole) => session.canLift(hole), at: (what) => board.screenOf(what),
+      canLift: (hole) => session.canLift(hole), holds: (hole) => through(session.level, session.state, hole),
+      at: (what) => board.screenOf(what),
     });
   }
 

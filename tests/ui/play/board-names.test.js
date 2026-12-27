@@ -1,6 +1,7 @@
 /** The names of the buttons over the board: every level, every language, and no two alike. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { through } from '../../../src/core/cover.js';
 import { createSession } from '../../../src/core/session.js';
 import { LOCALE_IDS, setLocale, t } from '../../../src/i18n/index.js';
 import { LEVELS } from '../../../src/levels/index.js';
@@ -11,7 +12,7 @@ const at = () => ({ x: 0, y: 0 });
 function stopsOf(session, lifted) {
   return boardStops({
     level: session.level, state: session.state, open: session.open, lifted,
-    canLift: (hole) => session.canLift(hole), at,
+    canLift: (hole) => session.canLift(hole), holds: (hole) => through(session.level, session.state, hole), at,
   });
 }
 

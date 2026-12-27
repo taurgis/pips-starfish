@@ -16,7 +16,7 @@ export default {
     moved: 'जगह बदली', gone: 'चला गया: {things}', swung: 'घूम गया: {things}', woke: 'एक तारा मछली जाग रही है',
     popped: 'बुलबुला फूट गया',
   },
-  zh: {
+  'zh-Hans': {
     board: '游戏板', stop: '{where}：{what}', where: '第{row}排第{place}个', star: '海星',
     with: '海星，抓着{things}', asleep: '{what}，在睡觉', stuck: '{what}，动不了', up: '{what}，拿起来了',
     hole: '空洞', bubble: '气泡，旁边是{thing}', wood: '木头', iron: '铁', float: '浮标',
