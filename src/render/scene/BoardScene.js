@@ -124,6 +124,7 @@ export function createBoard(engine) {
     still();
     compose();
     cast.stars.settle();
+    engine.compile?.(); // also what shows later, or a program is made in mid-play
     stir(0.3);
   }
 
