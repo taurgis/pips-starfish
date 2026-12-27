@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import { EXAMPLES } from '../../docs/reference/rules/levels.mjs';
 import { PLAIN as FIRST } from '../helpers/plain-levels.mjs';
 import { createSession } from '../../src/core/session.js';
+import { LEVELS } from '../../src/levels/index.js';
 import { createStudy } from '../../src/core/solver.js';
 import { nextHelp } from '../../src/core/help.js';
-import { act, keyOf, moves } from '../../src/core/rules.js';
+import { act, keyOf, moves, start } from '../../src/core/rules.js';
 import { board, random } from './boards.mjs';
 
 const ALL = [...FIRST, ...EXAMPLES];
@@ -103,6 +104,35 @@ test('help comes in three steps, and starts over after a move', () => {
   assert.deepEqual(session.help(), { step: 1, piece: 0 });
   assert.deepEqual(session.help(), { step: 2, move: { moon: true } });
   assert.equal(session.helped, 3);
+});
+
+test('the piece that wakes a sleeper is named, and is the first step of help', () => {
+  const level = LEVELS[15];
+  const session = createSession(level);
+  assert.equal(session.waker(), 2, 'the plank that the sea lifts');
+  assert.deepEqual(session.help(), { step: 1, piece: 2 });
+  session.play({ moon: true });
+  assert.equal(session.state.asleep.length, 0);
+  assert.equal(session.waker(), null, 'nobody sleeps any more');
+  // In every level with a sleeper that has to wake, there is one from the start.
+  for (const one of LEVELS.filter((each) => each.asleep?.length)) {
+    let state = start(one);
+    let wakes = false;
+    for (const move of one.plan) {
+      const turn = act(one, state, move);
+      wakes ||= turn.woken.length > 0;
+      state = turn.state;
+    }
+    if (wakes) assert.notEqual(createSession(one).waker(), null, `level ${one.id}`);
+  }
+});
+
+test('nothing can go wrong where the moon first meets a sleeper: the first tap on it wakes her', () => {
+  const level = LEVELS.find((one) => one.moon && one.asleep?.length);
+  const study = createStudy(level);
+  while (!study.run(100));
+  assert.ok(study.nodes.every((node) => node.left >= 0));
+  assert.equal(act(level, start(level), { moon: true }).woken.length, 1);
 });
 
 test('help works before the level has been thought about', () => {

@@ -26,7 +26,6 @@ export default {
     stuck: 'Zo lukt het niet meer. Eén stap terug!',
     refused: {
       covered: 'Daar ligt iets voor.',
-      asleep: 'Zij slaapt nog.',
       held: 'Zij kan nu niet weg.',
     },
     while: {
@@ -79,7 +78,6 @@ export default {
     stuck: "This won't work any more. One step back!",
     refused: {
       covered: 'Something is in front of it.',
-      asleep: 'She is still asleep.',
       held: 'She cannot leave now.',
     },
     while: {

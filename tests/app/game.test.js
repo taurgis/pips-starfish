@@ -161,6 +161,15 @@ test('a closed hole shakes what lies over it', () => {
   assert.equal(t.of('board.play').length, 0);
 });
 
+test('a tap on a sleeper lights the piece that can wake her', () => {
+  const t = setUp();
+  t.game.start(16);
+  t.tap({ star: 0 });
+  assert.deepEqual(t.of('ui.refused').at(-1), ['asleep', { star: 0 }]);
+  assert.deepEqual(t.of('board.help').at(-1), [{ step: 1, piece: 2 }]);
+  assert.equal(t.of('board.play').length, 0);
+});
+
 test('a tap on the hole the crab sits in is answered with a sound, and no words', () => {
   const t = setUp();
   // one in which nothing but the crab shuts her hole

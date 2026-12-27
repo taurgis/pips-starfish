@@ -50,6 +50,9 @@ export function createTouch({ board, session, play, refused, changed, lifting, a
     putBack();
     if (now.state.asleep.includes(hole)) {
       refused('asleep', { star: hole });
+      // Not only that she sleeps, also what can wake her: that piece glows.
+      const piece = now.waker?.() ?? null;
+      if (piece !== null) guard(() => board.help({ step: 1, piece }));
       return false;
     }
     const { open } = now;
