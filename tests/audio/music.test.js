@@ -11,7 +11,7 @@ import { stepSecondsFor } from 'pips-engine/audio/music/sequencer.js';
 import { busGains } from 'pips-engine/audio/mixer.js';
 import { DEFAULT_VOLUMES } from '../../src/shared/settings.js';
 import { root } from '../helpers/files.mjs';
-import { FakeContext } from './fake-audio.js';
+import { FakeContext } from 'pips-engine/testing/fake-audio.js';
 
 const ids = Object.keys(THEMES);
 const pc = (n) => ((n % 12) + 12) % 12;

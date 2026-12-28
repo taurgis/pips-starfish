@@ -6,7 +6,7 @@ import { createState } from '../../src/app/state.js';
 import { grantExtraTime } from '../../src/platform/play-limits.js';
 import { loadStore, saveStore } from '../../src/platform/store.js';
 import { EXTRA_MINUTES, limitReached } from '../../src/shared/play-time.js';
-import { installBrowser } from './fake-browser.js';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 
 const parts = {
   audio: { setVolumes() {}, setMuted() {} },

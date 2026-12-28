@@ -1,5 +1,5 @@
 /** What this game's Pip adds to the fox of fox.test.js (pip/diver.js): his diving bubble and the water. */
-import { assertStill, holding } from '../../helpers/still.js';
+import { assertStill, holding } from 'pips-engine/testing/still.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BackSide, Vector3 } from 'three';
