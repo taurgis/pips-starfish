@@ -3,6 +3,7 @@
  */
 
 import { createMarks, createPieces, createStars } from '../figures/index.js';
+import { faceAt } from '../figures/sight.js';
 import { soak } from '../sea/index.js';
 import { BOARD_IDEAS } from './ideas/index.js';
 
@@ -19,12 +20,18 @@ const LOOKS = Object.assign({}, ...BOARD_IDEAS.map((idea) => idea.looks ?? {}));
 /**
  * @param {any} root
  * @param {import('../../contracts.js').QualityPreset} preset
+ * @param {import('../figures/sight.js').Eye} [eye] the camera: the starfish and the signs are drawn
+ *   so that they are seen in the middle of their holes
  */
-export function createCast(root, preset) {
+export function createCast(root, preset, eye) {
   const pieces = createPieces(PIECES, { preset, looks: LOOKS });
   const stars = createStars(STARS, { preset });
   const marks = createMarks({ preset });
   root.add(pieces.group, stars.group, marks.group);
+  if (eye) {
+    stars.seenFrom(eye);
+    marks.seenFrom(eye);
+  }
 
   /** How each piece is set, filled again each frame. */
   const hows = Array.from({ length: PIECES }, () => ({ z: undefined, scale: 1 }));
@@ -34,6 +41,10 @@ export function createCast(root, preset) {
   let signed = false;
   /** @type {Level|null} */
   let level = null;
+
+  /** How deep lies what is seen at a place of the picture (`figures/sight.js`). */
+  const face = (pic, at) => faceAt(level.pieces, pic.pieces, at.x, at.y);
+  const laid = (pic, sign) => (sign ? { x: sign.x, y: sign.y, over: sign.over, face: face(pic, sign) } : null);
 
   return {
     pieces,
@@ -52,7 +63,12 @@ export function createCast(root, preset) {
     },
     /** Write one picture. @param {Picture} pic */
     write(pic) {
-      for (let i = 0; i < pic.stars.length; i += 1) stars.set(i, pic.stars[i]);
+      // For the ideas too, which draw things on a starfish.
+      pic.eye = eye;
+      for (let i = 0; i < pic.stars.length; i += 1) {
+        pic.stars[i].face = face(pic, pic.stars[i]);
+        stars.set(i, pic.stars[i]);
+      }
       for (let i = 0; i < pic.pieces.length; i += 1) {
         const shown = pic.pieces[i];
         const how = hows[i];
@@ -65,9 +81,9 @@ export function createCast(root, preset) {
       signed = marked;
       turn = 1 - turn;
       const next = signs[turn];
-      next.rings = pic.rings;
-      next.halo = pic.halo;
-      next.hand = pic.hand;
+      next.rings = pic.rings.map((ring) => laid(pic, ring));
+      next.halo = laid(pic, pic.halo);
+      next.hand = laid(pic, pic.hand);
       next.glow = pic.glow === null ? null : { piece: level.pieces[pic.glow], pose: pic.pieces[pic.glow].pose, index: pic.glow };
       marks.set(next);
     },

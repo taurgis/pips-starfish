@@ -90,6 +90,8 @@ To know whether a level can still be won, all positions it can reach have to be 
 | `props.js`, `ideas/` | One file for each idea, see below |
 | `guard.js`, `waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
+A starfish is drawn well before the wall, so that no piece covers her face, and the camera looks from one point: drawn at the place of her hole she would be seen beside it, towards the edge of the picture. So she, the rings, the halo and the hand are drawn a little nearer to the middle, by as much as lies between them and what they are seen on (`render/figures/sight.js`). Only the drawing moves: the picture, the rules and the fingers know the hole itself. A new thing that has to be seen in a hole goes the same way.
+
 The picture is built once a frame, in `update`. Because it is painted from the state each time, ending a movement early is only dropping what lies over it. A part that throws is left out and reported, and the turn still ends where the state says.
 
 ### The save
