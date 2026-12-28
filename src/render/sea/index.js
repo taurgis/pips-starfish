@@ -43,6 +43,10 @@ export function createSea(preset) {
     set(y) {
       water.uSeaY.value = y;
     },
+    /** Extra clear: nothing small drifts past the board. */
+    setExtraClear(on) {
+      if (bubbles) bubbles.visible = !on;
+    },
     get height() { return water.uSeaY.value; },
     /** With calm motion the waves, rays and bubbles stand still. */
     update(dt, calm) {

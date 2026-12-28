@@ -231,6 +231,7 @@ A play-time limit never stops a level. A break is only a nudge.
 - Ebb and flood take 1.35 s and begin at the edge of the picture, so that the child sees the change come at once. Wood starts to swing when the waterline passes its starfish.
 - Every sound tells something: wood and iron knock, rise and sink differently. The moon draws a long soft wash of water.
 - Sound is off the first time, with one friendly invitation. Off means off, also for reading aloud. With sound off the speaker in Pip's bubble is struck through; a tap on the bubble then shows a "Sound on" button in it, and the next tap puts the sound on and reads the line. So no tap there is dead, and no sound comes unasked.
+- **Extra clear,** a switch of a grown-up (settings, accessibility), off unless it is put on; on by itself where the device asks for more contrast. The surroundings of a place fade further into the sea and lose most of their colour, the edge round a piece and a starfish gets a quarter wider (on Battery saver it is wide already), no small bubbles drift through the water, and no stars burst from the way out. Nothing else changes.
 - Calm motion (the system's setting or the game's own switch) stops swaying, the stars of the party, schools of fish and overshoot. Pieces still turn to where they go, in a short even movement, because that shows what happens. The sea changes in 0.4 s. Pip holds his pose: only his breath and his blinks go on.
 
 ## 11. The child test
