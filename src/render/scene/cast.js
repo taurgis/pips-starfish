@@ -44,7 +44,7 @@ export function createCast(root, preset, eye) {
 
   /** How deep lies what is seen at a place of the picture (`figures/sight.js`). */
   const face = (pic, at) => faceAt(level.pieces, pic.pieces, at.x, at.y);
-  const laid = (pic, sign) => (sign ? { x: sign.x, y: sign.y, over: sign.over, face: face(pic, sign) } : null);
+  const laid = (pic, sign) => (sign ? { x: sign.x, y: sign.y, over: sign.over, r: sign.r, face: face(pic, sign) } : null);
 
   return {
     pieces,

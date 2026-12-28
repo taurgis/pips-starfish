@@ -24,7 +24,7 @@ import { turnAbout } from './motion.js';
  * the piece itself). `bubbles`: where the bubble of a piece is, when an idea draws it somewhere else
  * than the middle of its piece. `passing`: the animal is on its way out.
  * @typedef {{ stars: PicStar[], pieces: PicPiece[], sea: number, bubbles: (Point | null)[],
- *             rings: { x: number, y: number, over?: boolean }[], halo: { x: number, y: number } | null,
+ *             rings: { x: number, y: number, over?: boolean, r?: number }[], halo: { x: number, y: number } | null,
  *             glow: number | null, hand: { x: number, y: number } | null, passing: boolean,
  *             eye?: import('../figures/sight.js').Eye }} Picture
  */
