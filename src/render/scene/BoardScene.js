@@ -363,6 +363,8 @@ export function createBoard(engine) {
       effects.setCalm(calm);
       stir(0.2);
     },
+    /** @param {boolean} on */
+    setExtraClear(on) { engine.setExtraClear?.(on); models.setExtraClear(on); festive.setExtraClear(on); stir(0.3); },
     /** @param {QualityPreset} next */
     setQuality(next) {
       models.setQuality(next, now.calm);

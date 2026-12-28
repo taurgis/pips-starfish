@@ -92,6 +92,7 @@ function fakeStage(log) {
     at: (x) => (x < 100 ? 'octopus' : null),
     dance(key) { log.push(['dance', key]); },
     setCalm() {},
+    setExtraClear() {},
     setQuality(choice) { log.push(['setQuality', choice]); },
     update() { return true; },
     resize() {},

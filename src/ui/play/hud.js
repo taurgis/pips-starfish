@@ -26,7 +26,7 @@ export function createHud(level, on) {
     el('span', { class: 'play-word', text: t('play.moon') }),
   ]);
   const undo = button('undo', on.onUndo, 'play-undo', labelled('undo', 'undo'));
-  const restart = button('restart', on.onRestart, 'btn--small play-again', labelled('restart', 'restart'));
+  const restart = button('restart', on.onRestart, 'btn--small play-again', labelled('restart', 'again'));
   const bar = el('div', { class: 'play-bottom' }, [restart, undo, moon]);
 
   const line = el('span', { class: 'play-line-text', 'aria-live': 'polite' });

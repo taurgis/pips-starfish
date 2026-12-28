@@ -166,7 +166,7 @@
  *   readonly beat: number,
  *   resize(): void, setQuality(preset: QualityPreset): void, nextLevel(): void,
  *   setBackground(color: number): void, render(lively?: boolean): void, dispose(): void, compile?(): Promise<unknown>,
- *   setPlace?(place: any): void }} Engine */
+ *   setPlace?(place: any): void, setExtraClear?(on: boolean): void }} Engine */
 
 /**
  * One place of the journey (`render/places/<name>.js`). `build` gives everything that stays from
@@ -197,6 +197,7 @@
  *  steps that paint the far bottom of a place to come, so that `look` has no long wait for it. */
 /** @typedef {{ object: any, look(place: Place): void, ahead(place: Place): (() => unknown)[],
  *              set(y: number): void, readonly height: number,
+ *              setExtraClear(on: boolean): void,
  *              update(dt: number, calm: boolean): void, dispose(): void }} Sea */
 
 /** @typedef {'grip'|'push'|'bump'|'puff'|'splash'|'step'|'flap'|'out'} AnimalSound */
@@ -270,7 +271,7 @@
  *   screenOf(what: Target): ScreenPoint,
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead(place: Place, level?: Level): Iterable<() => unknown>,  rehearse?(level: Level, state: State, place: Place): Iterable<() => unknown>,
- *   setCalm(calm: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
+ *   setCalm(calm: boolean): void, setExtraClear(on: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
  *   pipMood(mood: PipMood): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */

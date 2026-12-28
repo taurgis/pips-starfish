@@ -42,7 +42,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
-| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js`; how its surroundings step back behind the wreck is `mist.js`, which the board and the engine take with `engine.setPlace` |
+| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js`; how its surroundings step back behind the wreck is `mist.js`, which the board and the engine take with `engine.setPlace`. In "Extra clear" (`Board.setExtraClear`) the engine makes that mist stronger (here towards the sea itself), `mist.js` sets the edge a quarter wider rather than the engine's 1.7, the sea has no small bubbles and `scene/party.js` throws no stars |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
 | `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble, who moves the same on a slow device (`steady`). `pipSteps(preset)` makes his shape ahead, a part a frame. The fox himself, swimming too, is the shared engine's (`pips-engine/fox/`), the same in every Pip game that takes it: `createPip({ swim: SWIM })` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
@@ -104,7 +104,7 @@ Key `pip-starfish.v1`, with `pip-starfish.v1.backup`.
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 4) |
 | `halfway: Halfway \| null` | The level that was left half played: the moves that lead to where it was (Step back takes the last one off), a mark of the board, and what the visit had counted (`app/kept-level.js`). Written at every move. The move that solves it is not stored: the entry goes when the solving is stored. On another board it is not used |
-| `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
+| `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
 - **One writer.** Only `app/state.js` calls `saveStore`; a reset and an import are written by `store.js` itself. Nobody changes the save object in place.
 - **Two tabs.** What this tab added is laid on top of what the other tab stored (`app/merge-saves.js`).
