@@ -55,6 +55,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `app/board-stops.js`, `ui/play/board-names.js` | The named buttons over the board (pips-engine `ui/board-buttons`): where they stand, what they are called, and what a press did, said once. A press goes through `TapInput.tap`, so through the finger's own handlers |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. The play screen knows him only by the calls written there |
+| `ui/home/map.js` | `createMap` → the map. The way with its stops, the levels of a part, the way back and what is reached are those of all Pip games, from `pips-engine/ui/walk/` (`map.js`, `map.css`, `progress.js`); this file and `map.css` beside it give them this game's parts, drawings, words and colours |
 | `ui/home/places/` | The pictures of the map: each place without its sky, Pip, and `places.css`. Made by `npm run map -- <this checkout>` in pips-engine from `tools/map-scenes.js`; `walk.css` of pips-engine lays them on the walk. Make them again when a place or Pip changes. Loaded with the map, kept offline |
 | `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
 | `platform/`, `app/state.js` | As in Fireflies |

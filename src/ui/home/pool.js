@@ -31,7 +31,7 @@ const VOICES = /** @type {Record<string, SoundName>} */ ({
  * @param {import('./progress.js').LiveLevel[]} levels @param {number[]} solved
  */
 export function poolAnimals(levels, solved) {
-  return partsOf(levels, solved).filter((part) => part.lit).flatMap(({ part }) => {
+  return partsOf(levels, solved).filter((part) => part.finished).flatMap(({ part }) => {
     const animal = animalOfPart(part);
     return animal ? [{ part, ...animal, key: animal.small ? `${animal.name}:small` : animal.name }] : [];
   });

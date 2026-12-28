@@ -31,7 +31,7 @@ for (const { name, solved, next, place, beside, signs, lit } of STATES) {
     at.home.open('start');
     at.tap('map');
     assert.equal(starts(at, 'part-').length, signs);
-    assert.equal(at.byClass('is-lit').filter((node) => node.classList.contains('home-stop')).length, lit);
+    assert.equal(at.byClass('is-done').filter((node) => node.classList.contains('home-stop')).length, lit);
     // Nothing tells what is missing: no lock, no empty sign, no count.
     assert.equal(at.words().some((word) => /\b(of|van)\b|\/|%/.test(word)), false);
   });
