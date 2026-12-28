@@ -20,7 +20,7 @@ import { INK } from '../../shared/colors.js';
 import { animalSteps, createAnimal } from '../animals/index.js';
 import { addLights } from '../engine/lights.js';
 import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
-import { createPip, pipSteps } from '../pip/diver.js';
+import { createPip, FLOAT, pipSteps } from '../pip/diver.js';
 import { placeFor } from '../places/index.js';
 import { passTime, TIDE, water } from '../sea/water.js';
 import { arrive, ARRIVE_S } from './arrival.js';
@@ -201,7 +201,8 @@ export function createStageScene(options) {
         continue;
       }
       if (name === 'pip') {
-        holder.position.set(0, 0, 0);
+        // In his bubble he floats; here he has sat down on the sand.
+        holder.position.set(0, -FLOAT, 0);
         shadeAt(0, 0, 0.05, 1.3);
         continue;
       }
