@@ -8,6 +8,7 @@
 import { distance } from '../../../core/shape.js';
 import { createAnemones } from '../../figures/anemone.js';
 import { starDepth } from '../../figures/layout.js';
+import { inSight } from '../../figures/sight.js';
 
 /** Seconds: to close, to open, to change in calm motion, and one squeeze. */
 const CLOSE_S = 0.6;
@@ -63,7 +64,9 @@ function createGrowth(level, preset) {
           busy = true;
         }
         const covered = picture.pieces.some((piece, p) => piece.there && distance([x, y], level.pieces[p], piece.pose) < UNDER);
-        figure.set(i, { x, y, open, covered, hold, holdZ, squeeze, wave: calm ? -1 : time });
+        // The arms lie over her far before the wall: they close round her as she is seen.
+        const [hx, hy] = inSight(picture.eye, x, y, holdZ);
+        figure.set(i, { x, y, open, covered, hold, holdX: hx - x, holdY: hy - y, holdZ, squeeze, wave: calm ? -1 : time });
       });
       return busy;
     },

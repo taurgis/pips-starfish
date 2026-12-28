@@ -131,11 +131,12 @@ export function createAnemones(count, preset) {
     /**
      * @param {number} i
      * @param {{ x: number, y: number, open: number, covered: boolean, hold: number, holdZ: number,
-     *           squeeze: number, wave: number }} how `open` 1: the hole is free. `hold` 1: the arms
-     *   lie over the starfish, their ends at `holdZ`. `squeeze` 0 to 1: they grip tighter. `wave`:
+     *           holdX?: number, holdY?: number, squeeze: number, wave: number }} how `open` 1: the
+     *   hole is free. `hold` 1: the arms lie over the starfish, their ends at `holdZ`, moved by
+     *   `holdX` and `holdY` to lie round her as she is seen. `squeeze` 0 to 1: they grip tighter. `wave`:
      *   seconds for the water to move her by, or a negative number for none.
      */
-    set(i, { x, y, open, covered, hold, holdZ, squeeze, wave }) {
+    set(i, { x, y, open, covered, hold, holdX = 0, holdY = 0, holdZ, squeeze, wave }) {
       const spec = all[i];
       if (!spec) return;
       const shut = 1 - open;
@@ -160,7 +161,7 @@ export function createAnemones(count, preset) {
         const way = (k / HOLD) * Math.PI * 2 + 0.5;
         const grip = smooth(clamp01(hold));
         const from = HOLD_AT - 0.035 * squeeze;
-        at[bone].position.set(Math.cos(way) * from, Math.sin(way) * from, holdZ - 0.008);
+        at[bone].position.set(Math.cos(way) * from + holdX, Math.sin(way) * from + holdY, holdZ - 0.008);
         at[bone].rotation.z = way + Math.PI + (waves ? 0.05 * Math.sin(wave * 1.3 + k * 2.2) : 0);
         at[bone].scale.setScalar(Math.max(0.001, grip));
       });

@@ -14,17 +14,19 @@ import { actorInk, plainMaterial } from '../engine/materials.js';
 import { handGeometry, HAND_RAISE } from './hand-shape.js';
 import { pieceDepth, ringDepth, starDepth, topDepth } from './layout.js';
 import { localShape } from './piece-outline.js';
+import { inSight } from './sight.js';
 
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 /** @typedef {import('../../contracts.js').Piece} Piece */
 /** @typedef {import('../../contracts.js').Pose} Pose */
 /**
- * @typedef {{ rings?: { x: number, y: number, over?: boolean }[], halo?: { x: number, y: number } | null,
+ * @typedef {{ x: number, y: number, face?: number }} Spot
+ * @typedef {{ rings?: (Spot & { over?: boolean })[], halo?: Spot | null,
  *             glow?: { piece: Piece, pose: Pose, index: number } | null,
- *             hand?: { x: number, y: number } | null }} Marks
+ *             hand?: Spot | null }} Marks
  *  `rings`: the holes she can go to, `over` for the one she is above. `halo`: round the starfish (or
  *  whatever) that help points at. `glow`: the piece that can go next, `index` its place in the level.
- *  `hand`: tap here.
+ *  `hand`: tap here. `face`: how deep lies what the sign is seen on (`sight.js`).
  */
 
 const KIND = { ring: 0, over: 1, halo: 2, glow: 3, ripple: 4 };
@@ -119,6 +121,8 @@ export function createMarks({ preset = 'balanced' } = {}) {
   let tap = 0;
   /** @type {Marks} */
   let marks = {};
+  /** The camera, or null: then a sign lies where it is said to be. @type {import('./sight.js').Eye|null} */
+  let eye = null;
 
   const square = new PlaneGeometry(1, 1);
   square.deleteAttribute('uv');
@@ -169,6 +173,9 @@ export function createMarks({ preset = 'balanced' } = {}) {
     params.array.set([kind, half, radius, strength], i * 4);
   }
 
+  /** Where a sign at depth `z` is drawn. @param {Spot} at @param {number} z */
+  const seen = (at, z) => inSight(eye, at.x, at.y, z, at.face);
+
   /** A light under each stretch of the piece's body. */
   function glow({ piece, pose, index }) {
     const { line, r } = localShape(piece);
@@ -188,8 +195,11 @@ export function createMarks({ preset = 'balanced' } = {}) {
     const front = ringDepth(pieces);
     if (marks.glow) glow(marks.glow);
     // Behind the starfish and in front of every piece: a sign never lies behind a piece.
-    if (marks.halo) add(KIND.halo, marks.halo.x, marks.halo.y, topDepth(pieces) + 0.01, 0.5);
-    for (const ring of marks.rings ?? []) add(ring.over ? KIND.over : KIND.ring, ring.x, ring.y, front, 0.45);
+    if (marks.halo) {
+      const z = topDepth(pieces) + 0.01;
+      add(KIND.halo, ...seen(marks.halo, z), z, 0.5);
+    }
+    for (const ring of marks.rings ?? []) add(ring.over ? KIND.over : KIND.ring, ...seen(ring, front), front, 0.45);
     const at = marks.hand;
     if (at) makeHand();
     if (hand) hand.visible = Boolean(at);
@@ -198,8 +208,9 @@ export function createMarks({ preset = 'balanced' } = {}) {
       const t = calm ? 0.45 : tap / TAP;
       const down = calm ? 1 : Math.sin(Math.PI * Math.min(1, t / 0.55)) ** 2;
       const z = starDepth(pieces) + 0.35;
-      const x = at.x + UNDER[0];
-      const y = at.y + UNDER[1];
+      const [sx, sy] = seen(at, z - down * 0.12);
+      const x = sx + UNDER[0];
+      const y = sy + UNDER[1];
       hand.position.set(x + (1 - down) * 0.14, y - (1 - down) * 0.2 + HAND_RAISE, z - down * 0.12);
       const spread = calm ? 0.45 : (t - 0.27) / 0.55;
       if (spread > 0 && spread < 1) add(KIND.ripple, x, y, z - 0.18, 0.4, 1 - spread);
@@ -215,6 +226,11 @@ export function createMarks({ preset = 'balanced' } = {}) {
     group,
     /** Build the hand now, before its first use. */
     prepare: makeHand,
+    /** From where the board is looked at. @param {import('./sight.js').Eye|null} next kept as it is given */
+    seenFrom(next) {
+      eye = next;
+      write();
+    },
     /** A new level with so many pieces: it sets how deep the marks lie. @param {number} count */
     load(count) {
       pieces = count;
