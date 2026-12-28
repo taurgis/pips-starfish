@@ -300,7 +300,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 
 | From Fireflies | Use |
 | --- | --- |
-| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The workflow already shares the browser tests out over three runners |
+| `package.json`, lock file, settings of all tools, `.githooks/`, `.github/workflows/`, `tools/{lint-rules,license}/`, `tools/{compat-lint,check-licenses,typecheck}.mjs`, `public/`, `src/polyfills.js`, `tests/{tooling,helpers}/` | As it is, with the names changed. The workflow already shares the browser tests out over three runners. Since 2026-12-28 the jobs of the workflow are pips-engine's (`.github/workflows/game.yml`), and `deploy.yml` calls them |
 | `src/{i18n,platform}/`, `src/ui/{base,settings,prompts}/`, `src/shared/`, `src/render/engine/` | As it is. Names, save key, manifest and colours change |
 | `src/app/` | All of it. `game.js` follows this game's rules |
 | `src/audio/` | The engine as it is; other tunes, themes and effects. Since 2026-12-26 the engine part is not a copy any more: it comes from [pips-engine](https://github.com/taurgis/pips-engine), at the commit in `package.json` |
