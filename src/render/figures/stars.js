@@ -12,15 +12,17 @@ import { starDepth } from './layout.js';
 import { createBones, inkOf, skinned } from './rig.js';
 import { armAngle, BONE, JOINT, PER_STAR } from './star-bones.js';
 import { createPose, starPose } from './star-moves.js';
+import { inSight } from './sight.js';
 import { EYES, starBody, starFace } from './star-shape.js';
 
 /** @typedef {import('../../contracts.js').QualityPreset} QualityPreset */
 /** @typedef {import('../../contracts.js').Point} Point */
 /**
- * @typedef {{ x: number, y: number, z?: number, lift?: number, look?: Point|null, reach?: Point|null,
- *             asleep?: boolean }} StarItem
- *  Where her middle is. `z` when left out is `starDepth(pieces)` of the last `load`. `lift`: 0 she
- *  holds on, 1 she is taken up. `look`: a point of the board that she watches, null for the child.
+ * @typedef {{ x: number, y: number, z?: number, face?: number, lift?: number, look?: Point|null,
+ *             reach?: Point|null, asleep?: boolean }} StarItem
+ *  Where her middle is seen on the face of what is under her, which lies `face` deep (`sight.js`).
+ *  `z` when left out is `starDepth(pieces)` of the last `load`. `lift`: 0 she holds on, 1 she is
+ *  taken up. `look`: a point of the board that she watches, null for the child.
  *  `reach`: an open hole that she leans towards. `asleep`: blue, eyes shut, breathing slowly.
  */
 
@@ -74,6 +76,9 @@ export function createStars(max, { preset = 'balanced' } = {}) {
   let calm = false;
   let count = 0;
   let pieces = 3;
+  /** The camera, or null: then she is drawn where she is said to be. @type {import('./sight.js').Eye|null} */
+  let eye = null;
+  const drawn = /** @type {[number, number]} */ ([0, 0]);
   let dirty = true;
   /** @type {any} */
   let made = null;
@@ -180,7 +185,9 @@ export function createStars(max, { preset = 'balanced' } = {}) {
     }, calm ? 0 : star.time, calm);
     if (asleep !== star.asleep) colour(i, asleep);
 
-    head.position.set(item.x + pose.shift, item.y, (item.z ?? starDepth(pieces)) + pose.rise);
+    const depth = (item.z ?? starDepth(pieces)) + pose.rise;
+    const [x, y] = inSight(eye, item.x + pose.shift, item.y, depth, item.face, drawn);
+    head.position.set(x, y, depth);
     head.rotation.set(pose.tiltX, pose.tiltY, pose.turn);
     head.scale.setScalar(pose.size * SIZE);
     for (let k = 0; k < 5; k++) {
@@ -232,6 +239,11 @@ export function createStars(max, { preset = 'balanced' } = {}) {
         star.drag[1] = 0;
       }
       range();
+      dirty = true;
+    },
+    /** From where the board is looked at. @param {import('./sight.js').Eye|null} next kept as it is given */
+    seenFrom(next) {
+      eye = next;
       dirty = true;
     },
     /** @param {number} i @param {StarItem} item kept as it is given: give a new one or call again after a change */

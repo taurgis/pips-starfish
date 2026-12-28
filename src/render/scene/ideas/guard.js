@@ -7,6 +7,7 @@
 import { Group } from 'three';
 import { createCap } from '../../figures/guard.js';
 import { starDepth } from '../../figures/layout.js';
+import { inSight } from '../../figures/sight.js';
 import { waits } from '../../../core/ideas/guard.js';
 import { middleOf } from '../picture.js';
 
@@ -77,7 +78,10 @@ function createWatch(level) {
       const star = picture.stars[i];
       if (wears && star) {
         const lean = no >= 0 && !calm ? Math.sin(no * SHAKES * Math.PI * 2 - 0.9) * (1 - no) : 0;
-        cap.object.position.set(star.x + 0.02 * lean, star.y, (star.z ?? depth) + FRONT);
+        const z = (star.z ?? depth) + FRONT;
+        // On her head as she is drawn: she and the cap are both before what they are seen on.
+        const [x, y] = inSight(picture.eye, star.x + 0.02 * lean, star.y, z, star.face);
+        cap.object.position.set(x, y, z);
         cap.object.rotation.z = 0.08 - 0.2 * lean;
         cap.object.scale.setScalar(1);
       } else if (fly >= 0) {

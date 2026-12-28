@@ -14,7 +14,8 @@ import { turnAbout } from './motion.js';
 
 /**
  * @typedef {{ x: number, y: number, z?: number, lift: number, look: Point | null,
- *             reach: Point | null, asleep: boolean }} PicStar
+ *             reach: Point | null, asleep: boolean, face?: number }} PicStar
+ *  `x` and `y` are where she is seen on the face of what is under her, `face` deep (`figures/sight.js`).
  */
 /** `pose` is [angle, x, y] of the first hole, as in `State`; `there` false: it is not drawn. */
 /** @typedef {{ there: boolean, pose: [number, number, number], scale: number, z?: number }} PicPiece */
@@ -24,7 +25,8 @@ import { turnAbout } from './motion.js';
  * than the middle of its piece. `passing`: the animal is on its way out.
  * @typedef {{ stars: PicStar[], pieces: PicPiece[], sea: number, bubbles: (Point | null)[],
  *             rings: { x: number, y: number, over?: boolean }[], halo: { x: number, y: number } | null,
- *             glow: number | null, hand: { x: number, y: number } | null, passing: boolean }} Picture
+ *             glow: number | null, hand: { x: number, y: number } | null, passing: boolean,
+ *             eye?: import('../figures/sight.js').Eye }} Picture
  */
 
 /** How far a piece that hangs free stirs, in radians, by what it is in. */

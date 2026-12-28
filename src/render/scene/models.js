@@ -49,7 +49,7 @@ export function createModels(engine, root, guard) {
   let preset = engine.preset;
   let sea = createSea(preset);
   let extraClear = false;
-  const cast = createCast(root, preset);
+  const cast = createCast(root, preset, engine.camera?.position);
   const friend = createFriend();
   const host = createHost();
   const effects = createEffects();
