@@ -31,13 +31,14 @@
 import {
   BufferAttribute, BufferGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { inSteps, freeScenery as free } from 'pips-engine/world/place.js';
+import { noise } from 'pips-engine/world/random.js';
+import { glue } from 'pips-engine/world/shapes.js';
 import { blob, DETAIL, merge, ring } from '../engine/geo.js';
 import { actorInk, plainMaterial, sceneInk, tintedMaterial, withMist } from '../engine/materials.js';
 import { wet } from '../sea/index.js';
 import { DEPTH, FLOOR, WALL } from './anchors.js';
 import { dunesGeometry } from './dunes.js';
-import { noise } from './noise.js';
 import { blade, face, patch, random } from './shapes.js';
 
 const soft = () => new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
@@ -123,14 +124,6 @@ function sandGeometry(sand, preset) {
   return geometry;
 }
 
-/** Glues shapes that already have their ink directions, or need none. */
-function join(parts) {
-  const list = parts.map((g) => (g.index ? g : g.setIndex([...Array(g.attributes.position.count).keys()])));
-  const merged = mergeGeometries(list, false);
-  for (const part of list) part.dispose();
-  return merged;
-}
-
 /** One thing on its spot. */
 function standing(prop, d, [x, z, scale = 1, turn = 0], seed) {
   return merge(prop.make(d, random(seed)).flat()
@@ -186,18 +179,14 @@ function frontGeometry(look, level, d) {
 /** @returns {import('../../contracts.js').Place} */
 export function createPlace(recipe) {
   /** Scenery being made, per quality: what is still to do and what came out. */
-  const jobs = new Map();
-
-  function jobFor(preset) {
-    let job = jobs.get(preset);
-    if (job) return job;
+  const jobs = inSteps((preset) => {
     const d = DETAIL[preset];
     const wanted = recipe.props.filter((prop) => !(preset === 'saver' && prop.extra));
     const kinds = [];
     const half = Math.ceil(recipe.plants.length / 2);
     let floor;
     let weeds;
-    job = { todo: [] };
+    const job = { todo: [] };
     job.todo.push(
       () => { floor = sandGeometry(recipe.sand, preset); },
       () => {
@@ -205,17 +194,16 @@ export function createPlace(recipe) {
           patch(x, z, rx * 1.3, rz * 1.35, recipe.sand.rim, 0.006, 18),
           patch(x, z, rx, rz, recipe.sand.pool, 0.012, 18),
         ]);
-        job.sand = join([floor, ...pools]);
+        job.sand = glue([floor, ...pools]);
       },
       ...recipe.wall.map((part, n) => () => { kinds.push(merge(part(d, random(5 + n)).flat())); }),
       ...wanted.flatMap((prop, n) => prop.at.map((spot, i) => () => { kinds.push(standing(prop, d, spot, n * 31 + i + 1)); })),
-      () => { job.solid = join(kinds); },
+      () => { job.solid = glue(kinds); },
       () => { weeds = recipe.plants.slice(0, half).flatMap((plant, n) => tuft(d, plant, n)); },
-      () => { job.plants = join([...weeds, ...recipe.plants.slice(half).flatMap((plant, n) => tuft(d, plant, half + n))]); },
+      () => { job.plants = glue([...weeds, ...recipe.plants.slice(half).flatMap((plant, n) => tuft(d, plant, half + n))]); },
     );
-    jobs.set(preset, job);
     return job;
-  }
+  });
 
   return {
     name: recipe.name,
@@ -224,14 +212,9 @@ export function createPlace(recipe) {
     bare: () => createPlace({ ...recipe, wall: recipe.around ?? [] }),
     sea: recipe.sea,
     mist: recipe.mist,
-    *steps(preset) {
-      const job = jobFor(preset);
-      for (let left = job.todo.length; left > 0; left--) yield () => job.todo.shift()?.();
-    },
+    steps: jobs.steps,
     build(preset) {
-      const job = jobFor(preset);
-      while (job.todo.length) job.todo.shift()();
-      jobs.delete(preset);
+      const job = jobs.finish(preset);
       const group = new Group();
       group.name = 'place';
       group.add(
@@ -274,7 +257,7 @@ export function createPlace(recipe) {
         ...recipe.props.flatMap((prop, n) => prop.at.map((spot, i) => () => {
           place(standing(prop, d, moved(spot), n * 31 + i + 1), things);
         })),
-        ...recipe.plants.map((plant, n) => () => { place(join(tuft(d, moved(plant), n)), weeds); }),
+        ...recipe.plants.map((plant, n) => () => { place(glue(tuft(d, moved(plant), n)), weeds); }),
         // A few small things a step: each is little work.
         ...Array.from({ length: Math.ceil(litter.length / 4) }, (_, n) => () => {
           if (small.length) litter.slice(n * 4, n * 4 + 4).forEach(([x, z, size, turn], i) => place(standing({ make: small[(n * 4 + i) % small.length] }, d, [x, z, size, turn], n * 17 + i + 3), things));
@@ -285,8 +268,8 @@ export function createPlace(recipe) {
         build() {
           const group = new Group();
           group.name = 'garden';
-          if (things.length) group.add(onSand(join(things), sceneryMaterial, 'solid', { ink, receive: false }));
-          if (weeds.length) group.add(onSand(join(weeds), plantMaterial, 'plants', { receive: false }));
+          if (things.length) group.add(onSand(glue(things), sceneryMaterial, 'solid', { ink, receive: false }));
+          if (weeds.length) group.add(onSand(glue(weeds), plantMaterial, 'plants', { receive: false }));
           for (const mesh of group.children) mesh.position.y = 0;
           return group;
         },
@@ -304,16 +287,4 @@ export function createPlace(recipe) {
  *
  * @param {import('three').Object3D} object
  */
-export function freeScenery(object) {
-  const geometries = new Set();
-  const materials = new Set();
-  object.traverse((node) => {
-    const mesh = /** @type {any} */ (node);
-    if (mesh.geometry) geometries.add(mesh.geometry);
-    if (mesh.material && !SHARED.has(mesh.material)) materials.add(mesh.material);
-    if (mesh.isInstancedMesh) mesh.dispose();
-  });
-  for (const geometry of geometries) geometry.dispose();
-  for (const material of materials) material.dispose();
-  object.removeFromParent();
-}
+export const freeScenery = (object) => free(object, SHARED);

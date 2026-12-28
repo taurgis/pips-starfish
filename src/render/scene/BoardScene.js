@@ -6,12 +6,13 @@
  */
 
 import { Group } from 'three';
+import { createGuard } from 'pips-engine/world/guard.js';
+import { createWaiting } from 'pips-engine/world/waiting.js';
 import { createFingers } from './fingers.js';
 import { createFinale } from './finale.js';
 import { createFit } from './fit.js';
 import { createFrame } from './frame.js';
 import { createGlide, ARRIVE_S } from './glide.js';
-import { createGuard } from './guard.js';
 import { createHelp } from './help.js';
 import { createLeaving } from './leaving.js';
 import { createModels } from './models.js';
@@ -21,7 +22,6 @@ import { createPicture, freeHanging, middleOf, seaHeight } from './picture.js';
 import { createTargets } from './targets.js';
 import { createTeach } from './teach.js';
 import { createTurning } from './turning.js';
-import { createWaiting } from './waiting.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').State} State */

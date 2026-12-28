@@ -42,7 +42,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | pips-engine `look/watch-shaders.js` | A chip that refuses a shader: `paintfailed` on the canvas, and `app/recovery.js` asks for a grown-up (`draw.failed`), with the fault and the chip in small letters. No shader builds an array with a constructor, which Mali chips refuse (`tests/render/shader-rules.test.js`) |
 | `render/figures/index.js` | `createStars`, `createPieces`, `createMarks` (rings, glows, the tapping hand). Each `createX(max?, { preset })` with values per item, no board logic; the calls are written there. The holes in the wall are the place's, a bubble comes with its idea |
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
-| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js`; how its surroundings step back behind the wreck is `mist.js`, which the board and the engine take with `engine.setPlace`. In "Extra clear" (`Board.setExtraClear`) the engine makes that mist stronger (here towards the sea itself), `mist.js` sets the edge a quarter wider rather than the engine's 1.7, the sea has no small bubbles and `scene/party.js` throws no stars |
+| `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` (the steps of making it, giving it back, gluing shapes and noise come from pips-engine `world/`); how its surroundings step back behind the wreck is `mist.js`, which the board and the engine take with `engine.setPlace`. In "Extra clear" (`Board.setExtraClear`) the engine makes that mist stronger (here towards the sea itself), `mist.js` sets the edge a quarter wider rather than the engine's 1.7, the sea has no small bubbles and `scene/party.js` throws no stars |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
 | `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble, who moves the same on a slow device (`steady`). `pipSteps(preset)` makes his shape ahead, a part a frame. The fox himself, swimming too, is the shared engine's (`pips-engine/fox/`), the same in every Pip game that takes it: `createPip({ swim: SWIM })` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
@@ -77,7 +77,7 @@ To know whether a level can still be won, all positions it can reach have to be 
 | --- | --- |
 | `picture.js` | One picture of a state: where every piece, starfish and sign is. No memory of its own. Also the stir of what hangs free |
 | `frame.js` | One frame: the state is painted, what moves is laid over it in a fixed order, and everyone looks at what happens |
-| `turning.js`, `timeline.js`, `motion.js` | Plays a Turn: the starfish goes, pieces swing and knock, the waterline passes and wood starts, each with its cue. The curves of all movement |
+| `turning.js`, `motion.js`, pips-engine `world/timeline.js` | Plays a Turn: the starfish goes, pieces swing and knock, the waterline passes and wood starts, each with its cue. The curves of all movement |
 | `leaving.js` | A piece that nothing holds floats up or sinks |
 | `fingers.js` | Lifting, carrying, leaning to a hole, dropping, shaking what cannot move |
 | `targets.js` | Where the things are that a finger can land on, and which one is nearest |
@@ -89,7 +89,7 @@ To know whether a level can still be won, all positions it can reach have to be 
 | `finale.js`, `party.js` | The end of a level: the sea that comes back, the burst of stars and the lean; the clock of a hurried turn |
 | `effects.js`, `prepare.js`, `rehearse.js` | Splashes, bubbles, sand; work done ahead; the first level drawn once behind the start screen |
 | `props.js`, `ideas/` | One file for each idea, see below |
-| `guard.js`, `waiting.js` | A part that throws is left out and reported; who waits for something on the board |
+| pips-engine `world/guard.js`, `world/waiting.js` | A part that throws is left out and reported; who waits for something on the board |
 
 A starfish is drawn well before the wall, so that no piece covers her face, and the camera looks from one point: drawn at the place of her hole she would be seen beside it, towards the edge of the picture. So she, the rings, the halo and the hand are drawn a little nearer to the middle, by as much as lies between them and what they are seen on (`render/figures/sight.js`). Only the drawing moves: the picture, the rules and the fingers know the hole itself. A new thing that has to be seen in a hole goes the same way.
 
@@ -272,7 +272,7 @@ The counts include the shadow and ink passes, for the fullest moment: 5 pieces, 
 
 Pip's share is what the round fox with a painted face needs, the same in every Pip game; the parts are at most, and the fullest board still keeps to the table above. Half of the triangles on Balanced, a fifth on Battery saver. The sea is the exception on Balanced: the far bottom is the same shape as on High, so it keeps to 6,000 there.
 
-**The far bottom** (`render/land/`, in the sea of the board and of the tide pool): three rows of rises that fade into the water, with what stands on them, one drawing without a lamp for each place, between 2,000 and 4,000 triangles. It is drawn after the things of the place, so only what they leave free is worked out, and it draws the moon again over itself (`render/sea/moon.js`), so that nothing far off covers what is tapped. A place is painted a rise a step, ahead of time (`Sea.ahead`), and kept. Battery saver has none: its backdrop draws two flat rows.
+**The far bottom** (`render/land/`, in the sea of the board and of the tide pool): three rows of rises that fade into the water, with what stands on them (drawn with pips-engine's `world/paint.js` and `world/things.js`), one drawing without a lamp for each place, between 2,000 and 4,000 triangles. It is drawn after the things of the place, so only what they leave free is worked out, and it draws the moon again over itself (`render/sea/moon.js`), so that nothing far off covers what is tapped. A place is painted a rise a step, ahead of time (`Sea.ahead`), and kept. Battery saver has none: its backdrop draws two flat rows.
 
 **The start screen** (`render/stage/`): at most 16 draw calls and 65,000 triangles on Balanced with the three largest animals beside Pip, under two thirds of what a level may draw (Pip is at his finest here). It fills the screen, so its sand and its painted land (`render/land/`) are drawn without a lamp; the things of the place are made with the coarsest detail, those off the canvas not at all, with an ink line on High only, and not at all on Battery saver. The soft shades are one drawing. Land, sand and things are freed when the screen is left or the place changes. The sea over it is up only while it is drawn, because its height is one number that the board shares.
 
