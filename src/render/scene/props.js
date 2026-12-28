@@ -11,7 +11,7 @@ import { BOARD_IDEAS } from './ideas/index.js';
 
 /**
  * @param {any} root
- * @param {ReturnType<typeof import('./guard.js').createGuard>} guard
+ * @param {ReturnType<typeof import('pips-engine/world/guard.js').createGuard>} guard
  * @param {readonly import('./ideas/index.js').BoardIdea[]} [all] a test passes its own
  */
 export function createProps(root, { safely }, all = BOARD_IDEAS) {

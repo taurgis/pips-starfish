@@ -6,9 +6,10 @@
  */
 
 import { BufferGeometry, Color, Mesh, ShaderMaterial, Vector3 } from 'three';
+import { rise, soup } from 'pips-engine/world/paint.js';
+import { coral, pole, rock, shards, stoneArch, weed } from 'pips-engine/world/things.js';
 import { MOON_GLSL } from '../sea/moon.js';
 import { water, WAVE_GLSL } from '../sea/water.js';
-import { arch, branches, dome, post, ribbon, rise, soup, spike } from './paint.js';
 import { LANDS } from './recipes.js';
 
 const vertexShader = /* glsl */`
@@ -45,6 +46,9 @@ const fragmentShader = /* glsl */`
 	}
 `;
 
+/** What can stand on a rise, by its name in recipes.js (pips-engine `world/things.js`). */
+const THINGS = { dome: rock, branches: coral, spike: shards, ribbon: weed, arch: stoneArch, post: pole };
+
 /** Where the three rises lie, from near to far. */
 const LIE = { z: [-6.6, -9.2, -12], deep: 1.6, lift: [0, 0.35, 0.8], k: [1, 1.2, 1.5] };
 const HAZE = [0.3, 0.56, 0.78];
@@ -58,17 +62,7 @@ const HAZE = [0.3, 0.56, 0.78];
  */
 export function landSteps(name, { floor = -4, wide = 24, step = 0.55, near = 0, veil = () => 0 } = {}) {
   const made = soup();
-  const put = ({ kind, colour, lean = 0, glow = null, wide: thick = 0.12 }, s, at, h, k = 1) => {
-    if (kind === 'dome') dome(made, at, [s, s * 0.8], colour, h);
-    if (kind === 'branches') branches(made, at, s, colour, h);
-    if (kind === 'spike') {
-      spike(made, at, [s * 0.36, s * 1.25], colour, h, s * 0.12);
-      spike(made, [at[0] + s * 0.4, at[1], at[2] + 0.1], [s * 0.24, s * 0.7], colour, h);
-    }
-    if (kind === 'ribbon') ribbon(made, at, [0.13 + s * 0.03, s], colour, h, at[0]);
-    if (kind === 'arch') arch(made, at, [s, s * 0.85], colour, h);
-    if (kind === 'post') post(made, at, [thick * k, s], colour, h, lean, glow);
-  };
+  const put = ({ kind, colour, lean, glow, wide: thick = 0.12 }, s, at, h, k = 1) => THINGS[kind](made, at, s, colour, h, { wide: thick * k, lean, glow });
   const pull = (x) => x - Math.sign(x) * Math.min(near, Math.abs(x) * 0.6);
   // Near first: what lies in front is drawn first and nothing is worked out twice.
   const steps = LANDS[name].rises.map((entry, n) => () => {

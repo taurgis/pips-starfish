@@ -4,9 +4,9 @@
  * and this lays over it what has not happened yet. So ending it early is dropping it.
  */
 
+import { createTimeline } from 'pips-engine/world/timeline.js';
 import { TIDE } from '../sea/index.js';
 import { clamp01, smooth, swingCurve, travel, turnAbout, unsmooth } from './motion.js';
-import { createTimeline } from './timeline.js';
 
 /** @typedef {import('../../contracts.js').Level} Level */
 /** @typedef {import('../../contracts.js').Turn} Turn */

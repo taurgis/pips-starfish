@@ -3,6 +3,7 @@
  * one. What comes next can be made ahead and is then only hung in.
  */
 
+import { oneAStep } from 'pips-engine/world/prepare.js';
 import { closePorthole, openPorthole } from '../places/opening.js';
 import { freeScenery } from '../places/index.js';
 
@@ -38,18 +39,10 @@ export function createScenery(root, compile) {
    * @param {() => any} made
    * @yields {() => void}
    */
-  function* programs(made) {
-    /** @type {(() => void)[]|null} */
-    let left = null;
-    for (let i = 0; i < 6; i += 1) {
-      yield () => {
-        const object = made();
-        if (!object) return;
-        left ??= compile(object);
-        left.shift()?.();
-      };
-    }
-  }
+  const programs = (made) => oneAStep(6, () => {
+    const object = made();
+    return object ? compile(object) : null;
+  });
 
   function build(place, preset) {
     const key = keyOf(place, preset);

@@ -3,13 +3,14 @@
  * the things of ideas, all at the engine's quality, and made again when that changes.
  */
 
+import { compiler } from 'pips-engine/world/prepare.js';
 import { samePlace, where } from '../../core/shape.js';
 import { createSea } from '../sea/index.js';
 import { createCast } from './cast.js';
 import { createEffects } from './effects.js';
 import { createFriend } from './friend.js';
 import { createHost } from './host.js';
-import { aheadSteps, compiler, prepareSteps } from './prepare.js';
+import { aheadSteps, prepareSteps } from './prepare.js';
 import { createProps } from './props.js';
 import { placeOf } from '../places/mist.js';
 import { createScenery } from './scenery.js';
@@ -42,7 +43,7 @@ const WATCHED = new Set(['pip ink', 'animal ink']);
 
 /**
  * @param {import('../../contracts.js').Engine} engine @param {any} root
- * @param {ReturnType<typeof import('./guard.js').createGuard>} guard
+ * @param {ReturnType<typeof import('pips-engine/world/guard.js').createGuard>} guard
  */
 export function createModels(engine, root, guard) {
   const { safely } = guard;

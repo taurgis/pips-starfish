@@ -6,7 +6,7 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
-import { noise } from './noise.js';
+import { noise } from 'pips-engine/world/random.js';
 
 /** Where the sand ends at the back (the painted land begins there) and at the front. */
 export const YARD = Object.freeze({ back: -3.6, front: 120, side: 24 });

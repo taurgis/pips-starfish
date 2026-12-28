@@ -7,18 +7,10 @@
 import {
   BufferAttribute, BufferGeometry, CircleGeometry, Color,
 } from 'three';
+import { random } from 'pips-engine/world/random.js';
 import { blob, cyl, paint, tube } from '../engine/geo.js';
 
-/** Numbers that are the same on every visit, from 0 up to 1. */
-export function random(seed) {
-  let a = Math.floor(seed * 1000) | 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { random };
 
 /** A round face that looks at the child, for a hole or a pane of glass. */
 export function face(x, y, z, r, colour, sides = 24) {
