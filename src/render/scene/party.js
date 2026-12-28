@@ -1,7 +1,8 @@
 /**
  * @file What winning looks like: stars burst from where the animal got out and
  * then from every starfish, one after another, while the camera leans in. When
- * the card asks for room the camera comes back out. None of it in calm motion.
+ * the card asks for room the camera comes back out. None of it in calm motion,
+ * and no stars in "Extra clear".
  * The parts come from the engine (pips-engine/feel/).
  */
 
@@ -21,13 +22,19 @@ export function createPartyShow(root, engine) {
   const burst = createBurst({ parent: root, camera: engine.camera, shape: 'star', colours: COLOURS, pull: 3, most: 128 });
   const camera = createCameraMoves(engine.camera, () => engine);
   let leaning = false;
+  let clear = false;
 
   return {
+    /** @param {boolean} on */
+    setExtraClear(on) {
+      clear = on;
+      if (on) burst.clear();
+    },
     /** @param {[number, number, number][]} places the first one first @param {boolean} calm */
     party(places, calm) {
       burst.clear();
       if (calm) return;
-      burst.burst(places, { count: 16, size: 0.3, speed: 3.6, late: 0.16, long: 1.2 });
+      if (!clear) burst.burst(places, { count: 16, size: 0.3, speed: 3.6, late: 0.16, long: 1.2 });
       leaning = true;
       camera.lean(LEAN);
     },

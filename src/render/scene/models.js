@@ -48,6 +48,7 @@ export function createModels(engine, root, guard) {
   const { safely } = guard;
   let preset = engine.preset;
   let sea = createSea(preset);
+  let extraClear = false;
   const cast = createCast(root, preset);
   const friend = createFriend();
   const host = createHost();
@@ -83,7 +84,7 @@ export function createModels(engine, root, guard) {
   function dress() {
     scenery.load(place, level, preset);
     sea.look(place);
-    engine.setPlace?.(placeOf(place, preset));
+    engine.setPlace?.(placeOf(place, preset, extraClear));
     cast.load(level);
     safely('friend', () => friend.load(level, preset));
     safely('host', () => { host.stand(level.window); host.ready(preset); });
@@ -99,6 +100,7 @@ export function createModels(engine, root, guard) {
     root.remove(sea.object);
     sea.dispose();
     sea = createSea(preset);
+    sea.setExtraClear(extraClear);
     root.add(sea.object);
     cast.setPreset(preset);
     cast.setCalm(calm);
@@ -117,6 +119,12 @@ export function createModels(engine, root, guard) {
     effects,
     props,
     get sea() { return sea; },
+    /** @param {boolean} on */
+    setExtraClear(on) {
+      extraClear = on;
+      sea.setExtraClear(on);
+      if (place) engine.setPlace?.(placeOf(place, preset, on));
+    },
     /** @param {Level} next @param {Place} where_ @param {boolean} calm */
     load(next, where_, calm) {
       const changed = follow(calm);

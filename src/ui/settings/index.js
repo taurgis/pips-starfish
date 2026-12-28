@@ -21,4 +21,4 @@ registerMessages('settings', messages);
  * @param {Parameters<typeof shared>[1]} callbacks
  * @returns {ReturnType<typeof shared>}
  */
-export const createSettings = (root, callbacks) => shared(root, callbacks, { opened: watchMore });
+export const createSettings = (root, callbacks) => shared(root, callbacks, { opened: watchMore, extraClear: true });
