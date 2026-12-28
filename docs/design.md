@@ -84,7 +84,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 
 **Fingers.**
 - A tap counts for the nearest starfish, open hole or bubble within reach. The child never has to aim at the middle.
-- Tapping a starfish lifts her and rings the holes she can go to. Tapping her again puts her back. Tapping another one lifts that one instead.
+- Tapping a starfish lifts her and rings her and the holes she can go to. Tapping her again puts her back. Tapping another one lifts that one instead.
 - Dragging does the same: she follows the finger, leans towards an open hole, and goes back when she is let go elsewhere.
 - **Every touch is answered.** If something still swings, the finger or button waits: the rest of the turn goes by in under half a second, and then what was asked happens. The turns of a level that shows something new keep their own pace the first time. In calm motion nothing waits: what swings stands still in its place in that same frame, and the tap counts. Where nothing else answers a touch, a ring shows under it, with a very soft tick.
 - A tap on the moon in the sky does what the moon button does, in a level and in the tide pool.
@@ -107,7 +107,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 | A sleeper | She snores and wiggles, and the piece that can wake her glows. "Let a piece bump her awake!" |
 | A starfish that an anemone holds | The arms grip. "The anemone is holding her." |
 | The guard before her turn | She shakes her head kindly and looks at a piece that has to go first. No sound of a mistake. Pip: "She waits until the rest is gone." |
-| No hole is open | The starfish comes up, no ring appears, the moon pulses if there is one |
+| No hole is open | The starfish comes up with her ring, no hole gets one, the moon pulses if there is one |
 
 Never a buzzer, a cross or "wrong".
 
@@ -226,7 +226,7 @@ A play-time limit never stops a level. A break is only a nudge.
 
 - Soft-toy look: toon light, thin teal ink line, rounded shapes, everything made by code. No downloaded models, pictures or recordings.
 - **Wood and iron differ in more than colour.** Wood is yellow with grain and a tuft of weed that always points up, and gives off small bubbles under water. Iron is blue-grey with rivets and a rim around its holes. In grey both still read.
-- An open hole has a pale rim and is dark inside. When a starfish is up, the open holes get a white and green ring. A closed hole gets nothing.
+- An open hole has a pale rim and is dark inside. When a starfish is up, the open holes get a white and green ring, and she gets the same ring, a little wider. A closed hole gets nothing.
 - Swinging has weight: under water slow and springy, in the air faster. A piece that comes to rest against a starfish knocks and springs back a little. The starfish squints.
 - Ebb and flood take 1.35 s and begin at the edge of the picture, so that the child sees the change come at once. Wood starts to swing when the waterline passes its starfish.
 - Every sound tells something: wood and iron knock, rise and sink differently. The moon draws a long soft wash of water.

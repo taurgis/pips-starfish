@@ -12,6 +12,8 @@ import { clamp01, smooth } from './motion.js';
 const SNAP = 0.62;
 /** She is held a little above the finger, so that the finger does not cover her face. */
 const ABOVE = 0.3;
+/** The ring round her is wider than a hole's, so that it shows round her arms. */
+const ROUND = 0.62;
 /** Seconds: up, back to her hole, a shake. */
 const UP_S = 0.14;
 const BACK_S = 0.24;
@@ -142,6 +144,8 @@ export function createFingers() {
           star.y = up.y + (calm || up.to ? 0 : Math.sin(clock * 3.2) * 0.035);
           star.lift = up.lift;
           if (up.over !== null) star.reach = level.holes[up.over];
+          // Round her too: the same ring as her holes, so that the two belong together.
+          out.rings.push({ x: star.x, y: star.y, over: false, r: ROUND });
         }
         for (const hole of up.open) {
           const [x, y] = level.holes[hole];

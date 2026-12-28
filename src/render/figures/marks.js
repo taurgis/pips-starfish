@@ -21,10 +21,10 @@ import { inSight } from './sight.js';
 /** @typedef {import('../../contracts.js').Pose} Pose */
 /**
  * @typedef {{ x: number, y: number, face?: number }} Spot
- * @typedef {{ rings?: (Spot & { over?: boolean })[], halo?: Spot | null,
+ * @typedef {{ rings?: (Spot & { over?: boolean, r?: number })[], halo?: Spot | null,
  *             glow?: { piece: Piece, pose: Pose, index: number } | null,
  *             hand?: Spot | null }} Marks
- *  `rings`: the holes she can go to, `over` for the one she is above. `halo`: round the starfish (or
+ *  `rings`: the holes she can go to, `over` for the one she is above, `r` for one that is wider. `halo`: round the starfish (or
  *  whatever) that help points at. `glow`: the piece that can go next, `index` its place in the level.
  *  `hand`: tap here. `face`: how deep lies what the sign is seen on (`sight.js`).
  */
@@ -199,7 +199,7 @@ export function createMarks({ preset = 'balanced' } = {}) {
       const z = topDepth(pieces) + 0.01;
       add(KIND.halo, ...seen(marks.halo, z), z, 0.5);
     }
-    for (const ring of marks.rings ?? []) add(ring.over ? KIND.over : KIND.ring, ...seen(ring, front), front, 0.45);
+    for (const ring of marks.rings ?? []) add(ring.over ? KIND.over : KIND.ring, ...seen(ring, front), front, ring.r ?? 0.45);
     const at = marks.hand;
     if (at) makeHand();
     if (hand) hand.visible = Boolean(at);
