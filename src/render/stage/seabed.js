@@ -5,21 +5,16 @@
  * changes, and at no other time.
  */
 
-import { Group, Mesh } from 'three';
+import { Color, Group, Mesh } from 'three';
 import { landMaterial, landSteps } from '../land/index.js';
+import { placeFor } from '../places/index.js';
 import { TILT } from './layout.js';
 
-/**
- * The water behind the land, up high and down low. Near the colours of home.css,
- * which show above it (the evening of the harbour is pinker here).
- */
-const WATER = Object.freeze({
-  reef: [0x3a9db8, 0x17607f], wreck: [0x7a6fb3, 0x3d3470], kelp: [0x3f9268, 0x1c533f], grotto: [0x3c5a93, 0x1c2752],
-  deep: [0x1c3160, 0x0b1430], ice: [0x6fa9cc, 0x3d7296], harbour: [0xb8708a, 0x35557f],
-});
 /** The land is painted for a view this high, with its foot here. */
 const VIEW = 8;
 const FOOT = -4.5;
+/** How far the water down low lies from the deep colour of the sea towards its light one. */
+const LIGHTER = 0.6;
 /** How much more water lies before what stands behind the name and the buttons. */
 const VEIL = 0.22;
 
@@ -50,7 +45,10 @@ export function createSeabed(parent) {
     const size = (edges.top - edges.bottom) / VIEW;
     const middle = (edges.left + edges.right) / 2;
     const half = (edges.right - edges.left) / 2 / size;
-    const [high, low] = WATER[place] ?? WATER.reef;
+    // The colours of the place's own sea, so that the water is as bright as on its boards.
+    const { sea } = placeFor(/** @type {any} */ (place));
+    const high = sea.shallow;
+    const low = new Color(sea.deep).lerp(new Color(high), LIGHTER).getHex();
     const from = (quiet.side * quiet.from - middle) / size;
     const land = landSteps(place, {
       floor: FOOT, wide: half + 1, step: 0.4, near: Math.min(3.4, half * 0.55),

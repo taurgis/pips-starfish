@@ -18,7 +18,7 @@ const CHIN = -0.08;
 /** From this far under water the bubble is on. */
 const HELMET_ON = 0.6;
 /** How far he floats up, wholly under water. */
-const FLOAT = 0.18;
+export const FLOAT = 0.18;
 /** Seconds to go from dry to wholly under water. */
 const SOAK_S = 0.5;
 /** A paw reaches so far from the point of it that is asked to stay out of the glass, in model units. */
