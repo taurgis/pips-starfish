@@ -3,7 +3,7 @@ export default {
   de: {
     name: 'Pip’s Starfish', play: 'Spielen', level: 'Level {number}', map: 'Karte', pool: 'Tümpel',
     readAloud: 'Vorlesen', mapTitle: 'An der Küste entlang', back: 'Zurück', soundOn: 'Ton an', askSound: 'Ton an?',
-    language: 'Sprache', settings: 'Einstellungen', update: 'Aktualisieren',
+    language: 'Sprache', settings: 'Einstellungen',
     levels: 'Level {from} bis {to}', levelDone: 'Level {number}, geschafft',
     place: {
       reef: 'Das sonnige Riff', wreck: 'Das alte Wrack', kelp: 'Der Tangwald', grotto: 'Die Schatzhöhle',
@@ -13,7 +13,7 @@ export default {
   fr: {
     name: 'Pip’s Starfish', play: 'Jouer', level: 'Niveau {number}', map: 'Carte', pool: 'Bassin',
     readAloud: 'Lis-moi', mapTitle: 'Le long de la côte', back: 'Retour', soundOn: 'Mettre le son', askSound: 'Avec le son ?',
-    language: 'Langue', settings: 'Réglages', update: 'Mettre à jour',
+    language: 'Langue', settings: 'Réglages',
     levels: 'Niveaux {from} à {to}', levelDone: 'Niveau {number}, réussi',
     place: {
       reef: 'Le récif ensoleillé', wreck: 'La vieille épave', kelp: 'La forêt d’algues', grotto: 'La grotte au trésor',
@@ -23,7 +23,7 @@ export default {
   es: {
     name: 'Pip’s Starfish', play: 'Jugar', level: 'Nivel {number}', map: 'Mapa', pool: 'Poza',
     readAloud: 'Léemelo', mapTitle: 'Por la costa', back: 'Atrás', soundOn: 'Poner sonido', askSound: '¿Con sonido?',
-    language: 'Idioma', settings: 'Ajustes', update: 'Actualizar',
+    language: 'Idioma', settings: 'Ajustes',
     levels: 'Niveles {from} a {to}', levelDone: 'Nivel {number}, superado',
     place: {
       reef: 'El arrecife soleado', wreck: 'El viejo naufragio', kelp: 'El bosque de algas', grotto: 'La cueva del tesoro',
@@ -33,7 +33,7 @@ export default {
   pt: {
     name: 'Pip’s Starfish', play: 'Jogar', level: 'Fase {number}', map: 'Mapa', pool: 'Poça',
     readAloud: 'Ler para mim', mapTitle: 'Pela costa', back: 'Voltar', soundOn: 'Ligar som', askSound: 'Ligar o som?',
-    language: 'Idioma', settings: 'Ajustes', update: 'Atualizar',
+    language: 'Idioma', settings: 'Ajustes',
     levels: 'Fases {from} a {to}', levelDone: 'Fase {number}, concluída',
     place: {
       reef: 'O recife ensolarado', wreck: 'O velho navio afundado', kelp: 'A floresta de algas', grotto: 'A caverna do tesouro',
@@ -43,7 +43,7 @@ export default {
   it: {
     name: 'Pip’s Starfish', play: 'Gioca', level: 'Livello {number}', map: 'Mappa', pool: 'Pozza',
     readAloud: 'Leggimelo', mapTitle: 'Lungo la costa', back: 'Indietro', soundOn: 'Attiva audio', askSound: 'Accendo l’audio?',
-    language: 'Lingua', settings: 'Impostazioni', update: 'Aggiorna',
+    language: 'Lingua', settings: 'Impostazioni',
     levels: 'Livelli da {from} a {to}', levelDone: 'Livello {number}, finito',
     place: {
       reef: 'La scogliera al sole', wreck: 'Il vecchio relitto', kelp: 'La foresta di alghe', grotto: 'La grotta del tesoro',
