@@ -55,6 +55,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `app/board-stops.js`, `ui/play/board-names.js` | The named buttons over the board (pips-engine `ui/board-buttons`): where they stand, what they are called, and what a press did, said once. A press goes through `TapInput.tap`, so through the finger's own handlers |
 | `ui/play/index.js`, `ui/home/index.js`, `ui/settings/index.js` | `createPlayUi`, `createHome`, `createSettings` |
 | `ui/play/coach.js` | `createCoach(callbacks)`: what Pip says and when he points. The play screen knows him only by the calls written there |
+| `ui/home/places/` | The pictures of the map: each place without its sky, Pip, and `places.css`. Made by `npm run map -- <this checkout>` in pips-engine from `tools/map-scenes.js`; `walk.css` of pips-engine lays them on the walk. Make them again when a place or Pip changes. Loaded with the map, kept offline |
 | `audio/index.js`, `pips-engine/audio/read-aloud.js` | `createAudio()` → `Audio`, `createReader(...)` → `Reader`. How the sound is made and when it may play is the shared engine's (`pips-engine/audio/`); `audio/` holds this game's tunes, themes and effects |
 | `platform/`, `app/state.js` | As in Fireflies |
 | `i18n/`, `ui/base/`, `ui/prompts/`, `ui/settings/` | Most of it is pips-engine's: the languages, the dialog, the sum, the notice, the turn screen, the guards for taps, the cards, the settings and the grown-ups corner, with their words. A file here passes it on or hands it what is this game's: the bar of the close button (`dialog.js`, `dialog.css`), `more.js`, `own-messages.js`, the emblem of a notice and the look. A change to a shared screen is made there and reaches this game with a newer commit in `package.json` |
@@ -233,7 +234,7 @@ docs/reference/         tested rules, level drafts, notes on the tunes and on Pi
 Checked by a test from A0:
 - `core/`, `levels/`, `shared/` and `i18n/` import only themselves. `core/`, `levels/` and `shared/` use no DOM, no Three.js and no `Math.random()`.
 - `render/`, `audio/`, `platform/` and `input/` may use those four and `contracts.js`, not each other. `input/` gets the board as an argument. `audio/` also uses the shared engine's `pips-engine/audio/`. `render/` also uses its `look/`, `fox/` and `feel/`.
-- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
+- A folder in `ui/` may use itself, `ui/base/`, `i18n/`, `shared/` and `contracts.js`, and of pips-engine what is in its `ui/`: the shared screens and the walk of the map. Screens do not read each other's classes or texts, and nobody watches the page with a `MutationObserver`.
 - Only `main.js` and `app/` import everything.
 - Only `platform/store.js` touches `localStorage`, and nobody clears it.
 - No file in `src/` is longer than 400 lines.

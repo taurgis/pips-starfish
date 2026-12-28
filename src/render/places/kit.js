@@ -219,6 +219,9 @@ export function createPlace(recipe) {
 
   return {
     name: recipe.name,
+    // The same place without its wreck, keeping what the wall holds that is land
+    // (`around`): what the map shows of it (tools/map-scenes.js).
+    bare: () => createPlace({ ...recipe, wall: recipe.around ?? [] }),
     sea: recipe.sea,
     mist: recipe.mist,
     *steps(preset) {

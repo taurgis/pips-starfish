@@ -179,6 +179,7 @@
  */
 /** @typedef {{ name: PlaceName, build(preset: QualityPreset): any,
  *              front(level: Level, preset: QualityPreset): any,
+ *              bare(): Place,
  *              sea: { deep: number, shallow: number, air: number, tides: boolean, sky?: number, far?: number },
  *              mist?: { lift: number, strength: number, grey: number },
  *              steps?(preset: QualityPreset): Iterable<() => unknown>,

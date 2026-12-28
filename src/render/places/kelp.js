@@ -282,9 +282,11 @@ function kelpFor(preset) {
   return job;
 }
 
-/** @type {import('../../contracts.js').Place} */
-export default {
+/** The place of a kit with the tall kelp growing in it.
+ * @param {import('../../contracts.js').Place} kit @returns {import('../../contracts.js').Place} */
+const overgrown = (kit) => ({
   ...kit,
+  bare: () => overgrown(kit.bare()),
   *steps(preset) {
     yield* kit.steps?.(preset) ?? [];
     const job = kelpFor(preset);
@@ -308,4 +310,6 @@ export default {
     mesh.material = kelpWallMaterial;
     return mesh;
   },
-};
+});
+
+export default overgrown(kit);
