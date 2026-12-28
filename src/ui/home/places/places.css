@@ -1,0 +1,17 @@
+/* Made by `npm run map` of pips-engine; run it again instead of editing.
+ * The pictures of this game's places, for pips-engine/ui/walk/walk.css. */
+.walk-at--reef { --walk-shape: 960 / 349; --walk-ground: #d5c794; --walk-sky: #74dbe0; --walk-behind: #1c739c; }
+.walk-at--reef::before { background-image: url('./reef.webp'); }
+.walk-at--wreck { --walk-shape: 960 / 424; --walk-ground: #c1a9b0; --walk-sky: #7a6fb3; --walk-behind: #3d3470; }
+.walk-at--wreck::before { background-image: url('./wreck.webp'); }
+.walk-at--kelp { --walk-shape: 960 / 720; --walk-ground: #86ae69; --walk-sky: #55a878; --walk-behind: #1f5c45; }
+.walk-at--kelp::before { background-image: url('./kelp.webp'); }
+.walk-at--grotto { --walk-shape: 960 / 720; --walk-ground: #a09dc8; --walk-sky: #3a57a0; --walk-behind: #151e48; }
+.walk-at--grotto::before { background-image: url('./grotto.webp'); }
+.walk-at--deep { --walk-shape: 960 / 495; --walk-ground: #284379; --walk-sky: #10204a; --walk-behind: #040817; }
+.walk-at--deep::before { background-image: url('./deep.webp'); }
+.walk-at--ice { --walk-shape: 960 / 317; --walk-ground: #c8d6dc; --walk-sky: #a6dcee; --walk-behind: #3a75a6; }
+.walk-at--ice::before { background-image: url('./ice.webp'); }
+.walk-at--harbour { --walk-shape: 960 / 369; --walk-ground: #e3a860; --walk-sky: #c58d9c; --walk-behind: #2d4f86; }
+.walk-at--harbour::before { background-image: url('./harbour.webp'); }
+.walk-pip { background-image: url('./pip.webp'); }

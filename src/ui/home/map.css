@@ -1,29 +1,24 @@
-/* The sea map: a winding way along the coast, the first part at the bottom. */
+/* The sea map: a winding way along the coast, the first part at the bottom. Its places are pictures (walk.css). */
 .home.home--map, .home.home--pool { overflow: hidden; gap: var(--space-2); }
-.home > .home-sea { flex: 1 1 0; width: 100%; max-width: 640px; min-height: 0; overflow-x: hidden; overflow-y: auto; border: var(--edge); border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
+/* What tells a place stands at its sides: less wide than the walk's own, so that a phone sees it. */
+.home--map .walk-field { --walk-wide: max(500px, 100% + 130px); }
+/* The places reach the edges of the screen; the head keeps its room. */
+.home.home--map { padding-right: 0; padding-bottom: 0; padding-left: 0; }
+.home--map .home-head { padding-right: max(var(--space-3), var(--safe-right)); padding-left: max(var(--space-3), var(--safe-left)); }
+.home > .home-sea { flex: 1 1 0; width: 100%; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 /* Upward: from the reef to the harbour. With little to show it stands on the floor. */
 .home-coast { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 100%; }
 /* The moon over where the way ends. */
-.home-coast::before { content: ''; position: absolute; z-index: 1; top: 22px; right: 12%; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset -13px 9px 0 #ffe9a8; pointer-events: none; }
+.home-coast::before { content: ''; position: absolute; z-index: 25; top: 22px; right: 12%; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset -13px 9px 0 #ffe9a8; pointer-events: none; }
 .home-stretch {
-  position: relative;
   display: flex;
   flex: none;
   flex-direction: column-reverse;
-  /* Small waves over the colour of the place. */
-  background:
-    radial-gradient(12px 7px at 50% 0, transparent 70%, rgba(255, 251, 241, 0.2) 75%, transparent 96%) 0 0 / 76px 58px,
-    radial-gradient(12px 7px at 50% 0, transparent 70%, rgba(255, 251, 241, 0.14) 75%, transparent 96%) 38px 29px / 76px 58px,
-    linear-gradient(var(--high), var(--low));
+  align-items: center;
 }
 /* The last stretch reaches the top, the first stands on the bottom. */
 .home-stretch:last-child { flex-grow: 1; }
-/* Each place lies as a bank over the one before it. */
-.home-stretch::before, .home-stretch::after { content: ''; position: absolute; bottom: -14px; height: 28px; border-radius: 50%; background: var(--low); }
-.home-stretch::before { left: -12%; width: 70%; }
-.home-stretch::after { right: -16%; width: 60%; }
-.home-stretch:first-child::before, .home-stretch:first-child::after { display: none; }
-.home-row { position: relative; z-index: 1; flex: none; height: 116px; }
+.home-row { flex: none; width: 100%; max-width: 1024px; height: 116px; }
 .home-path { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + 1px); }
 /* Flat ends: a see-through stroke that overlaps itself would show a disc at every join. */
 .home-path-foam { stroke: rgba(255, 251, 241, 0.55); stroke-width: 34px; stroke-linecap: butt; }
@@ -46,24 +41,17 @@
 .home-stop.is-new { animation: home-glow 0.9s ease-in-out infinite alternate; }
 @keyframes home-glow { to { transform: scale(1.07); } }
 /* Pip waits beside the lighthouse he is at. */
-.home-pip { position: absolute; top: 50%; width: 76px; height: 75px; margin-top: -38px; pointer-events: none; }
-.home-pip--right { margin-left: 46px; }
-.home-pip--left { margin-left: -122px; }
-.home-pip .brand-emblem { width: 76px; height: 75px; }
-
-/* What stands along the way. */
-.home-grows--left, .home-grows--right { position: absolute; top: 34px; }
-.home-grows--left { left: 4%; }
-.home-grows--right { right: 4%; }
+.home-pip { position: absolute; top: 50%; width: 76px; height: 106px; margin-top: -60px; }
+.home-pip--right { margin-left: 42px; }
+.home-pip--left { margin-left: -118px; }
 
 /* The levels of one part. */
-.home-inside { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-3); background: linear-gradient(var(--high), var(--low)); }
+.home-stretch.home-inside { --walk-room: 96px; flex-direction: column; gap: var(--space-3); padding-right: var(--space-3); padding-bottom: var(--space-3); padding-left: var(--space-3); }
 /* In the middle when it fits, from the top when it does not. */
 .home-inside > :first-child { margin-top: auto; }
 .home-inside > :last-child { margin-bottom: auto; }
 .home-inside > * { flex: none; }
-.home-grows--top { width: 72px; height: 72px; }
-.home-inside .home-range { font-family: var(--display); font-size: 24px; font-weight: 800; }
+.home-inside .home-range { padding: 0 var(--space-3); border: var(--edge); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--display); font-size: 24px; font-weight: 800; }
 .home-levels { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-2); max-width: 480px; }
 .home-levels .btn { flex-direction: column; gap: 0; width: 80px; min-width: 80px; height: 88px; padding: 0; font-family: var(--display); font-size: 28px; }
 .home-star { flex: none; width: 36px; height: 36px; }
@@ -71,20 +59,18 @@
 .home-levels .btn.is-open { background: var(--sun); font-size: 36px; }
 
 @media (min-width: 700px) and (min-height: 600px) {
-  .home > .home-sea { max-width: 760px; }
   .home-row { height: 140px; }
-  .home-grows--left, .home-grows--right { width: 72px; height: 72px; }
-  .home-grows--top { width: 110px; height: 110px; }
+  .home-pip { width: 100px; height: 140px; margin-top: -80px; }
+  .home-pip--left { margin-left: -142px; }
   .home-levels { max-width: 640px; gap: var(--space-4); }
   .home-levels .btn { width: 104px; min-width: 104px; height: 112px; font-size: 38px; }
   .home-levels .btn.is-open { font-size: 48px; }
   .home-star { width: 46px; height: 46px; }
 }
 
-/* A small phone on its side: a smaller sign and name, so that the first levels are whole. */
-@media (orientation: landscape) and (max-height: 360px) {
-  .home-inside { gap: var(--space-2); }
-  .home-inside .home-grows--top { width: 44px; height: 44px; }
+/* A phone on its side: less sky, so that the first levels are whole. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .home-stretch.home-inside { --walk-room: 8px; --walk-lift: 8px; gap: var(--space-2); }
   .home-inside .home-range { font-size: 20px; line-height: 1.2; }
 }
 
