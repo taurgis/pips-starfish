@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { manifest, offline } from 'pips-engine/page/install.mjs';
+import { unsupportedPlugin } from 'pips-engine/page/plugin.mjs';
 import { privacy } from './tools/privacy/plugin.mjs';
 
 export default defineConfig({
@@ -18,6 +20,8 @@ export default defineConfig({
   },
   plugins: [
     privacy(),
+    // The script for old browsers, `unsupported.js`, comes from the engine with this game's name.
+    unsupportedPlugin('Starfish', { words: { es: { reload: 'Recargar' } } }),
     VitePWA({
       // 'prompt': a new version waits; src/platform/pwa.js decides when to apply it,
       // so a child is never reloaded in the middle of a level.
@@ -25,29 +29,12 @@ export default defineConfig({
       // Without this the virtual register module makes `vite dev` answer HTTP 500.
       devOptions: { enabled: true },
       includeManifestIcons: false,
-      manifest: {
-        // Resolved against the origin, which the other Pip games share: keep the folder in it.
-        id: '/pips-starfish/',
+      manifest: manifest({
+        folder: 'pips-starfish',
         name: "Pip's Starfish",
-        short_name: 'Starfish',
-        lang: 'en',
-        dir: 'ltr',
+        shortName: 'Starfish',
         description: 'A 3D starfish puzzle for children. No ads, no tracking, plays offline.',
-        start_url: './',
-        scope: './',
-        display: 'standalone',
-        orientation: 'any',
-        background_color: '#1d6f91',
-        theme_color: '#1d6f91',
-        prefer_related_applications: false,
-        launch_handler: { client_mode: 'focus-existing' },
-        categories: ['games', 'education', 'kids'],
-        icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icons/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
+        colour: '#1d6f91',
         // What the browser shows before it installs the game (tools/brand/screenshots.mjs).
         screenshots: [
           { src: 'screenshots/level-upright.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'A level in the kelp forest' },
@@ -55,19 +42,8 @@ export default defineConfig({
           { src: 'screenshots/level-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'A level in the treasure cave' },
           { src: 'screenshots/map-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'The map of the sea' },
         ],
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2,webp,txt}'],
-        // Icons, launch images and screenshots are only fetched when the game is put on the device.
-        globIgnores: ['**/node_modules/**/*', '**/icons/**', '**/splash/**', '**/screenshots/**'],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        navigateFallback: 'index.html',
-        cleanupOutdatedCaches: true,
-        // The first worker takes the page that brought it. Without this that page asks the network for whatever
-        // it has not loaded yet, until it is opened again, and that fails for a child who is in the car by then.
-        clientsClaim: true,
-        // No skipWaiting: a new version waits, the update is applied on purpose.
-      },
+      }),
+      workbox: offline(),
     }),
   ],
 });
