@@ -8,6 +8,7 @@ import { samePlace, where } from '../../core/shape.js';
 import { createSea } from '../sea/index.js';
 import { createCast } from './cast.js';
 import { createEffects } from './effects.js';
+import { createFarWhale } from './far-whale.js';
 import { createFriend } from './friend.js';
 import { createHost } from './host.js';
 import { aheadSteps, prepareSteps } from './prepare.js';
@@ -57,6 +58,7 @@ export function createModels(engine, root, guard) {
   const props = createProps(root, guard);
   const compile = compiler(engine, guard);
   const scenery = createScenery(root, compile);
+  const farWhale = createFarWhale(root);
   root.add(sea.object, friend.object, effects.object);
   host.attach(root);
 
@@ -84,6 +86,7 @@ export function createModels(engine, root, guard) {
   /** The models of this level at the engine's quality. */
   function dress() {
     scenery.load(place, level, preset);
+    farWhale.show(place.name, preset);
     sea.look(place);
     engine.setPlace?.(placeOf(place, preset, extraClear));
     cast.load(level);
@@ -120,10 +123,16 @@ export function createModels(engine, root, guard) {
     effects,
     props,
     get sea() { return sea; },
+    /** What goes on behind a level. @param {number} dt @param {boolean} calm */
+    update(dt, calm) {
+      sea.update(dt, calm);
+      farWhale.update(dt, calm);
+    },
     /** @param {boolean} on */
     setExtraClear(on) {
       extraClear = on;
       sea.setExtraClear(on);
+      farWhale.setExtraClear(on);
       if (place) engine.setPlace?.(placeOf(place, preset, on));
     },
     /** @param {Level} next @param {Place} where_ @param {boolean} calm */
@@ -176,6 +185,7 @@ export function createModels(engine, root, guard) {
       host.dispose();
       effects.dispose();
       scenery.dispose();
+      farWhale.dispose();
       cast.dispose();
       sea.dispose();
     },
