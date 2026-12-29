@@ -314,7 +314,7 @@ export function createBoard(engine) {
       effects.update(dt);
     });
     safely('teach', () => { if (teach.update(dt, calm)) stir(0.1); });
-    models.sea.update(dt, calm);
+    models.update(dt, calm);
   }
 
   const board = {
