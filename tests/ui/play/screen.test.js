@@ -194,7 +194,7 @@ test('the bubble reads aloud, chirps without a voice, and shows when the sound i
   mute.find('bubble').click();
   assert.equal(mute.called('read').length, 0);
   assert.equal(mute.called('say').length, 2);
-  // The tap offers the sound where the struck speaker stood (tests/ui/play/sound-offer.test.js).
+  // The tap offers the sound where the struck speaker stood (the engine's `ui/play/sound-offer.js`).
   assert.equal(speakerOff.style.display, 'none');
   assert.match(mute.words(mute.byClass('play-bubble')), /Sound on/);
 });

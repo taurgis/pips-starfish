@@ -16,9 +16,10 @@ import messages from './messages.js';
 import '../base/pool-words.js';
 import { createPartEnd } from './part-end.js';
 import { bubbleSpot, pipSpot, sideways } from './place.js';
-import { createSoundOffer } from './sound-offer.js';
+import 'pips-engine/ui/play/sound-offer.css';
+import { createSoundOffer } from 'pips-engine/ui/play/sound-offer.js';
 // Last, so that its rules win.
-import './words.css';
+import 'pips-engine/ui/play/words.css';
 
 registerMessages('play', messages);
 
@@ -238,7 +239,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (callbacks.skip()) return;
     soundOffer.tap(said, coach.line?.mood ?? 'talk');
     render();
-    // The bubble stays for its offer of sound (sound-offer.js).
+    // The bubble stays for its offer of sound (the engine's sound-offer.js).
     if (!soundOffer.open) moveAway();
   }
 
