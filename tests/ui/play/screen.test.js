@@ -295,3 +295,11 @@ test('a finger that came down nearer to the board than to Pip goes to the board'
   assert.equal(at.called('help').length, 2, 'a key asks Pip whatever a finger did before');
   assert.deepEqual(aimed, [[60, 70], [20, 30]]);
 });
+
+test('a button that has just come waits a moment before a finger counts, Home does not', () => {
+  const at = open();
+  at.ui.start(level(), false, false);
+  const waits = (key) => at.find(key).getAttribute('data-settling') === '';
+  assert.equal(waits('home'), false);
+  for (const key of ['moon', 'restart', 'undo', 'help']) assert.equal(waits(key), true, key);
+});
