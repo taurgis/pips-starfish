@@ -125,7 +125,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 
 ### An animal
 
-A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js`, `turtle.js` and `puffer.js` are simpler. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). `seahorse.js`, `ray.js`, `otter.js` and `cuttlefish.js` bend a body, wings or fins along bones with `lay-spine.js`. `seal.js` and `dolphin.js` are one long body whose tail goes where its head went (`long-body.js`), which also leads it out of the porthole head first. A kind is `{ long, sounds, back, fit?, mirrors?, shape(detail), moves(at, floor) }`:
+A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js` and `puffer.js` are simpler. How a kind is made and moved (`rig.js`, `motion.js`, `parts.js`, `ribbon.js`), the turtle and the jellyfish come from pips-engine's `world/life/`, so that other Pip games can have them swim past. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). `seahorse.js`, `ray.js`, `otter.js` and `cuttlefish.js` bend a body, wings or fins along bones with `lay-spine.js`. `seal.js` and `dolphin.js` are one long body whose tail goes where its head went (`long-body.js`), which also leads it out of the porthole head first. A kind is `{ long, sounds, back, fit?, mirrors?, shape(detail), moves(at, floor) }`:
 
 | | |
 | --- | --- |
@@ -306,7 +306,7 @@ On Balanced and Battery saver what stands still (land, sand, things and weeds) i
 | `src/audio/` | The engine as it is; other tunes, themes and effects. Since 2026-12-26 the engine part is not a copy any more: it comes from [pips-engine](https://github.com/taurgis/pips-engine), at the commit in `package.json` |
 | `src/ui/play/`, `src/ui/home/`, `src/render/stage/` | The shape: bubble, card, coach, ideas, map, one canvas |
 | `src/render/scene/{timeline,effects,fit,scenery,host}.js`, `src/render/figures/` (`createParts`), `src/render/places/{kit,shapes,anchors}.js` | The method |
-| `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place. Since then he is the fox on four legs of Pip's Burrow, taken by way of Pip's Penguins. Since 2026-12-26 he is not a copy any more: the fox and the soft-toy look (`render/engine/{materials,geo}.js`) come from [pips-engine](https://github.com/taurgis/pips-engine) |
+| `src/render/pip/` | As it is, until package PM, which put the figure of [`reference/pip/`](reference/pip/README.md) in its place. Since then he is the fox on four legs of Pip's Burrow, taken by way of Pip's Penguins. Since 2026-12-26 he is not a copy any more: the fox and the soft-toy look (`render/engine/{materials,geo}.js`) come from [pips-engine](https://github.com/taurgis/pips-engine). Since 2026-12-28 the making of the animals, the turtle and the jellyfish come from there too (`world/life/`) |
 | `tools/levels*`, `tools/{gallery,places,sounds}.html`, `tools/sound-levels.mjs`, `tools/brand/`, `tests/e2e/` | The method |
 | `src/core/`, `src/levels/`, `src/render/lines/`, `src/input/` | Not. `src/core/feats.js` shows the form of the clever moments |
 
