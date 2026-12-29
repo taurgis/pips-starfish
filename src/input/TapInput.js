@@ -5,7 +5,7 @@
  * next starfish or hole that way.
  */
 
-import { isZoomed } from '../shared/zoom.js';
+import { isZoomed } from 'pips-engine/platform/zoom.js';
 import './input.css';
 
 /** A finger that moved less than this is a tap, in CSS pixels. */
