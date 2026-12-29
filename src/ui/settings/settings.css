@@ -2,33 +2,7 @@
  * is the only thing that scrolls. */
 
 @import 'pips-engine/ui/settings/settings.css';
-/* The title stands on the line of the close button, between it and Back. It
- * stays there while the page scrolls under it, so that Back is always there. */
-.settings-head {
-  position: sticky;
-  z-index: 1;
-  /* Where it stands by itself (margin-top), so that nothing is pushed under it. */
-  top: -14px;
-  background: var(--paper);
-  box-shadow: 0 calc(-1 * var(--space-4)) 0 var(--paper);
-  min-height: var(--button-small);
-  margin-top: -14px;
-  padding: 0 46px;
-}
-.settings-back { top: 0; inset-inline-start: -6px; }
 
-/* A soft shadow at the lower edge while there is more to see (more.js). */
-.settings-card[data-more]::after {
-  content: '';
-  position: sticky;
-  z-index: 3;
-  bottom: calc(-1 * var(--space-3));
-  display: block;
-  height: 28px;
-  margin: -28px calc(-1 * var(--space-3)) 0;
-  background: linear-gradient(rgba(23, 63, 69, 0), rgba(23, 63, 69, 0.3));
-  pointer-events: none;
-}
 .settings-group { gap: var(--space-1); }
 
 .settings-languages { grid-template-columns: 1fr 1fr; }
