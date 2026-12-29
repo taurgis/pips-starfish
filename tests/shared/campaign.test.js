@@ -1,4 +1,7 @@
-/** The shape of the journey (docs/level-plan.md, design.md section 9). */
+/**
+ * The shape of the journey (docs/design.md section 9). The rules for which level is open are pips-engine's and tested there
+ * (`tests/shared/journey.test.js`); here, that this game takes the right one.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ANIMALS, animalOfPart } from '../../src/shared/animals.js';
