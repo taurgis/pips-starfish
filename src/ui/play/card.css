@@ -1,6 +1,4 @@
 /* The card after a level: what differs from the engine's card.css, which card.js imports first. */
-/* It has only just come up, maybe under a finger that is still tapping (index.js). */
-.play .card.play-card--wait, .play .play-card--wait button { pointer-events: none; }
 .play-card h2 { font-size: 24px; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; }
 
 .play-card .play-line-text { min-width: 0; word-break: break-word; }

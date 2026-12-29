@@ -18,15 +18,11 @@ import { createPartEnd } from './part-end.js';
 import { bubbleSpot, pipSpot, sideways } from './place.js';
 import 'pips-engine/ui/play/sound-offer.css';
 import { createSoundOffer } from 'pips-engine/ui/play/sound-offer.js';
+import { createSettle } from 'pips-engine/ui/play/settle.js';
 // Last, so that its rules win.
 import 'pips-engine/ui/play/words.css';
 
 registerMessages('play', messages);
-
-/** A card comes up by itself, so its buttons answer only after this long without a tap, in
- *  seconds, and in the end after LATEST_S whatever the finger does. */
-const WAIT_S = 0.5;
-const LATEST_S = 2.5;
 
 /** How far above its button a hand that points down reaches, its tap included (play.css). */
 const HAND_UP = 49;
@@ -68,6 +64,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
   let hud = null;
   /** @type {ReturnType<typeof createSoundOffer>} */
   let soundOffer;
+  const settle = createSettle(globalThis.document);
   /** @type {import('./part-end.js').Card | null} */
   let card = null;
   /** @type {import('../../contracts.js').Level | null} */
@@ -243,24 +240,7 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
     if (!soundOffer.open) moveAway();
   }
 
-  /** While the card waits: how long still, and how long it has waited. Null when it answers. */
-  let waiting = null;
-  const tapped = () => { if (waiting) waiting.left = WAIT_S; };
-
-  function answer() {
-    waiting = null;
-    card?.node.classList.remove('play-card--wait');
-    globalThis.document?.removeEventListener?.('pointerdown', tapped, true);
-  }
-
-  function wait() {
-    waiting = { left: WAIT_S, gone: 0 };
-    card.node.classList.add('play-card--wait');
-    globalThis.document?.addEventListener?.('pointerdown', tapped, true);
-  }
-
   function removeCard() {
-    answer();
     card?.dispose?.();
     card?.node.remove();
     card = null;
@@ -299,6 +279,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       hud.node.classList.toggle('play--left', callbacks.leftHanded());
       // Where the finger really was: the click that follows may carry a rounded point.
       hud.help.addEventListener('pointerdown', (event) => { pressed = { x: event.clientX, y: event.clientY }; });
+      settle.guard(hud.node);
+      settle.wait([hud.moon, hud.restart, hud.undo, hud.help, hud.bubble]);
       root.append(hud.node);
       globalThis.document?.addEventListener?.('pointerdown', elsewhere, true);
       // `canHelp`: whether Pip offers help on this level, for the coach's words.
@@ -348,8 +330,8 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       card = createPartEnd(result, words, callbacks, placePip) ?? createCard(result, words, callbacks, placePip);
       render();
       hud.node.append(card.node);
+      settle.wait(card.node.querySelectorAll('button'), { card: true });
       card.primary.focus();
-      wait();
       if (result.rest === 'limit') callbacks.onPipSay(t('play.tired'), 'tired');
       else callbacks.onPipSay(card.say ?? words.line ?? words.title, card.mood ?? extra.line?.mood ?? 'cheer');
     },
@@ -386,11 +368,6 @@ export function createPlayUi(root, callbacks, { coach: makeCoach = createCoach }
       return { left: offsetLeft + offsetWidth };
     },
     update(dt) {
-      if (waiting) {
-        waiting.left -= dt;
-        waiting.gone += dt;
-        if (waiting.left <= 0 || waiting.gone >= LATEST_S) answer();
-      }
       if (hud && coach.update(dt)) render();
     },
     close,
