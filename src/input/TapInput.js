@@ -5,53 +5,15 @@
  * next starfish or hole that way.
  */
 
-import { isZoomed } from 'pips-engine/platform/zoom.js';
-import './input.css';
+import 'pips-engine/input/ring.css';
+import { ARROWS, createMark, nearest, nextStop, playButton, putMark } from 'pips-engine/input/ring.js';
+import { keepStill } from 'pips-engine/input/still.js';
+
+export { nextStop };
 
 /** A finger that moved less than this is a tap, in CSS pixels. */
 const MOVED = 14;
-const ARROWS = { ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1] };
-/** How much a step sideways of the arrow counts against one along it. */
-const ASIDE = 2;
-
 /** @typedef {import('../contracts.js').ScreenPoint} ScreenPoint */
-
-/**
- * The stop the ring goes to: the nearest one the arrow points at, else the one farthest back, so
- * that pressing on goes round.
- * @param {ScreenPoint[]} stops @param {ScreenPoint} at @param {number[]} way
- */
-export function nextStop(stops, at, [dx, dy]) {
-  let best = null;
-  let cost = Infinity;
-  let back = null;
-  let far = -0.5;
-  for (const stop of stops) {
-    const along = (stop.x - at.x) * dx + (stop.y - at.y) * dy;
-    const aside = Math.abs((stop.x - at.x) * dy - (stop.y - at.y) * dx);
-    if (along > 0.5 && along + aside * ASIDE < cost) {
-      best = stop;
-      cost = along + aside * ASIDE;
-    }
-    if (-along - aside / 1000 > far) {
-      back = stop;
-      far = -along - aside / 1000;
-    }
-  }
-  return best ?? back ?? at;
-}
-
-/** The stop the ring stands on, or the nearest: a camera may have moved. @param {ScreenPoint[]} stops @param {ScreenPoint} at */
-function nearest(stops, at) {
-  const off = (/** @type {ScreenPoint} */ stop) => Math.hypot(stop.x - at.x, stop.y - at.y);
-  return stops.reduce((best, stop) => (off(stop) < off(best) ? stop : best));
-}
-
-/** A plain button of the play screen, not one of a card or a dialog: the arrows may leave it. */
-function playButton(target) {
-  const button = target?.closest?.('.play button');
-  return button && !button.getAttribute('role') && !button.closest('[role="dialog"]') ? button : null;
-}
 
 /**
  * @param {HTMLCanvasElement} canvas
@@ -65,11 +27,7 @@ export function createTapInput(canvas, handlers) {
   let frame = 0;
   /** Where the keyboard's ring stands. @type {ScreenPoint|null} */
   let ring = null;
-  const mark = canvas.ownerDocument.createElement('div');
-  mark.className = 'tap-mark';
-  mark.hidden = true;
-  mark.setAttribute('aria-hidden', 'true');
-  canvas.ownerDocument.body.appendChild(mark);
+  const mark = createMark(canvas.ownerDocument);
 
   function forget() {
     window.cancelAnimationFrame(frame);
@@ -111,21 +69,12 @@ export function createTapInput(canvas, handlers) {
   canvas.addEventListener('pointercancel', lost);
   canvas.addEventListener('lostpointercapture', lost);
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-  // Also with `touch-action: none` a quick swipe can set off a scroll that is not seen, and the
-  // next tap, on a button too, is used to stop it.
-  // On a zoomed page the finger may be on its way to pinch it back (ui/base/zoom.js).
-  const still = (/** @type {Event} */ event) => {
-    // A gesture that the browser is busy with cannot be cancelled any more.
-    if (event.cancelable !== false && !isZoomed(canvas.ownerDocument.defaultView)) event.preventDefault();
-  };
-  canvas.addEventListener('touchmove', still, { passive: false });
+  const loosen = keepStill(canvas);
 
   /** @param {ScreenPoint} stop */
   function place(stop) {
     ring = stop;
-    mark.style.left = `${stop.x}px`;
-    mark.style.top = `${stop.y}px`;
-    mark.hidden = false;
+    putMark(mark, stop);
   }
 
   function onKey(event) {
@@ -189,7 +138,7 @@ export function createTapInput(canvas, handlers) {
     dispose() {
       release();
       mark.remove();
-      canvas.removeEventListener('touchmove', still);
+      loosen();
       canvas.ownerDocument.removeEventListener('keydown', onKey);
     },
   };
