@@ -81,7 +81,7 @@ export function createStage(canvas) {
       const box = canvas.getBoundingClientRect();
       return content.at(x - box.left, y - box.top);
     },
-    dance: (key) => content.dance(key),
+    act: (key) => content.dance(key),
     leave() {
       print.free();
       pip.leave();

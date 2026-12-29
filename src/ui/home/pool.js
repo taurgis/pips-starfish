@@ -81,7 +81,7 @@ export function createPoolScreen({ callbacks, back, stage }) {
   }
 
   function choose(thing) {
-    stage.dance(thing.key);
+    stage.act(thing.key);
     callbacks.onSfx(thing.sound);
     tell(thing);
   }
@@ -117,10 +117,10 @@ export function createPoolScreen({ callbacks, back, stage }) {
   return {
     node,
     draw() {
-      const canvas = stage.mount(stageNode, (next) => {
+      const canvas = stage.mount(stageNode, (/** @type {import('../../contracts.js').StageView} */ next) => {
         view = next;
         view.showPool(contents());
-      }, quality);
+      }, { quality });
       if (canvas) {
         canvas.onclick = (event) => {
           const key = stage.at(event.clientX, event.clientY);
@@ -135,7 +135,7 @@ export function createPoolScreen({ callbacks, back, stage }) {
       const thing = things.find((one) => one.key === last);
       if (thing) {
         tell(thing);
-        stage.dance(thing.key);
+        stage.act(thing.key);
       }
       return moon;
     },
