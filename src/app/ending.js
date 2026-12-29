@@ -6,7 +6,7 @@
  */
 
 import { createParty } from 'pips-engine/feel/party.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 
 /** For this long after the last move a tap does not end the animal's way out: a child who is still
  *  tapping would miss it, and the card with it. In seconds. */

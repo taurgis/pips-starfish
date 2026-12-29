@@ -13,10 +13,10 @@ import { createPlayUi } from '../ui/play/index.js';
 import { nearerThanPip, stopsOf, tapReach } from './aim.js';
 import { createAnswer } from './answer.js';
 import { createEnding } from './ending.js';
-import { guard, waited } from './guard.js';
+import { guard, waited } from 'pips-engine/app/guard.js';
 import { createHopeless } from './hopeless.js';
 import { createKept } from './kept-level.js';
-import { createPlaceAhead } from './place-ahead.js';
+import { createPlaceAhead } from 'pips-engine/app/place-ahead.js';
 import { createTouch } from './touch.js';
 
 /** While the rest of a turn hurries by, only what it brought is heard. */

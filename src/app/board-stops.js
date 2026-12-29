@@ -9,7 +9,7 @@ import 'pips-engine/ui/board-buttons/board-buttons.css';
 import { through } from '../core/cover.js';
 import { t } from '../i18n/index.js';
 import { boardStops, happened } from '../ui/play/board-names.js';
-import { guard } from './guard.js';
+import { guard } from 'pips-engine/app/guard.js';
 
 /** Seconds between two looks at the board: often enough to follow a resize or a turn. */
 const EVERY_S = 0.1;
