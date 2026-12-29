@@ -90,7 +90,7 @@ function fakeStage(log) {
     showPip(place, animals) { log.push(['showPip', place, animals]); },
     showPool() {},
     at: (x) => (x < 100 ? 'octopus' : null),
-    dance(key) { log.push(['dance', key]); },
+    act(key) { log.push(['act', key]); },
     setCalm() {},
     setExtraClear() {},
     setQuality(choice) { log.push(['setQuality', choice]); },

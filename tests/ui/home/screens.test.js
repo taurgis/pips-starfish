@@ -118,7 +118,7 @@ test('a tap on Pip or an animal is answered with a move and a sound', () => {
   room.click({ clientX: 50, clientY: 50 });
   room.click({ clientX: 200, clientY: 50 });
   assert.equal(at.byClass('home-canvas')[0].parent, at.byClass('home-open')[0]);
-  assert.deepEqual(at.drawn.slice(-2), [['dance', 'octopus'], ['dance', undefined]]);
+  assert.deepEqual(at.drawn.slice(-2), [['act', 'octopus'], ['act', undefined]]);
   assert.deepEqual(at.called('sfx'), [['sfx', 'animal-splash'], ['sfx', 'button']]);
 });
 
