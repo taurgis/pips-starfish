@@ -6,6 +6,7 @@
  */
 
 import { createVisit } from '../core/feats.js';
+import { keyOf } from '../core/rules.js';
 import { createSession } from '../core/session.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
@@ -22,9 +23,8 @@ function newPlay(level, replay) {
   return { session, visit: createVisit(level, { replay }), seen: new Set([JSON.stringify(session.state)]), stuck: false };
 }
 
-/** A short mark of the board (FNV-1a), so that moves made on another one are not made again on it. */
-export function markOf(/** @type {Level} */ level) {
-  const text = JSON.stringify(level);
+/** A short mark of a text (FNV-1a). */
+function mark(/** @type {string} */ text) {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i += 1) {
     hash ^= text.charCodeAt(i);
@@ -32,6 +32,9 @@ export function markOf(/** @type {Level} */ level) {
   }
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
+
+/** The mark of the board, so that moves made on another one are not made again on it. */
+export const markOf = (/** @type {Level} */ level) => mark(JSON.stringify(level));
 
 /** Make one kept move again. @param {Play} play @param {Move|'again'} move @returns {boolean} it could be made */
 function redo({ session, visit, seen }, move) {
@@ -47,12 +50,13 @@ function redo({ session, visit, seen }, move) {
   return true;
 }
 
-/** The kept level made again, or null when it was played on another board or the moves cannot be
- *  made. @param {Halfway|null} halfway @param {Level} level @param {boolean} replay */
+/** The kept level made again, or null when it was played on another board, or the moves cannot be
+ *  made or now lead elsewhere. @param {Halfway|null} halfway @param {Level} level @param {boolean} replay */
 function restored(halfway, level, replay) {
   if (halfway?.level !== level.id || halfway.of !== markOf(level)) return null;
   const play = newPlay(level, replay);
   if (!halfway.moves.every((move) => redo(play, move)) || play.session.solved) return null;
+  if (halfway.at && halfway.at !== mark(keyOf(level, play.session.state))) return null;
   play.visit.restore(halfway.seen);
   play.stuck = halfway.stuck;
   return play;
@@ -92,7 +96,8 @@ export function createKept(store) {
       const { level } = session;
       if (session.solved) return;
       if (!session.canUndo) return done(level.id);
-      store.set({ level: level.id, of: markOf(level), moves: [...session.moves], stuck, seen: visit.seen() });
+      const at = mark(keyOf(level, session.state));
+      store.set({ level: level.id, of: markOf(level), at, moves: [...session.moves], stuck, seen: visit.seen() });
     },
     done,
     clear() {

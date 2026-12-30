@@ -264,6 +264,10 @@ test('a doubtful half-played level is dropped, so that the level starts fresh', 
     return loadStore().halfway;
   };
   assert.equal(stored(good).level, 3);
+  // The mark of the position is newer than the save: without one, or with nonsense, the moves stay.
+  assert.equal(stored({ ...good, at: '89abcdef' }).at, '89abcdef');
+  assert.equal('at' in stored(good), false);
+  assert.equal('at' in stored({ ...good, at: 'nope' }), false);
   for (const bad of [
     { ...good, level: 0 }, { ...good, of: 'nope' }, { ...good, moves: [] }, { ...good, moves: [{ from: -1, to: 2 }] },
     { ...good, moves: ['back'] }, { ...good, moves: Array(501).fill('again') }, 'text',

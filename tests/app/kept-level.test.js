@@ -59,6 +59,22 @@ test('moves of another board, or that cannot be made, start the level fresh', ()
   assert.equal(createKept(store).open(LEVELS.find((level) => level.id !== LEVEL.id), false).resumed, false);
 });
 
+test('moves that now lead to another position start the level fresh; a save without the mark is taken', () => {
+  const store = memory();
+  const was = halfPlayed(store);
+  const good = store.get();
+  assert.match(good.at, /^[0-9a-f]{8}$/);
+  // As after a change of a rule: the same moves on the same board end somewhere else.
+  store.set({ ...good, at: '00000000' });
+  assert.equal(createKept(store).open(LEVEL, false).resumed, false);
+  // A save of before has no mark of the position: the child keeps what was played.
+  const { at, ...before } = good;
+  store.set(before);
+  const { play, resumed } = createKept(store).open(LEVEL, false);
+  assert.equal(resumed, true);
+  assert.deepEqual(play.session.state, was.session.state);
+});
+
 const [ONE, TWO] = /** @type {{ from: number, to: number }[]} */ (LEVELS[0].plan);
 
 test('a half-played level is still there after a reload, and goes on to be solved', async () => {

@@ -78,6 +78,8 @@ function halfPlayed(input) {
   return {
     level: input.level,
     of: input.of,
+    // Only when it is there: a save of before stays byte for byte what it was.
+    ...(typeof input.at === 'string' && /^[0-9a-f]{8}$/.test(input.at) && { at: input.at }),
     moves: moves.map((move) => (move === 'again' ? move : { ...move })),
     stuck: input.stuck === true,
     seen: {
