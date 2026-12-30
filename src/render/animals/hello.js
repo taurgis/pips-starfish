@@ -1,7 +1,8 @@
 /**
  * @file A little wave from the animal that waits behind its porthole, for a tap on it: each kind
- * with a limb of its own, laid over the pose of that moment. It only turns in the plane of the
- * glass, so that nothing goes further back or forward than it did. Calm: up and down once, less far.
+ * with a limb of its own, laid over the pose of that moment, and most cock their head as well, which
+ * is seen where a plank hides the limb. It only turns and shifts in the plane of the glass, so that
+ * nothing goes further back or forward than it did. Calm: up and down once, less far.
  */
 
 import { Quaternion, Vector3 } from 'three';
@@ -23,21 +24,21 @@ const CALM = 0.6;
 
 /** @type {Record<string, Move[]>} */
 export const HELLOS = {
-  octopus: [{ chain: 'arm7-', from: 0, lift: 2.2, wag: 0.6 }],
+  octopus: [{ chain: 'arm7-', from: 0, lift: 2.2, wag: 0.6 }, { part: 'body', lift: 0.14, wag: 0.07 }],
   crab: [{ part: 'armR', lift: 0.1, wag: 0.1, by: [0, -0.1] }, { part: 'handR', lift: 0.1, wag: 0.2 }, { part: 'fingerR', lift: 0, wag: 0.5 }],
-  turtle: [{ part: 'frontR', lift: 0.4, wag: 0.2, by: [-0.2, 0] }, { part: 'head', lift: 0.15 }],
-  puffer: [{ part: 'finR', lift: 0.6, wag: 0.6 }],
-  seahorse: [{ part: 'head', lift: 0.2, wag: 0.25 }, { part: 'earR', lift: 0.3, wag: 0.6 }],
-  ray: [{ chain: 'wingR', lift: 0.8, wag: 0.4 }],
-  otter: [{ part: 'pawR', lift: 0.6, wag: 0.5, by: [0.1, 0.22] }, { part: 'head', lift: 0.14 }],
-  cuttlefish: [{ chain: 'arm7-', lift: 1.8, wag: 0.5 }],
-  moray: [{ part: 'head', lift: 0.3, wag: 0.14 }, { part: 'jaw', lift: -0.25, wag: 0.1 }],
-  lobster: [{ part: 'clawR', lift: 0.5, wag: 0.2 }, { part: 'jawR', lift: 0.1, wag: 0.35 }],
-  jellyfish: [{ chain: 'arm3-', from: 1, lift: 1.4, wag: 0.5 }],
-  anglerfish: [{ chain: 'rod', from: 2, lift: 0.3, wag: 0.5 }, { part: 'finR', lift: 0.5, wag: 0.4 }],
-  penguin: [{ part: 'flipperR', lift: 0.6, wag: 0.2, by: [-0.14, 0.02] }],
-  seal: [{ part: 'foreR', lift: 0.5, wag: 0.25, by: [-0.28, 0.02] }],
-  dolphin: [{ part: 'finR', lift: 0.8, wag: 0.4 }, { part: 'head', lift: 0.12 }],
+  turtle: [{ part: 'frontR', lift: 0.4, wag: 0.2, by: [-0.2, 0] }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  puffer: [{ part: 'finR', lift: 0.6, wag: 0.6 }, { part: 'body', lift: 0.14, wag: 0.07 }],
+  seahorse: [{ part: 'earR', lift: 0.3, wag: 0.6 }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  ray: [{ chain: 'wingR', lift: 0.8, wag: 0.4 }, { part: 'body', lift: 0.14, wag: 0.07 }],
+  otter: [{ part: 'pawR', lift: 0.6, wag: 0.5, by: [0.1, 0.22] }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  cuttlefish: [{ chain: 'arm7-', lift: 1.8, wag: 0.5 }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  moray: [{ part: 'jaw', lift: -0.25, wag: 0.1 }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  lobster: [{ part: 'clawR', lift: 0.5, wag: 0.2 }, { part: 'jawR', lift: 0.1, wag: 0.35 }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  jellyfish: [{ chain: 'arm3-', from: 1, lift: 1.4, wag: 0.5 }, { part: 'bell', lift: 0.14, wag: 0.07 }],
+  anglerfish: [{ chain: 'rod', from: 2, lift: 0.3, wag: 0.5 }, { part: 'finR', lift: 0.5, wag: 0.4 }, { part: 'eyes', lift: 0.12, wag: 0.06 }],
+  penguin: [{ part: 'flipperR', lift: 0.6, wag: 0.2, by: [-0.14, 0.02] }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  seal: [{ part: 'foreR', lift: 0.5, wag: 0.25, by: [-0.28, 0.02] }, { part: 'head', lift: 0.14, wag: 0.07 }],
+  dolphin: [{ part: 'finR', lift: 0.8, wag: 0.4 }, { part: 'head', lift: -0.05, wag: 0.05 }],
   flounder: [{ part: 'tail', lift: -0.3, wag: 0.6 }, { chain: 'finA', lift: 0.5, wag: 0.4 }],
 };
 
