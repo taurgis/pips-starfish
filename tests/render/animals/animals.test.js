@@ -6,6 +6,7 @@ import { animalSteps, createAnimal, KINDS, soakAnimal } from '../../../src/rende
 import { FIRST_LAYER } from '../../../src/render/figures/layout.js';
 import { DEPTH } from '../../../src/render/places/anchors.js';
 import { animalMaterial, buildShape, fixSkinNormals } from '../../../src/render/animals/rig.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 const NAMES = Object.keys(KINDS);
 const PRESETS = /** @type {const} */ (['high', 'balanced', 'saver']);
@@ -192,7 +193,7 @@ test('in calm motion it is out at once and only sways', () => {
 });
 
 test('in the pool it sits on its stone and swims round its place', () => {
-  for (const name of NAMES) {
+  for (const name of casesOf(import.meta.url, NAMES, 4)) {
     const home = /** @type {[number, number, number]} */ ([0, 0, 0]);
     const animal = createAnimal(name, { at: home, floor: -1.6 });
     for (const what of /** @type {const} */ (['sit', 'swim'])) {
