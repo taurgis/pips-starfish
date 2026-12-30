@@ -9,8 +9,9 @@ import { wrap } from '../../../src/core/shape.js';
 import { LEVELS as CAMPAIGN } from '../../../src/levels/index.js';
 import { moonSpot } from '../../../src/render/places/anchors.js';
 import { frames, open, random, run } from './stage.mjs';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
-const LEVELS = [...FIRST, ...EXAMPLES];
+const LEVELS = casesOf(import.meta.url, [...FIRST, ...EXAMPLES], 4);
 const name = (level) => level.id ?? level.example;
 
 /**

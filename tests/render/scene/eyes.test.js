@@ -9,6 +9,7 @@ import { DEPTH, FLOOR } from '../../../src/render/places/anchors.js';
 import { LEVELS } from '../../../src/levels/index.js';
 import { eyesOf } from '../../../tools/levels/porthole.js';
 import { eyesHidden, eyesOfMesh } from './eyes-measure.mjs';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 
 /** How far the table may be from a figure. */
 const OFF = 0.04;
@@ -37,7 +38,7 @@ test('the level check looks for each eye where the figure has it', () => {
 });
 
 test('as a level opens, no eye is more than half behind a piece or a starfish', () => {
-  const hidden = LEVELS
+  const hidden = casesOf(import.meta.url, LEVELS, 8)
     .map((level) => ({ id: level.id, share: Math.max(...eyesHidden(level)) }))
     .filter(({ share }) => share > HALF_AN_EYE)
     .map(({ id, share }) => `level ${id}: ${share.toFixed(2)}`);

@@ -11,6 +11,7 @@ import { frames, open } from './stage.mjs';
 
 /** Draw calls and triangles, with the shadow and ink passes. */
 import { actorInk } from '../../../src/render/engine/materials.js';
+import { casesOf } from 'pips-engine/testing/part.mjs';
 const BUDGET = { high: [80, 200_000], balanced: [60, 100_000], saver: [40, 40_000] };
 
 /** @type {import('../../../src/contracts.js').Level} */
@@ -52,7 +53,7 @@ for (const [preset, [calls, triangles]] of Object.entries(BUDGET)) {
       ...Object.keys(KINDS).map((animal) => ({ animal, place: 'reef' })),
       ...[...new Set(PARTS)].filter((place) => place !== 'reef').map((place) => ({ animal: 'lobster', place })),
     ];
-    for (const { animal, place } of /** @type {any[]} */ (boards)) {
+    for (const { animal, place } of /** @type {any[]} */ (casesOf(import.meta.url, boards, 4))) {
       const { board, engine } = open({ ...FULL, animal, place }, { preset });
       board.help({ step: 1, piece: 0 });
       board.lift(0, [9, 10]);
