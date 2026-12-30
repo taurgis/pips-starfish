@@ -215,6 +215,7 @@ A level that was solved before never counts as the first time. If the idea of a 
 | End of the journey | The card of the last part to be finished: "The whole coast is free!", the whole pool with every animal and treasure, Pip cheers, and "Done for now" beside "Sea map". Nothing says that there is more |
 | Tide pool | The animals and treasures that were earned, and the moon. Tapping one makes it do something and says what it was for |
 | Settings, grown-ups corner | The same names, order and texts as in the other Pip games: play time, the game, saves, accessibility, about. The cross, the title and Back stay at the top while a page scrolls, and an arrow at the foot says that there is more. On a phone on its side the parts of the corner stand in one row |
+| How it is going | The first part of the grown-ups corner, behind the sum, as pips-engine draws it (its `docs/parents.md`). Tiles: the minutes of the last seven days, the levels solved with a block for each place, the clever moments once there is one, and one question to ask the child. The details are behind a tap. No score, no time per level, nothing that compares. Four weeks of days, on this device only; starting again empties them |
 
 **Which level is open.** A level is open when at most one level before it is unsolved and the first level of its part is solved. Levels 1 to 4 are the exception: they open one at a time, so that no child passes over wood, iron or the moon. A solved level stays open. The solved card offers the second open level as a small second button.
 
