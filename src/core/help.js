@@ -2,7 +2,7 @@
  * @file Pip's help, one step further each time, always along a shortest way (docs/design.md section 5).
  */
 
-import { act } from './rules.js';
+import { act, keyOf, start } from './rules.js';
 
 /** @typedef {import('../contracts.js').Level} Level */
 /** @typedef {import('../contracts.js').State} State */
@@ -15,13 +15,41 @@ function wakes(/** @type {import('../contracts.js').Turn} */ turn) {
   return turn.swings.find((swing) => swing.hits !== null && turn.woken.includes(swing.hits))?.piece ?? null;
 }
 
+/** For each level: how far along its own plan each position of that plan is. @type {WeakMap<Level, Map<string, number>>} */
+const planned = new WeakMap();
+
+/** The rest of the level's own plan, a shortest way, or null when `state` is not on it. */
+function alongPlan(/** @type {Level} */ level, /** @type {State} */ state) {
+  let along = planned.get(level);
+  if (!along) {
+    along = new Map();
+    let at = start(level);
+    for (const [k, move] of level.plan.entries()) {
+      along.set(keyOf(level, at), k);
+      at = act(level, at, move).state;
+    }
+    planned.set(level, along);
+  }
+  const k = along.get(keyOf(level, state));
+  return k === undefined ? null : level.plan.slice(k);
+}
+
+/**
+ * A shortest way from here. While the study is not done, looking for one can stop the picture for
+ * a second on a heavy level: on the level's own plan it is not looked for.
+ * @param {Level} level @param {State} state @param {Study} study @returns {Move[] | null}
+ */
+function wayFrom(level, state, study) {
+  return (study.done && !study.over ? null : alongPlan(level, state)) ?? study.plan(state);
+}
+
 /**
  * The piece that will wake a sleeper on a shortest way, or null when none does or it cannot be won.
  * @param {Level} level @param {State} state @param {Study} study @returns {number | null}
  */
 export function wakerOf(level, state, study) {
   let at = state;
-  for (const move of study.plan(state) ?? []) {
+  for (const move of wayFrom(level, state, study) ?? []) {
     const turn = act(level, at, move);
     const piece = wakes(turn);
     if (piece !== null) return piece;
@@ -48,7 +76,7 @@ function nextToWatch(/** @type {Level} */ level, /** @type {State} */ state, /**
  * @returns {Help} a step back when it cannot be won from here, and also when it is already won
  */
 export function nextHelp(level, state, study, step) {
-  const way = study.plan(state);
+  const way = wayFrom(level, state, study);
   if (!way?.length) return { back: true };
   const [move] = way;
   if (step === 3) return { step: 3, move };

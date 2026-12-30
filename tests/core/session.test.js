@@ -5,7 +5,7 @@ import { PLAIN as FIRST } from '../helpers/plain-levels.mjs';
 import { createSession } from '../../src/core/session.js';
 import { LEVELS } from '../../src/levels/index.js';
 import { createStudy } from '../../src/core/solver.js';
-import { nextHelp } from '../../src/core/help.js';
+import { nextHelp, wakerOf } from '../../src/core/help.js';
 import { act, keyOf, moves, start } from '../../src/core/rules.js';
 import { board, random } from './boards.mjs';
 
@@ -234,4 +234,19 @@ test('where a level cannot be won, it names the pieces that will not leave', () 
     assert.ok(stays.length > 0 && stays.every((piece) => session.state.pieces[piece]), JSON.stringify(stays));
   }
   assert.ok(found > 0, 'level 3 can get stuck');
+});
+
+// Help asked at once must not stop the picture: along the level's own plan the way is known already.
+test('help along the plan of a heavy level looks at no other position', () => {
+  const level = LEVELS[109];
+  const study = createStudy(level);
+  let { state } = study.nodes[0];
+  for (const [at, move] of level.plan.entries()) {
+    const before = study.size;
+    assert.deepEqual(nextHelp(level, state, study, 3), { step: 3, move }, `move ${at + 1}`);
+    nextHelp(level, state, study, 1);
+    wakerOf(level, state, study);
+    assert.ok(study.size <= before + 1, `move ${at + 1}: ${study.size - before} positions looked at`);
+    state = act(level, state, move).state;
+  }
 });
