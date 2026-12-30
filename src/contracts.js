@@ -142,8 +142,9 @@
  * `waker`: the piece that will wake a sleeper, for a tap on her; null when it cannot be won.
  */
 /** The half-played level as the save keeps it (`app/kept-level.js`): `of` marks the board it was
- *  played on, `seen` is what the visit had counted, `stuck` that it was already called hopeless. */
-/** @typedef {{ level: number, of: string, moves: (Move|'again')[], stuck: boolean,
+ *  played on, `at` the position the moves led to (missing in an older save), `seen` is what the visit
+ *  had counted, `stuck` that it was already called hopeless. */
+/** @typedef {{ level: number, of: string, at?: string, moves: (Move|'again')[], stuck: boolean,
  *              seen: { turns: number, taps: number, returned: boolean, step: number, stuck: number } }} Halfway */
 /** @typedef {{ level: Level, readonly state: State, readonly solved: boolean,
  *              readonly open: number[], covers(hole: number): number|null, canLift(hole: number): boolean,
