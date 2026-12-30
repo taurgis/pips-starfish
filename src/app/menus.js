@@ -9,6 +9,7 @@ import { levelLimits } from 'pips-engine/platform/play-limits.js';
 import { crashReportsAvailable } from '../platform/crash-reports.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
 import { animalOfPart } from '../shared/animals.js';
+import { progressOf } from './progress.js';
 import { createHome } from '../ui/home/index.js';
 import { poolAnimals } from '../ui/home/pool.js';
 import { createPrompts } from '../ui/prompts/index.js';
@@ -50,6 +51,7 @@ export function createMenus({ root, screens = SCREENS, ...deps }) {
     store: { exportSave, importSave, resetProgress, storageWorks },
     crashAvailable: crashReportsAvailable,
     privacyPage,
+    more: { progress: () => progressOf(state().save) },
   });
 
   return {

@@ -103,7 +103,8 @@ test('settings and grown-ups still scroll, and the corner and privacy page may z
   await page.evaluate(() => { Math.random = window.__random; });
   // With a random of 0 the sum is always 6 times 6.
   for (const digit of ['3', '6', 'ok']) await page.click(key(`gate-${digit}`));
-  await page.click(key('tab-about'));
+  // The longest part of the corner: the others fit a small phone or nearly do.
+  await page.click(key('tab-access'));
   await swipeCard();
   assert.ok(await scrolled() > 0, 'the grown-ups corner scrolls under a finger');
   await pinch(page, [{ x: 100, y: 240 }, { x: 200, y: 240 }], 2);
