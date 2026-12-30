@@ -221,8 +221,9 @@
 /** @typedef {{ x: number, y: number }} ScreenPoint */
 
 /** What a finger can land on: a starfish (by her hole), a hole, the bubble of a piece, or Pip. */
-/** `moon`: the one in the sky, which does what the moon button does.
- * @typedef {{ star: number } | { hole: number } | { bubble: number } | 'moon' | 'pip'} Target */
+/** `moon`: the one in the sky, which does what the moon button does. `friend`: the animal behind the
+ *  porthole, which waves; never a move.
+ * @typedef {{ star: number } | { hole: number } | { bubble: number } | 'moon' | 'pip' | 'friend'} Target */
 
 /** Moments the board reports while a turn plays, so that sound stays in step with the picture.
  *  'knock': a piece comes to rest against a starfish. 'up' and 'down': a piece leaves. 'sand': it
@@ -254,6 +255,7 @@
  * shows a finger that taps here until null; `sag` lowers pieces until `help(null)`.
  * `free`: the sea comes back if it is out, and the animal gets out. `skip` ends it at once.
  * `arrive` brings a new level in, within 0.45 s. `rest` ends a finished part.
+ * `greet`: the animal that waits behind the porthole waves, for a tap on it.
  * `prepare` does ahead what the first level needs, in steps of at most 50 ms; `ahead` the same for a
  * place or a level that is to come, without showing it. `rehearse`, only under a cover: draw it once.
  * `lively`: something moves, every frame is drawn. Otherwise 30 pictures a second, none when `calm`.
@@ -274,7 +276,7 @@
  *   prepare(level: Level, place: Place): Iterable<() => unknown>,
  *   ahead(place: Place, level?: Level): Iterable<() => unknown>,  rehearse?(level: Level, state: State, place: Place): Iterable<() => unknown>,
  *   setCalm(calm: boolean): void, setExtraClear(on: boolean): void, setQuality(preset: QualityPreset): void, setInsets(insets: Insets): void,
- *   pipMood(mood: PipMood): void, update(dt: number): void,
+ *   greet(): void, pipMood(mood: PipMood): void, update(dt: number): void,
  *   readonly lively: boolean, readonly calm: boolean, stir(seconds?: number): void, dispose(): void
  * }} Board */
 /** @typedef {{ kind?: 'wood'|'iron'|'float', piece?: number, hole?: number, sound?: AnimalSound }} CueDetail */

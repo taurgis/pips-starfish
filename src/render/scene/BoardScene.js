@@ -8,6 +8,7 @@
 import { Group } from 'three';
 import { createGuard } from 'pips-engine/world/guard.js';
 import { createWaiting } from 'pips-engine/world/waiting.js';
+import { HELLO_S } from '../animals/hello.js';
 import { createFingers } from './fingers.js';
 import { createFinale } from './finale.js';
 import { createFit } from './fit.js';
@@ -339,6 +340,7 @@ export function createBoard(engine) {
     },
     /** @param {number[]} pieces */
     sag(pieces) { help.sag(pieces); stir(0.7); },
+    greet() { safely('friend', friend.greet); stir(HELLO_S + 0.1); },
     free,
     skip() {
       finale.flooded();

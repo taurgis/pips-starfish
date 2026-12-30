@@ -153,3 +153,21 @@ test('the moon in the sky can be tapped, in a level that has the moon', () => {
     at.board.dispose();
   }
 });
+
+test('the animal behind the porthole is found under a finger, and waves', () => {
+  for (const level of [CAMPAIGN[0], CAMPAIGN[3], CAMPAIGN[109]]) {
+    const at = open(level);
+    const middle = at.board.screenOf('friend');
+    // Somewhere on the glass nothing that moves the level is near.
+    const found = [];
+    for (let dx = -40; dx <= 40; dx += 8) for (let dy = -40; dy <= 40; dy += 8) found.push(at.board.at(middle.x + dx, middle.y + dy));
+    assert.ok(found.includes('friend'), name(level));
+    run(at.board);
+    at.board.greet();
+    at.board.update(1 / 60);
+    assert.equal(at.board.lively, true, `${name(level)} draws while it waves`);
+    run(at.board);
+    assert.equal(at.board.lively, false, `${name(level)} rests again`);
+    at.board.dispose();
+  }
+});

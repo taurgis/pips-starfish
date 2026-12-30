@@ -1,7 +1,7 @@
 /**
  * @file What one finger does on the board (docs/design.md section 5): a tap on a
  * starfish lifts her, a tap on an open hole sends her there, and dragging does
- * the same. It keeps which starfish is up. It never changes the level itself:
+ * the same. A tap on the animal behind the porthole only makes it wave. It keeps which starfish is up. It never changes the level itself:
  * a move goes to the game.
  */
 
@@ -97,7 +97,7 @@ export function createTouch({ board, session, play, refused, changed, lifting, a
       const target = ask(() => board.at(x, y));
       finger = null;
       if (!target || target === 'pip') return false;
-      if (target === 'moon') {
+      if (target === 'moon' || target === 'friend') {
         finger = { drag: null, target };
       } else if ('star' in target) {
         const was = lifted === target.star;
@@ -136,6 +136,7 @@ export function createTouch({ board, session, play, refused, changed, lifting, a
       // A shaky finger still counts, as long as it ends where it began.
       if (moved && !same(ask(() => board.at(x, y)), was.target)) return;
       if (was.target === 'moon') moon();
+      else if (was.target === 'friend') guard(() => board.greet());
       else if ('hole' in was.target) sendTo(was.target.hole);
       else if ('bubble' in was.target) play({ pop: was.target.bubble });
     },

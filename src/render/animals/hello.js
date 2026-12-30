@@ -1,0 +1,87 @@
+/**
+ * @file A little wave from the animal that waits behind its porthole, for a tap on it: each kind
+ * with a limb of its own, laid over the pose of that moment. It only turns in the plane of the
+ * glass, so that nothing goes further back or forward than it did. Calm: up and down once, less far.
+ */
+
+import { Quaternion, Vector3 } from 'three';
+
+/** Seconds a wave takes. */
+export const HELLO_S = 1.8;
+/** Times a second the limb goes to and fro. */
+const BEAT = 2.2;
+const CALM = 0.6;
+
+/**
+ * `lift`: how far the limb turns up, in radians, counter-clockwise as the child sees it. `wag`: how
+ * far it goes to and fro meanwhile. A part turns about its own joint, and `by` also moves it, for a
+ * small one that has its joint in its middle. A chain (an arm, a wing) bends a little more at every
+ * bone, from bone `from` on.
+ * @typedef {{ part: string, lift: number, wag?: number, by?: number[] }
+ *   | { chain: string, from?: number, lift: number, wag?: number }} Move
+ */
+
+/** @type {Record<string, Move[]>} */
+export const HELLOS = {
+  octopus: [{ chain: 'arm7-', from: 0, lift: 2.2, wag: 0.6 }],
+  crab: [{ part: 'armR', lift: 0.1, wag: 0.1, by: [0, -0.1] }, { part: 'handR', lift: 0.1, wag: 0.2 }, { part: 'fingerR', lift: 0, wag: 0.5 }],
+  turtle: [{ part: 'frontR', lift: 0.4, wag: 0.2, by: [-0.2, 0] }, { part: 'head', lift: 0.15 }],
+  puffer: [{ part: 'finR', lift: 0.6, wag: 0.6 }],
+  seahorse: [{ part: 'head', lift: 0.2, wag: 0.25 }, { part: 'earR', lift: 0.3, wag: 0.6 }],
+  ray: [{ chain: 'wingR', lift: 0.8, wag: 0.4 }],
+  otter: [{ part: 'pawR', lift: 0.6, wag: 0.5, by: [0.1, 0.22] }, { part: 'head', lift: 0.14 }],
+  cuttlefish: [{ chain: 'arm7-', lift: 1.8, wag: 0.5 }],
+  moray: [{ part: 'head', lift: 0.3, wag: 0.14 }, { part: 'jaw', lift: -0.25, wag: 0.1 }],
+  lobster: [{ part: 'clawR', lift: 0.5, wag: 0.2 }, { part: 'jawR', lift: 0.1, wag: 0.35 }],
+  jellyfish: [{ chain: 'arm3-', from: 1, lift: 1.4, wag: 0.5 }],
+  anglerfish: [{ chain: 'rod', from: 2, lift: 0.3, wag: 0.5 }, { part: 'finR', lift: 0.5, wag: 0.4 }],
+  penguin: [{ part: 'flipperR', lift: 0.6, wag: 0.2, by: [-0.14, 0.02] }],
+  seal: [{ part: 'foreR', lift: 0.5, wag: 0.25, by: [-0.28, 0.02] }],
+  dolphin: [{ part: 'finR', lift: 0.8, wag: 0.4 }, { part: 'head', lift: 0.12 }],
+  flounder: [{ part: 'tail', lift: -0.3, wag: 0.6 }, { chain: 'finA', lift: 0.5, wag: 0.4 }],
+};
+
+const smooth = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+const AXIS = new Vector3(0, 0, 1);
+const turn = new Quaternion();
+
+/** Each bone after `from` turns a step further than the one before it, and takes the rest with it. */
+function bend(bones, from, angle) {
+  const step = angle / (bones.length - from - 1);
+  const was = bones[from].position.clone();
+  const is = was.clone();
+  for (let j = from + 1, by = step; j < bones.length; j += 1, by += step) {
+    const old = bones[j].position.clone();
+    bones[j].position.copy(old).sub(was).applyAxisAngle(AXIS, by).add(is);
+    bones[j].quaternion.premultiply(turn.setFromAxisAngle(AXIS, by));
+    was.copy(old);
+    is.copy(bones[j].position);
+  }
+}
+
+/**
+ * Call right after `animal.pose`, which puts every bone back.
+ * @param {import('../../contracts.js').Animal} animal
+ * @param {string} name its kind
+ * @param {number} t seconds since the tap; outside 0 to `HELLO_S` nothing changes
+ */
+export function hello(animal, name, t, calm = false) {
+  if (t <= 0 || t >= HELLO_S) return;
+  const mesh = /** @type {any} */ (animal.object.getObjectByName('animal'));
+  const bone = Object.fromEntries(mesh.skeleton.bones.map((b) => [b.name, b]));
+  const k = t / HELLO_S;
+  const up = smooth(k / 0.25) * smooth((1 - k) / 0.25);
+  const to = calm ? 0 : Math.sin(t * BEAT * Math.PI * 2) * up;
+  for (const move of HELLOS[name] ?? HELLOS.octopus) {
+    const angle = move.lift * up * (calm ? CALM : 1) + (move.wag ?? 0) * to;
+    if ('part' in move) {
+      const part = bone[move.part];
+      part.quaternion.premultiply(turn.setFromAxisAngle(AXIS, angle));
+      if (move.by) part.position.addScaledVector(new Vector3(move.by[0], move.by[1], 0), up);
+    } else {
+      const chain = [];
+      for (let i = 0; bone[`${move.chain}${i}`]; i += 1) chain.push(bone[`${move.chain}${i}`]);
+      bend(chain, move.from ?? 0, angle);
+    }
+  }
+}

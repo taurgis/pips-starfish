@@ -132,6 +132,19 @@ test('a tap on the moon in the sky does what the moon button does', () => {
   assert.deepEqual(t.of('board.play').map((call) => call[0].move), [{ moon: true }]);
 });
 
+test('a tap on the animal behind the porthole makes it wave, and is never a move', () => {
+  const t = setUp();
+  t.game.start(4);
+  t.tap('friend');
+  assert.equal(t.of('board.greet').length, 1);
+  t.tap({ star: LEVELS[3].stars[0] });
+  const up = t.state().lifted;
+  t.tap('friend');
+  assert.equal(t.of('board.greet').length, 2);
+  assert.equal(t.state().lifted, up, 'who was up stays up');
+  assert.equal(t.of('board.play').length, 0);
+});
+
 test('a finger on nothing, or on a hole with nobody up, says it took nothing', () => {
   const t = setUp();
   t.game.start(1);
