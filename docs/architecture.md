@@ -112,7 +112,7 @@ Key `pip-starfish.v1`, with `pip-starfish.v1.backup`.
 | `newest: Earned \| null` | What was earned last |
 | `help: { [idea]: number }` | How often an idea went well without help, 0 to 9. Below 2 it is fresh ([onboarding.md](onboarding.md) section 4) |
 | `halfway: Halfway \| null` | The level that was left half played: the moves that lead to where it was (Step back takes the last one off), a mark of the board and one of the position, and what the visit had counted (`app/kept-level.js`). Written at every move. The move that solves it is not stored: the entry goes when the solving is stored. On another board, or when the moves now lead to another position, it is not used |
-| `playLog: { [day]: [seconds, levels] }` | The days before today, four weeks, for "How it is going" in the grown-ups corner. pips-engine files and merges them (`platform/play-log.js`); `app/progress.js` says what the page shows of this game |
+| `playLog: { [day]: [seconds, levels] }` | The days before today, the last 28 with play, for "How it is going" in the grown-ups corner. pips-engine files and merges them (`platform/play-log.js`); `app/progress.js` says what the page shows of this game |
 | `muted: true`, `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday`, `crashReports: false`, `crashPromptDismissed` | As in the other games |
 
 - **Who keeps what.** `platform/store.js` says which fields there are, in which order, and checks the half-played level. pips-engine reads and writes: `createStore` for the key, the backup, export and restore, `createFields` for the fields that every Pip game has. The order of the fields is part of the checksum: never sort them.
