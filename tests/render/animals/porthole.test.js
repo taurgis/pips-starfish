@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
+import { hello, HELLO_S, HELLOS } from '../../../src/render/animals/hello.js';
 import { createAnimal, KINDS } from '../../../src/render/animals/index.js';
 import { starDepth } from '../../../src/render/figures/layout.js';
 import { DEPTH, FLOOR } from '../../../src/render/places/anchors.js';
@@ -73,6 +74,46 @@ for (const name of Object.keys(KINDS)) {
           assert.ok(r < RIM, `${preset} at ${at}, ${t.toFixed(1)} s: ${r.toFixed(3)}`);
         }
       }
+    }
+  });
+
+  test(`waving, the ${name} stays within the brass rim and in front of the glass`, () => {
+    assert.ok(HELLOS[name], 'it has a wave of its own');
+    for (const preset of PRESETS) {
+      for (const at of [[-1, 0, DEPTH.glass], [1, 0, DEPTH.glass]]) {
+        const animal = createAnimal(name, { preset, at: /** @type {any} */ (at), floor: FLOOR });
+        for (const calm of [false, true]) {
+          for (let t = 0.05; t < HELLO_S; t += preset === 'high' ? 0.07 : 0.23) {
+            animal.pose('wait', t, calm);
+            hello(animal, name, at, t, calm);
+            const r = reach(animal, at);
+            let back = Infinity;
+            vertices(animal.object, ['animal'], (p) => { back = Math.min(back, p.z); });
+            assert.ok(r < RIM, `${preset} at ${at}, ${t.toFixed(2)} s: ${r.toFixed(3)}`);
+            assert.ok(back > DEPTH.glass - 0.01, `${preset} at ${at}, ${t.toFixed(2)} s: ${back.toFixed(3)} deep`);
+          }
+        }
+      }
+    }
+  });
+
+  test(`the ${name} answers a tap at once with its whole body, so that a plank cannot hide it`, () => {
+    for (const calm of [false, true]) {
+      const animal = createAnimal(name, { preset: 'saver', at: [0, 0, DEPTH.glass], floor: FLOOR });
+      const where = (t) => {
+        animal.pose('wait', 0, calm);
+        hello(animal, name, [0, 0], t, calm);
+        const all = [];
+        vertices(animal.object, ['animal'], (p) => all.push(p.x, p.y));
+        return all;
+      };
+      const still = where(0);
+      const soon = where(0.3);
+      let moved = 0;
+      for (let i = 0; i < still.length; i += 2) moved += Math.hypot(soon[i] - still[i], soon[i + 1] - still[i + 1]);
+      moved /= still.length / 2;
+      // In portholes: a twentieth of one is plain to see, and calm motion leans less far.
+      assert.ok(moved > (calm ? 0.04 : 0.07), `${calm ? 'calm' : 'full'}: ${moved.toFixed(3)}`);
     }
   });
 

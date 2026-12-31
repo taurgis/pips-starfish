@@ -3,6 +3,7 @@
  */
 
 import { Group } from 'three';
+import { hello, HELLO_S } from '../animals/hello.js';
 import { animalSteps, createAnimal, soakAnimal } from '../animals/index.js';
 import { starDepth } from '../figures/layout.js';
 import { DEPTH, FLOOR } from '../places/anchors.js';
@@ -38,6 +39,9 @@ export function createFriend() {
   /** @type {import('../../contracts.js').Animal|null} */
   let animal = null;
   let porthole = [0, 0, 1];
+  let kind = '';
+  /** Seconds since a tap made it wave. */
+  let greeted = HELLO_S;
   /** How far the starfish hang in front of where it would be. */
   let beyond = 0;
   /** @type {{ t: number, rise: number, long: number, sounds: any[], calm: boolean, cue: Function, done: (() => void)|null }|null} */
@@ -88,6 +92,8 @@ export function createFriend() {
     load(level, preset) {
       clear();
       porthole = level.window;
+      kind = level.animal;
+      greeted = HELLO_S;
       const [x, y, r] = porthole;
       // Made for a porthole of radius 1, and told where on the board it is, so that its way out
       // stays on the screen. The group only scales that to this porthole.
@@ -97,6 +103,10 @@ export function createFriend() {
       animal = soakAnimal(createAnimal(level.animal, { preset, at: [x / r, y / r, 0], floor: (FLOOR + RISE * (starDepth(level.pieces.length) + STAR_FRONT)) / r }));
       object.add(animal.object);
       animal.pose('wait', 0, false);
+    },
+    /** A tap on it: it waves, unless it is waving already or on its way out. */
+    greet() {
+      if (!out && greeted >= HELLO_S) greeted = 0;
     },
     /** On its way out, or out. */
     get freed() { return out !== null; },
@@ -135,6 +145,8 @@ export function createFriend() {
       if (!animal) return;
       if (!out) {
         animal.pose('wait', clock, calm);
+        greeted += dt;
+        hello(animal, kind, [porthole[0] / porthole[2], porthole[1] / porthole[2]], greeted, calm);
         return;
       }
       out.t += dt;

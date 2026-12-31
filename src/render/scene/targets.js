@@ -27,6 +27,10 @@ export function createTargets({ level, state, fit, fingers, picture }) {
   /** Where a target is, in the world. @param {Target} what @returns {[number, number]} */
   function spot(what) {
     if (what === 'pip') return [PIP_AT[0], PIP_AT[1] + PIP_MIDDLE];
+    if (what === 'friend') {
+      const [x, y] = level()?.window ?? [0, 0];
+      return [x, y];
+    }
     if (what === 'moon') {
       const [x, y] = moonSpot(fit.aspect);
       return [x, y];
@@ -70,6 +74,11 @@ export function createTargets({ level, state, fit, fingers, picture }) {
     if (!best) {
       const [px, py] = spot('pip');
       if (Math.hypot(px - bx, py - by) <= Math.max(PIP_REACH, near)) return 'pip';
+    }
+    // Last of all: what moves the level comes first, also where it lies over the glass.
+    if (!best) {
+      const [wx, wy, r] = here.window;
+      if (Math.hypot(wx - bx, wy - by) <= r) return 'friend';
     }
     return best;
   }

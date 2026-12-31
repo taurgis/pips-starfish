@@ -44,6 +44,7 @@ Because the rules are ahead of the picture, a finger is never lost. While a turn
 | `render/sea/index.js` | `createSea(preset)` → `Sea` |
 | `render/places/index.js` | `placeFor(name)` → `Place`, `freeScenery(object)`. A place is a recipe for `kit.js` (the steps of making it, giving it back, gluing shapes and noise come from pips-engine `world/`); how its surroundings step back behind the wreck is `mist.js`, which the board and the engine take with `engine.setPlace`. In "Extra clear" (`Board.setExtraClear`) the engine makes that mist stronger (here towards the sea itself), `mist.js` sets the edge a quarter wider rather than the engine's 1.7, the sea has no small bubbles and `scene/party.js` throws no stars |
 | `render/animals/index.js` | `createAnimal(name, { preset, at, floor })` → `Animal`, `animalSteps(name, preset)` |
+| `render/animals/hello.js` | `hello(animal, name, at, t, calm)`: what the waiting animal does for a tap, laid over its pose: the whole body hops and rocks about the middle of the porthole, and a limb waves. A kind's limb has one line in `HELLOS`; the porthole test measures that it stays inside and that the answer is seen at once |
 | `render/pip/diver.js` | `createPip({ preset })` → `PipFigure`: this game's Pip, in his diving bubble, who moves the same on a slow device (`steady`). `pipSteps(preset)` makes his shape ahead, a part a frame. The fox himself, swimming too, is the shared engine's (`pips-engine/fox/`), the same in every Pip game that takes it: `createPip({ swim: SWIM })` |
 | `render/scene/BoardScene.js` | `createBoard(engine)` → `Board` |
 | `render/scene/far-whale.js` | In the deep only: a humpback that swims by far behind the submarine (pips-engine `world/life/whale.js`), with its own colours sunk into the blue, no line and no shadow. 4 draw calls, under 3,000 triangles. It rests halfway in calm motion and hides in "Extra clear" |
@@ -90,7 +91,7 @@ To know whether a level can still be won, all positions it can reach have to be 
 | `glide.js` | A step back, Again and a new level, without a story |
 | `fit.js` | The camera with the space of the buttons kept free, and finger to board and back |
 | `models.js`, `cast.js`, `scenery.js` | What a level is made of on the screen: the figures, the place, the sea, made again when the quality changes |
-| `host.js`, `friend.js` | Pip beside the board; the animal in the porthole and its way out |
+| `host.js`, `friend.js` | Pip beside the board; the animal in the porthole, its wave and its way out |
 | `help.js`, `teach.js` | The three steps of help and the sag of a piece that can no longer leave; the hand that shows where to tap |
 | `finale.js`, `party.js` | The end of a level: the sea that comes back, the burst of stars and the lean; the clock of a hurried turn |
 | `effects.js`, `prepare.js`, `rehearse.js` | Splashes, bubbles, sand; work done ahead; the first level drawn once behind the start screen |
@@ -132,7 +133,7 @@ While something moves or has just changed, the board is drawn on every frame. Ot
 
 ### An animal
 
-A kind of animal is a file in `render/animals/` and one line in `KINDS` in its `index.js`. `octopus.js` shows all of it; `crab.js` and `puffer.js` are simpler. How a kind is made and moved (`rig.js`, `motion.js`, `parts.js`, `ribbon.js`), the turtle and the jellyfish come from pips-engine's `world/life/`, so that other Pip games can have them swim past. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). `seahorse.js`, `ray.js`, `otter.js` and `cuttlefish.js` bend a body, wings or fins along bones with `lay-spine.js`. `seal.js` and `dolphin.js` are one long body whose tail goes where its head went (`long-body.js`), which also leads it out of the porthole head first. A kind is `{ long, sounds, back, fit?, mirrors?, shape(detail), moves(at, floor) }`:
+A kind of animal is a file in `render/animals/`, one line in `KINDS` in its `index.js` and one in `HELLOS` in `hello.js`. `octopus.js` shows all of it; `crab.js` and `puffer.js` are simpler. How a kind is made and moved (`rig.js`, `motion.js`, `parts.js`, `ribbon.js`), the turtle and the jellyfish come from pips-engine's `world/life/`, so that other Pip games can have them swim past. `moray.js` and `jellyfish.js` show long soft parts that follow where the animal has been (`ribbon.js` lays a chain along any way). `seahorse.js`, `ray.js`, `otter.js` and `cuttlefish.js` bend a body, wings or fins along bones with `lay-spine.js`. `seal.js` and `dolphin.js` are one long body whose tail goes where its head went (`long-body.js`), which also leads it out of the porthole head first. A kind is `{ long, sounds, back, fit?, mirrors?, shape(detail), moves(at, floor) }`:
 
 | | |
 | --- | --- |

@@ -28,6 +28,7 @@
        `?quality=high` (or balanced, saver) picks the quality. `window.animals.show(name, what, t, calm)`
        draws one moment, for taking pictures one by one. */
     import { CylinderGeometry, Mesh, MeshLambertMaterial } from 'three';
+    import { hello, HELLO_S } from '../src/render/animals/hello.js';
     import { createAnimal, KINDS, soakAnimal } from '../src/render/animals/index.js';
     import { createEngine } from '../src/render/engine/Engine.js';
     import { DEPTH, FLOOR } from '../src/render/places/anchors.js';
@@ -81,7 +82,9 @@
         stone.visible = pool;
       }
       frame(pool);
-      animal.pose(nextWhat, t, nextCalm);
+      // 'hello' is waiting with a wave on top, over and over.
+      animal.pose(nextWhat === 'hello' ? 'wait' : nextWhat, t, nextCalm);
+      if (nextWhat === 'hello') hello(animal, nextName, level.window, t % (HELLO_S + 0.6), nextCalm);
       engine.render(true);
       return animal.long;
     }
@@ -104,7 +107,7 @@
     let start = performance.now();
     const again = () => { start = performance.now(); held = false; press(); };
     buttons('names', Object.keys(KINDS), (next) => { name = next; again(); });
-    buttons('whats', ['wait', 'out', 'sit', 'swim'], (next) => { what = next; again(); });
+    buttons('whats', ['wait', 'hello', 'out', 'sit', 'swim'], (next) => { what = next; again(); });
     buttons('whats', ['calm'], () => { calm = !calm; again(); });
     slider.addEventListener('input', () => { held = true; });
     press();
