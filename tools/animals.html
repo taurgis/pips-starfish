@@ -84,7 +84,7 @@
       frame(pool);
       // 'hello' is waiting with a wave on top, over and over.
       animal.pose(nextWhat === 'hello' ? 'wait' : nextWhat, t, nextCalm);
-      if (nextWhat === 'hello') hello(animal, nextName, t % (HELLO_S + 0.6), nextCalm);
+      if (nextWhat === 'hello') hello(animal, nextName, level.window, t % (HELLO_S + 0.6), nextCalm);
       engine.render(true);
       return animal.long;
     }

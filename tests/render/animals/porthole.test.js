@@ -85,7 +85,7 @@ for (const name of Object.keys(KINDS)) {
         for (const calm of [false, true]) {
           for (let t = 0.05; t < HELLO_S; t += preset === 'high' ? 0.07 : 0.23) {
             animal.pose('wait', t, calm);
-            hello(animal, name, t, calm);
+            hello(animal, name, at, t, calm);
             const r = reach(animal, at);
             let back = Infinity;
             vertices(animal.object, ['animal'], (p) => { back = Math.min(back, p.z); });
@@ -94,6 +94,26 @@ for (const name of Object.keys(KINDS)) {
           }
         }
       }
+    }
+  });
+
+  test(`the ${name} answers a tap at once with its whole body, so that a plank cannot hide it`, () => {
+    for (const calm of [false, true]) {
+      const animal = createAnimal(name, { preset: 'saver', at: [0, 0, DEPTH.glass], floor: FLOOR });
+      const where = (t) => {
+        animal.pose('wait', 0, calm);
+        hello(animal, name, [0, 0], t, calm);
+        const all = [];
+        vertices(animal.object, ['animal'], (p) => all.push(p.x, p.y));
+        return all;
+      };
+      const still = where(0);
+      const soon = where(0.3);
+      let moved = 0;
+      for (let i = 0; i < still.length; i += 2) moved += Math.hypot(soon[i] - still[i], soon[i + 1] - still[i + 1]);
+      moved /= still.length / 2;
+      // In portholes: a twentieth of one is plain to see, and calm motion leans less far.
+      assert.ok(moved > (calm ? 0.04 : 0.07), `${calm ? 'calm' : 'full'}: ${moved.toFixed(3)}`);
     }
   });
 

@@ -88,7 +88,7 @@ The rules, the board and Pip's words are built so that an idea is a few files of
 - Dragging does the same: she follows the finger, leans towards an open hole, and goes back when she is let go elsewhere.
 - **Every touch is answered.** If something still swings, the finger or button waits: the rest of the turn goes by in under half a second, and then what was asked happens. The turns of a level that shows something new keep their own pace the first time. In calm motion nothing waits: what swings stands still in its place in that same frame, and the tap counts. Where nothing else answers a touch, a ring shows under it, with a very soft tick.
 - A tap on the moon in the sky does what the moon button does, in a level and in the tide pool.
-- A tap on the animal behind the porthole makes it wave a limb. It is not a move and changes nothing; a starfish, a hole or a bubble within reach comes first.
+- A tap on the animal behind the porthole makes it hop, rock and wave a limb, far enough to be seen with a plank in front; in calm motion it leans over once. It is not a move and changes nothing; a starfish, a hole or a bubble within reach comes first.
 - A tap that slides a little is still a tap.
 - Pip's words stand beside him, under the board. Where there is no room there they lie over the top of the board, and then they go at the first touch.
 - The buttons, the board and the start screen do not zoom under two fingers. A page that is zoomed all the same can be pinched back.

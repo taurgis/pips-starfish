@@ -146,7 +146,7 @@ export function createFriend() {
       if (!out) {
         animal.pose('wait', clock, calm);
         greeted += dt;
-        hello(animal, kind, greeted, calm);
+        hello(animal, kind, [porthole[0] / porthole[2], porthole[1] / porthole[2]], greeted, calm);
         return;
       }
       out.t += dt;

@@ -1,8 +1,9 @@
 /**
- * @file A little wave from the animal that waits behind its porthole, for a tap on it: each kind
- * with a limb of its own, laid over the pose of that moment, and most cock their head as well, which
- * is seen where a plank hides the limb. It only turns and shifts in the plane of the glass, so that
- * nothing goes further back or forward than it did. Calm: up and down once, less far.
+ * @file What the animal that waits behind its porthole does for a tap on it, laid over the pose of
+ * that moment: it hops and rocks with its whole body, so that a child sees the answer at once, also
+ * with a plank in front, and it waves a limb of its own kind. It only turns, shifts and shrinks in the
+ * plane of the glass, so that nothing goes further back or forward than it did. Calm: no hop, it
+ * leans over once and back, and the limb goes up once.
  */
 
 import { Quaternion, Vector3 } from 'three';
@@ -12,6 +13,13 @@ export const HELLO_S = 1.8;
 /** Times a second the limb goes to and fro. */
 const BEAT = 2.2;
 const CALM = 0.6;
+/** Seconds one hop takes, how high the first and the second go, and how far the body rocks. */
+const HOP = 0.45;
+const HOPS = [0.11, 0.07];
+const ROCK = 0.26;
+const LEAN = 0.18;
+/** While it moves it draws itself in a little, which makes room for that within the rim. */
+const SMALL = 0.12;
 
 /**
  * `lift`: how far the limb turns up, in radians, counter-clockwise as the child sees it. `wag`: how
@@ -45,6 +53,7 @@ export const HELLOS = {
 const smooth = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 const AXIS = new Vector3(0, 0, 1);
 const turn = new Quaternion();
+const spot = new Vector3();
 
 /** Each bone after `from` turns a step further than the one before it, and takes the rest with it. */
 function bend(bones, from, angle) {
@@ -61,18 +70,39 @@ function bend(bones, from, angle) {
 }
 
 /**
+ * The whole animal, from the bone that carries everything else, about the middle of its porthole.
+ * @param {import('three').Object3D} root @param {Vector3} middle of the porthole, in the root's space
+ */
+function body(root, middle, t, calm) {
+  const on = smooth(t / 0.2) * smooth((HELLO_S - t) / 0.4);
+  const size = calm ? 1 : 1 - SMALL * on;
+  turn.setFromAxisAngle(AXIS, calm ? LEAN * on : ROCK * Math.sin(t * Math.PI * 2 * 1.1) * on);
+  root.quaternion.premultiply(turn);
+  root.scale.x *= size;
+  root.scale.y *= size;
+  spot.subVectors(root.position, middle);
+  spot.x *= size;
+  spot.y *= size;
+  root.position.copy(spot.applyQuaternion(turn).add(middle));
+  if (!calm) root.position.y += (HOPS[Math.floor(t / HOP)] ?? 0) * Math.abs(Math.sin((Math.PI * t) / HOP)) * on;
+}
+
+/**
  * Call right after `animal.pose`, which puts every bone back.
  * @param {import('../../contracts.js').Animal} animal
  * @param {string} name its kind
+ * @param {number[]} at the middle of its porthole, as `createAnimal` got it
  * @param {number} t seconds since the tap; outside 0 to `HELLO_S` nothing changes
  */
-export function hello(animal, name, t, calm = false) {
+export function hello(animal, name, at, t, calm = false) {
   if (t <= 0 || t >= HELLO_S) return;
   const mesh = /** @type {any} */ (animal.object.getObjectByName('animal'));
   const bone = Object.fromEntries(mesh.skeleton.bones.map((b) => [b.name, b]));
   const k = t / HELLO_S;
   const up = smooth(k / 0.25) * smooth((1 - k) / 0.25);
   const to = calm ? 0 : Math.sin(t * BEAT * Math.PI * 2) * up;
+  const { position, scale } = animal.object;
+  body(bone.root, new Vector3((at[0] - position.x) / scale.x, (at[1] - position.y) / scale.y, 0), t, calm);
   for (const move of HELLOS[name] ?? HELLOS.octopus) {
     const angle = move.lift * up * (calm ? CALM : 1) + (move.wag ?? 0) * to;
     if ('part' in move) {
