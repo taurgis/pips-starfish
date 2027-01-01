@@ -1,13 +1,15 @@
 /**
  * @file The light in the water of the start screen: shafts from above (pips-engine), the moving net of light on
  * the sand and small things that drift. All of it only adds light, so it is one drawing, and the order in it
- * does not matter. In calm motion it stands still.
+ * does not matter. The shafts stand still: where the place is copied (print.js) they are drawn into the copy
+ * and cost nothing in the pictures after it. In calm motion everything stands still.
  */
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Mesh, ShaderMaterial } from 'three';
 import { createShafts } from 'pips-engine/look/shafts.js';
 import { YARD } from '../places/dunes.js';
 import { random } from '../places/shapes.js';
+import { LAYER } from './print.js';
 import { webTexture } from './web-texture.js';
 
 /** How strong the light is in each place, and its colour. Weaker where it is deep or dark. */
@@ -30,13 +32,23 @@ const SPECK = 0.022;
 /** Where each shaft starts across the canvas, how wide it is there and how strong. Narrow: light that is
  *  drawn over much of the screen is what costs. */
 const BEAMS = [[0.06, 0.5, 0.8], [0.27, 0.66, 1], [0.47, 0.32, 0.55], [0.7, 0.52, 0.7], [0.9, 0.4, 0.6]];
-/** The sand lies from just before the painted land to this far towards the child. */
-const NEAR = 7;
+/** The sand lies from just before the painted land to this far towards the child: nearer, the net fills the
+ *  bottom of the screen and is hardly seen. */
+const NEAR = 4.5;
 /** The middle of the place: the back of the sand, in Pip's units. */
 const BACK = YARD.back * 0.62;
 
 /** What a corner belongs to. A mote's kind is this and its size added. */
 const KIND = Object.freeze({ shaft: 0, web: 1, mote: 1.5 });
+
+/** What one drawing of it shows: everything; only what stands still, into the copy; only what moves, over it. */
+const PART = Object.freeze({ all: 0, still: 1, moving: 2 });
+
+/** @param {number} mask of the camera's layers, as print.js sets them */
+export const partFor = (mask) => {
+  if (mask === 1 << LAYER.painted) return PART.still;
+  return mask === 1 << LAYER.moving ? PART.moving : PART.all;
+};
 
 /** The moment the light stands at in calm motion. */
 const STILL = 4;
@@ -45,11 +57,17 @@ const vertexShader = /* glsl */`
   attribute vec4 tint;
   attribute vec4 more;
   uniform float time;
+  uniform float part;
   varying vec4 glow;
   varying vec3 at;
   varying float kind;
   void main() {
     kind = more.z;
+    // Not of this drawing: all corners of its triangles go off the canvas.
+    if ( kind < 0.5 ? part > 1.5 : ( part > 0.5 && part < 1.5 ) ) {
+      gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
+      return;
+    }
     glow = tint;
     at = vec3( more.xy, 0.0 );
     vec3 p = position;
@@ -187,7 +205,7 @@ export function createWaterLight(scene, old) {
   if (old) return { steps: () => [], show() {}, place() {}, update() {}, dispose() {} };
   const web = webTexture();
   const material = new ShaderMaterial({
-    uniforms: { time: { value: STILL }, web: { value: web } },
+    uniforms: { time: { value: STILL }, web: { value: web }, part: { value: PART.all } },
     vertexShader, fragmentShader,
     transparent: true, depthWrite: false, toneMapped: false, blending: AdditiveBlending,
   });
@@ -198,6 +216,12 @@ export function createWaterLight(scene, old) {
   mesh.renderOrder = -1;
   mesh.visible = false;
   mesh.position.x = AWAY;
+  // In the copy and over it.
+  mesh.layers.enable(LAYER.painted);
+  mesh.onBeforeRender = (renderer, world, camera) => {
+    material.uniforms.part.value = partFor(camera.layers.mask);
+    material.uniformsNeedUpdate = true;
+  };
   scene.add(mesh);
   let made = '';
   let ready = false;

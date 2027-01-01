@@ -4,9 +4,11 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AdditiveBlending, Scene } from 'three';
+import { AdditiveBlending, PerspectiveCamera, Scene } from 'three';
+import { isOld } from 'pips-engine/look/quality.js';
 import { createStageScene } from '../../../src/render/stage/stageScene.js';
-import { createWaterLight, LIGHT, lightGeometry } from '../../../src/render/stage/water-light.js';
+import { LAYER } from '../../../src/render/stage/print.js';
+import { createWaterLight, LIGHT, lightGeometry, partFor } from '../../../src/render/stage/water-light.js';
 import { webPixels } from '../../../src/render/stage/web-texture.js';
 
 const VIEW = { place: 'reef', edges: { left: -2, right: 5, top: 4, bottom: -2 }, quiet: { side: 1, from: 2 }, floor: -0.03 };
@@ -51,6 +53,31 @@ test('it is one drawing that only adds light, and in calm motion it stands still
   assert.equal(scene.children.length, 0);
 });
 
+test('where the place is copied, the shafts go into the copy and only what moves is drawn over it', () => {
+  const scene = new Scene();
+  const light = createWaterLight(scene, false);
+  light.show(VIEW);
+  const [mesh] = /** @type {any[]} */ (scene.children);
+  const camera = new PerspectiveCamera();
+  const part = () => {
+    mesh.onBeforeRender(null, scene, camera);
+    return mesh.material.uniforms.part.value;
+  };
+  camera.layers.enableAll();
+  const all = part();
+  // print.js draws the copy, and then what moves over it, with one layer each.
+  for (const layer of [LAYER.painted, LAYER.moving]) {
+    camera.layers.set(layer);
+    assert.ok(mesh.layers.test(camera.layers), `on layer ${layer}`);
+  }
+  camera.layers.set(LAYER.painted);
+  const still = part();
+  camera.layers.set(LAYER.moving);
+  assert.deepEqual([all, still, part()], [0, 1, 2]);
+  assert.equal(partFor(camera.layers.mask), 2);
+  light.dispose();
+});
+
 test('it is weaker in the deep, and never stronger than in the sunny reef', () => {
   const reef = lightGeometry(VIEW);
   for (const place of Object.keys(LIGHT)) {
@@ -76,6 +103,26 @@ test('the net of light repeats without a seam', () => {
     across = Math.max(across, Math.abs(pixels[y * size] - pixels[y * size + size - 1]));
   }
   assert.ok(across <= inside, `${across} against ${inside}`);
+});
+
+/** What StageView asks the renderer and the browser, as three iPads answer. */
+const iPad = { platform: 'MacIntel', maxTouchPoints: 5, maxTextureSize: 16384, screenWidth: 768, screenHeight: 1024 };
+const AIR_2 = { ...iPad, platform: 'iPad', userAgent: 'Mozilla/5.0 (iPad; CPU OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1', modern: false };
+// An iPad may pass itself off as a Mac, and an installed game may name no version.
+const AIR_2_AS_MAC = { ...iPad, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Safari/605.1.15', modern: false };
+const AIR_2_INSTALLED = { ...iPad, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)', modern: false };
+const NEW_IPAD = { ...AIR_2_AS_MAC, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15', modern: true };
+
+test('an iPad Air 2 is known as old however it names itself, and gets no light although Auto draws the middle setting', () => {
+  for (const device of [AIR_2, AIR_2_AS_MAC, AIR_2_INSTALLED]) assert.equal(isOld(device), true, device.userAgent);
+  assert.equal(isOld(NEW_IPAD), false);
+  const content = createStageScene({ old: isOld(AIR_2) });
+  content.setQuality('balanced');
+  content.resize(1024, 768);
+  content.showPip('reef', []);
+  settle(content);
+  assert.equal(lightIn(content), undefined);
+  content.dispose();
 });
 
 test('it comes up only once the place is planted: drawn while it grows, it would slow the planting', () => {
