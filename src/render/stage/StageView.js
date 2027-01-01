@@ -19,7 +19,7 @@ export function createStage(canvas) {
   // The same colours as the board.
   renderer.toneMapping = GRADE;
   const old = isOld(describeDevice(renderer));
-  const pip = createStageScene();
+  const pip = createStageScene({ old });
   /** @type {ReturnType<typeof createPoolScene>|null} made at the first visit */
   let pool = null;
   /** @type {typeof pip | ReturnType<typeof createPoolScene>} the picture that is up */

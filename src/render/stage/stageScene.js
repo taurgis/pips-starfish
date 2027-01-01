@@ -14,9 +14,8 @@
  */
 
 import {
-  Box3, CircleGeometry, Color, Group, InstancedMesh, MeshBasicMaterial, Object3D, OrthographicCamera, Scene, Vector3,
+  Box3, Color, Group, OrthographicCamera, Scene, Vector3,
 } from 'three';
-import { INK } from '../../shared/colors.js';
 import { animalSteps, createAnimal } from '../animals/index.js';
 import { addLights } from '../engine/lights.js';
 import { actorInk, installFreshShade, installToonShading, sceneInk } from '../engine/materials.js';
@@ -26,7 +25,9 @@ import { passTime, TIDE, water } from '../sea/water.js';
 import { arrive, ARRIVE_S } from './arrival.js';
 import { createGarden } from './garden.js';
 import { framing, slotAt, SLOTS, TILT } from './layout.js';
+import { createShades } from './shades.js';
 import { createTraffic } from './traffic.js';
+import { createWaterLight } from './water-light.js';
 
 installToonShading();
 // These screens draw before there is a board: they ask for the fresh shade and the lines in
@@ -44,7 +45,7 @@ const AWAY = -1e4;
  *  cut off: on a small screen the foot of the picture lies far forward. */
 const FAR = 80;
 
-/** @param {{ random?: () => number }} [options] a test passes its own dice */
+/** @param {{ random?: () => number, old?: boolean }} [options] a test passes its own dice; `old`: an old tablet */
 export function createStageScene(options) {
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
@@ -74,23 +75,11 @@ export function createStageScene(options) {
   /** @type {Map<string, any>} 'pip' and every animal that was asked for */
   const figures = new Map();
 
-  const flat = new CircleGeometry(1, 48).rotateX(-Math.PI / 2);
-  const shade = new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false });
   const garden = createGarden(scene, oneByOne);
-  // The soft shades under Pip and the animals, all in one drawing.
-  const shades = new InstancedMesh(flat, shade, 1 + SLOTS.length);
-  shades.name = 'shades';
-  shades.frustumCulled = false;
-  scene.add(shades);
-  const blot = new Object3D();
-  /** Shade number `i` under [x, z]; `wide` 0: none. */
-  function shadeAt(i, x = 0, z = 0, wide = 0) {
-    blot.position.set(x, -0.02, z);
-    blot.scale.set(wide * 0.5, 1, wide * 0.3);
-    blot.updateMatrix();
-    shades.setMatrixAt(i, blot.matrix);
-    shades.instanceMatrix.needsUpdate = true;
-  }
+  const shades = createShades(scene, 1 + SLOTS.length);
+  const glow = createWaterLight(scene, Boolean(options?.old));
+  /** Seconds the light in the water has moved. */
+  let lit = 0;
 
   // The sea over this screen: up while it is drawn, and as it was afterwards.
   const before = { y: 0, tint: new Color() };
@@ -190,7 +179,8 @@ export function createStageScene(options) {
   function write() {
     garden.write();
     reveal();
-    for (let i = 0; i <= SLOTS.length; i++) shadeAt(i);
+    for (let i = 0; i <= SLOTS.length; i++) shades.at(i);
+    glow.place(figures.get('pip')?.since != null, preset === 'saver');
     for (const figure of figures.values()) {
       const { holder, name, since } = figure;
       // Being made: it waits off the canvas. Ready and not wanted: not drawn at all.
@@ -203,7 +193,7 @@ export function createStageScene(options) {
       if (name === 'pip') {
         // In his bubble he floats; here he has sat down on the sand.
         holder.position.set(0, -FLOAT, 0);
-        shadeAt(0, 0, 0.05, 1.3);
+        shades.at(0, 0, 0.05, 1.3);
         continue;
       }
       const slot = SLOTS[wanted.indexOf(name)];
@@ -214,7 +204,7 @@ export function createStageScene(options) {
       const x = slot.x + (way?.x ?? 0);
       holder.position.set(x - figure.foot.x * fit, slot.y + (way?.y ?? 0) + hop - figure.foot.y * fit, slot.z - figure.foot.z * fit);
       // Its shade gathers on the sand as it comes down.
-      shadeAt(1 + wanted.indexOf(name), x, slot.z, 0.9 * (way?.down ?? 1));
+      shades.at(1 + wanted.indexOf(name), x, slot.z, 0.9 * (way?.down ?? 1));
     }
     dirty = true;
   }
@@ -246,7 +236,9 @@ export function createStageScene(options) {
     // Where the name and the buttons stand beside Pip's room, the place stays calm.
     const beside = canvas.width - frame.width > canvas.width * 0.3;
     const side = beside ? Math.sign(canvas.width / 2 - corner.x - frame.width / 2) : 0;
-    garden.set({ place, preset, edges: edges(), look: frame.look, quiet: { side, from: frame.width / 2 / frame.unit } });
+    const quiet = { side, from: frame.width / 2 / frame.unit };
+    garden.set({ place, preset, edges: edges(), look: frame.look, quiet });
+    glow.show({ place, edges: edges(), quiet, floor: -0.03 });
   }
 
   aim();
@@ -290,7 +282,8 @@ export function createStageScene(options) {
       hopping.clear();
       jumping = 0;
       figures.get('pip')?.figure?.setPose(null);
-      if (!figures.size) queue.push(...Array.from({ length: WAIT }, () => () => {}));
+      // The light comes before Pip, to be there when he is.
+      if (!figures.size) queue.push(...Array.from({ length: WAIT }, () => () => {}), ...glow.steps());
       for (const each of ['pip', ...wanted]) prepare(each);
       traffic.setPlace(name, wanted);
       plant();
@@ -327,6 +320,7 @@ export function createStageScene(options) {
     setCalm(next) {
       calm = Boolean(next);
       traffic.setCalm(calm);
+      glow.update(lit, calm);
       figures.get('pip')?.figure?.setCalm(calm);
       if (calm) {
         jumping = 0;
@@ -342,6 +336,7 @@ export function createStageScene(options) {
       const planting = garden.busy && figures.get('pip')?.ready;
       if (dt > 0 && !calm) {
         passTime(dt);
+        glow.update(lit += dt, false);
         dirty = true;
       }
       // The things grow on while the animals are being made.
@@ -391,10 +386,9 @@ export function createStageScene(options) {
         holder.removeFromParent();
       }
       shades.dispose();
+      glow.dispose();
       figures.clear();
       queue = [];
-      flat.dispose();
-      shade.dispose();
     },
   };
 }
