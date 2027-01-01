@@ -27,8 +27,9 @@ const WEB = 0.16;
 const MOTE = 0.75;
 /** Half a mote of the smallest kind, in Pip's units. */
 const SPECK = 0.022;
-/** Where each shaft starts across the canvas, how wide it is there and how strong. */
-const BEAMS = [[0.06, 0.7, 0.8], [0.27, 0.95, 1], [0.47, 0.45, 0.55], [0.7, 0.75, 0.7], [0.9, 0.55, 0.6]];
+/** Where each shaft starts across the canvas, how wide it is there and how strong. Narrow: light that is
+ *  drawn over much of the screen is what costs. */
+const BEAMS = [[0.06, 0.5, 0.8], [0.27, 0.66, 1], [0.47, 0.32, 0.55], [0.7, 0.52, 0.7], [0.9, 0.4, 0.6]];
 /** The sand lies from just before the painted land to this far towards the child. */
 const NEAR = 7;
 /** The middle of the place: the back of the sand, in Pip's units. */
@@ -111,7 +112,7 @@ function beams(into, { edges, quiet }, light) {
   const colour = srgb(light.shaft);
   const wide = edges.right - edges.left;
   const top = edges.top + 0.4;
-  const low = 0.15;
+  const low = 0.7;
   const lean = (top - low) * 0.22;
   const list = BEAMS.map(([share, width, strength]) => {
     const x = edges.left + share * wide - lean * 0.5;

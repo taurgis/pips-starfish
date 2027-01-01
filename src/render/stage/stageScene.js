@@ -180,7 +180,8 @@ export function createStageScene(options) {
     garden.write();
     reveal();
     for (let i = 0; i <= SLOTS.length; i++) shades.at(i);
-    glow.place(figures.get('pip')?.since != null, preset === 'saver');
+    // Not before the place is planted: while it grows every picture is drawn whole.
+    glow.place(figures.get('pip')?.since != null && !garden.busy, preset === 'saver');
     for (const figure of figures.values()) {
       const { holder, name, since } = figure;
       // Being made: it waits off the canvas. Ready and not wanted: not drawn at all.

@@ -78,6 +78,22 @@ test('the net of light repeats without a seam', () => {
   assert.ok(across <= inside, `${across} against ${inside}`);
 });
 
+test('it comes up only once the place is planted: drawn while it grows, it would slow the planting', () => {
+  const content = createStageScene();
+  content.resize(1024, 768, { x: 16, y: 16, width: 520, height: 736 });
+  content.showPip('kelp', []);
+  const drawn = () => {
+    const names = [];
+    content.scene.traverseVisible((node) => { if (/** @type {any} */ (node).isMesh) names.push(node.name); });
+    return names;
+  };
+  const lit = () => lightIn(content).visible && lightIn(content).position.x === 0;
+  for (let n = 0; n < 900 && !lit(); n++) content.update(1 / 30);
+  assert.ok(lit());
+  assert.ok(drawn().includes('solid') && drawn().includes('plants'), JSON.stringify(drawn()));
+  content.dispose();
+});
+
 test('Battery saver and an old tablet have no light in the water', () => {
   const content = createStageScene();
   content.resize(1024, 768, { x: 16, y: 16, width: 520, height: 736 });
